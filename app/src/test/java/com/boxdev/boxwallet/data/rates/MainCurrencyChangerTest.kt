@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.data.rates
 
+import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetEntity
 import android.app.Application
 import android.content.Context
 import androidx.room.Room
@@ -54,6 +56,8 @@ class MainCurrencyChangerTest {
     /** USD-based rates; every day shares them. `stored` days have exact rates, the rest only nearest. */
     private class FakeLookup : RateLookup {
         var units = mapOf("USD" to BigDecimal.ONE, "GTQ" to BigDecimal("8"), "EUR" to BigDecimal("0.5"))
+        /** Days whose rates differ from [units]. */
+        val unitsOn = mutableMapOf<LocalDate, Map<String, BigDecimal>>()
         val stored = mutableSetOf<LocalDate>()
         var allExact = true
         var online = true
@@ -63,7 +67,7 @@ class MainCurrencyChangerTest {
 
         override suspend fun exact(day: LocalDate, code: String): BigDecimal? {
             if (day == throwOn) throw IllegalStateException("boom")
-            return if (allExact || day in stored) units[code] else null
+            return if (allExact || day in stored) (unitsOn[day] ?: units)[code] else null
         }
 
         override suspend fun nearest(day: LocalDate, code: String): BigDecimal? {
@@ -639,5 +643,91 @@ class MainCurrencyChangerTest {
 
         assertInvariantsForGtq(db.transactionDao().getById(id)!!)
         assertTrue(db.transactionDao().getAllTransactionsSync().all { it.amountMinor == it.accountAmountMinor })
+    }
+
+    private suspend fun budget(
+        start: String,
+        isArchived: Boolean = false,
+        months: List<Triple<String, Long, Pair<Long, Long>?>>,
+    ): Long {
+        val id = db.budgetDao().insert(
+            BudgetEntity(
+                name = "Food", icon = "Category", color = "DEFAULT", isGlobal = true, periodType = "MONTHLY",
+                notificationsEnabled = true, isArchived = isArchived, startMonth = start,
+            ),
+        )
+        db.budgetDao().upsertMonths(months.map { (month, limit, frozen) -> BudgetMonthEntity(id, month, limit, frozen?.first, frozen?.second) })
+        return id
+    }
+
+    private suspend fun limits() = db.budgetDao().getMonths().map { it.month to it.limitMinor }
+
+    @Test
+    fun `each month's budget limit converts with the rate of its first day`() = runTest {
+        account("USD")
+        budget("2026-09", months = listOf(Triple("2026-09", 10_000L, null)))
+        lookup.unitsOn[LocalDate.of(2026, 10, 1)] = mapOf("USD" to BigDecimal.ONE, "GTQ" to BigDecimal("7"))
+
+        changer.apply(gtq)
+
+        assertEquals(listOf("2026-09" to 80_000L, "2026-10" to 70_000L, "2026-11" to 80_000L), limits())
+    }
+
+    @Test
+    fun `budget limits convert with several accounts too`() = runTest {
+        account("USD")
+        account("GTQ", makeDefault = false)
+        budget("2026-11", months = listOf(Triple("2026-11", 10_000L, null)))
+
+        changer.apply(gtq)
+
+        assertEquals(listOf("2026-11" to 80_000L), limits())
+    }
+
+    @Test
+    fun `frozen budget totals convert and live ones stay live, archived included`() = runTest {
+        account("USD")
+        val id = budget("2026-10", isArchived = true, months = listOf(Triple("2026-10", 10_000L, 4_000L to 500L), Triple("2026-11", 20_000L, null)))
+
+        changer.apply(gtq)
+
+        assertEquals(
+            listOf(BudgetMonthEntity(id, "2026-10", 80_000, 32_000, 4_000), BudgetMonthEntity(id, "2026-11", 160_000)),
+            db.budgetDao().getMonths(),
+        )
+    }
+
+    @Test
+    fun `a tiny limit never becomes zero in a currency without decimals`() = runTest {
+        lookup.units = lookup.units + ("JPY" to BigDecimal("10"))
+        account("USD")
+        budget("2026-11", months = listOf(Triple("2026-11", 1L, null)))
+
+        changer.apply(Currency.getInstance("JPY"))
+
+        assertEquals(listOf("2026-11" to 1L), limits())
+    }
+
+    @Test
+    fun `prefetch downloads the first day of each budget month`() = runTest {
+        account("USD")
+        budget("2026-10", months = listOf(Triple("2026-10", 10_000L, null)))
+        lookup.allExact = false
+
+        assertTrue(changer.prefetch(gtq) { _, _ -> })
+
+        assertEquals(listOf(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 11, 1)), lookup.downloads)
+    }
+
+    @Test
+    fun `without a rate for a limit nothing changes`() = runTest {
+        account("USD")
+        budget("2026-11", months = listOf(Triple("2026-11", 10_000L, null)))
+        lookup.units = mapOf("USD" to BigDecimal.ONE)
+
+        assertTrue(runCatching { changer.apply(gtq) }.exceptionOrNull() is MissingRateException)
+
+        assertEquals(listOf("2026-11" to 10_000L), limits())
+        assertEquals(usd, prefs.mainCurrency.first())
     }
 }
