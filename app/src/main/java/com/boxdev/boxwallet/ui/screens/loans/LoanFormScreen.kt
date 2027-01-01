@@ -57,7 +57,7 @@ import com.boxdev.boxwallet.ui.components.DateRow
 import com.boxdev.boxwallet.ui.components.LocalDateDialog
 import com.boxdev.boxwallet.ui.components.SwitchRow
 import com.boxdev.boxwallet.ui.components.ValueRow
-import com.boxdev.boxwallet.ui.screens.transaction.AccountChip
+import com.boxdev.boxwallet.ui.screens.transaction.AccountAndCurrencyRows
 import com.boxdev.boxwallet.ui.screens.transaction.AccountPickerSheet
 import com.boxdev.boxwallet.ui.components.DateTimePickerDialogs
 import com.boxdev.boxwallet.ui.components.FullScreenForm
@@ -118,7 +118,7 @@ fun LoanFormScreen(
             Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
             return@FullScreenForm
         }
-        // Above the fields so a failed save from the top bar is reported where the eye already is.
+        // Above the fields so a failed save is reported at the top, where the form scrolls back to.
         formState.error?.let { LoanFormErrorText(stringResource(it)) }
         LoanFormFields(viewModel)
     }
@@ -183,18 +183,15 @@ private fun LoanFormFields(
             label = stringResource(R.string.loan_total_amount_label),
             isError = formState.error != null && formState.totalAmount.isEmpty(),
             autoFocus = !formState.isEditing,
-            currencyCode = formState.currency.currencyCode,
-            // The currency is the account's: shown, never picked.
-            onCurrencyClick = {},
-            currencyEnabled = false,
-            currencyDisabledDescription = stringResource(
-                R.string.loan_currency_from_account,
-                formState.currency.currencyCode,
-            ),
-            // With a single account there is nothing to choose: no chip.
-            accountChip = if (formState.accounts.size > 1) {
-                { AccountChip(formState.account, formState.accounts) { showAccountPicker = true } }
-            } else null,
+        )
+
+        // The currency is the account's: shown, never picked.
+        AccountAndCurrencyRows(
+            account = formState.account,
+            accounts = formState.accounts,
+            currency = formState.currency,
+            onPickAccount = { showAccountPicker = true },
+            onPickCurrency = null,
         )
 
         // Optional: what changed hands at the start, when it isn't the total to repay.

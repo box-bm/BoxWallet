@@ -2,6 +2,9 @@
 
 package com.boxdev.boxwallet.ui.navigation
 
+import com.boxdev.boxwallet.ui.components.FabMenuScrim
+import com.boxdev.boxwallet.ui.components.FabAction
+import com.boxdev.boxwallet.ui.components.ActionFabMenu
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.WideNavigationRailValue
@@ -14,16 +17,12 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -34,15 +33,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButtonMenu
-import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
@@ -51,12 +47,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleFloatingActionButton
-import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -70,7 +63,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -80,8 +72,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -124,6 +114,7 @@ fun NavigationTab(
     val showFab = currentRoute in listOf(
         NavRoutes.Home.route,
         NavRoutes.TransactionsList.route,
+        NavRoutes.Loans.route,
     )
 
     var fabExpanded by rememberSaveable { mutableStateOf(false) }
@@ -153,10 +144,17 @@ fun NavigationTab(
     }
     // A transfer needs two active accounts; with one, the menu stays as it was.
     val canTransfer by hiltViewModel<TransferAvailabilityViewModel>().canTransfer.collectAsState()
-    /** The primary action is contextual: Records adds a movement, Home asks. */
+    // From the most to the least used.
+    val fabActions = listOfNotNull(
+        FabAction(stringResource(R.string.fab_add_transaction), Icons.AutoMirrored.Outlined.ReceiptLong, openTransactionForm),
+        FabAction(stringResource(R.string.fab_add_transfer), Icons.Outlined.SwapHoriz, openTransferForm).takeIf { canTransfer },
+        FabAction(stringResource(R.string.fab_add_loan), Icons.Outlined.Handshake, openLoanForm),
+    )
+    /** The primary action is contextual: Movements adds a movement, Loans a loan, Home asks. */
     val primaryAction: ((Boolean) -> Unit) = { checked ->
         when (currentRoute) {
             NavRoutes.TransactionsList.route -> openTransactionForm()
+            NavRoutes.Loans.route -> openLoanForm()
             else -> fabExpanded = checked
         }
     }
@@ -245,21 +243,11 @@ fun NavigationTab(
                                         }
                                     }
                                     DropdownMenu(expanded = fabExpanded, onDismissRequest = { fabExpanded = false }) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.fab_add_transaction)) },
-                                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null) },
-                                            onClick = openTransactionForm,
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.fab_add_loan)) },
-                                            leadingIcon = { Icon(Icons.Outlined.Handshake, contentDescription = null) },
-                                            onClick = openLoanForm,
-                                        )
-                                        if (canTransfer) {
+                                        fabActions.forEach { action ->
                                             DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.fab_add_transfer)) },
-                                                leadingIcon = { Icon(Icons.Outlined.SwapHoriz, contentDescription = null) },
-                                                onClick = openTransferForm,
+                                                text = { Text(action.label) },
+                                                leadingIcon = { Icon(action.icon, contentDescription = null) },
+                                                onClick = action.onClick,
                                             )
                                         }
                                     }
@@ -332,72 +320,22 @@ fun NavigationTab(
             },
             floatingActionButton = {
                 if (!rail) {
-                    AnimatedVisibility(
-                        visible = showFab && (fabScroll.visible || fabExpanded),
-                        enter = scaleIn() + fadeIn(),
-                        exit = scaleOut() + fadeOut(),
-                    ) {
-                        FloatingActionButtonMenu(
-                            expanded = fabExpanded,
-                            modifier = Modifier.semantics { traversalIndex = -1f },
-                            button = {
-                                ToggleFloatingActionButton(
-                                    modifier = Modifier.animateFloatingActionButton(
-                                        visible = showFab,
-                                        alignment = Alignment.BottomEnd,
-                                    ),
-                                    checked = fabExpanded,
-                                    onCheckedChange = primaryAction,
-                                ) {
-                                    val icon = if (checkedProgress > 0.5f) Icons.Filled.Close else Icons.Filled.Add
-                                    Icon(
-                                        imageVector = icon,
-                                        contentDescription = stringResource(R.string.fab_new),
-                                        modifier = Modifier.animateIcon({ checkedProgress }),
-                                    )
-                                }
-                            },
-                        ) {
-                            FloatingActionButtonMenuItem(
-                                onClick = openTransactionForm,
-                                text = { Text(stringResource(R.string.fab_add_transaction)) },
-                                icon = { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null) },
-                            )
-                            FloatingActionButtonMenuItem(
-                                onClick = openLoanForm,
-                                text = { Text(stringResource(R.string.fab_add_loan)) },
-                                icon = { Icon(Icons.Outlined.Handshake, contentDescription = null) },
-                            )
-                            if (canTransfer) {
-                                FloatingActionButtonMenuItem(
-                                    onClick = openTransferForm,
-                                    text = { Text(stringResource(R.string.fab_add_transfer)) },
-                                    icon = { Icon(Icons.Outlined.SwapHoriz, contentDescription = null) },
-                                )
-                            }
-                        }
-                    }
+                    ActionFabMenu(
+                        label = stringResource(R.string.fab_new),
+                        actions = fabActions,
+                        expanded = fabExpanded,
+                        onExpandedChange = primaryAction,
+                        visible = showFab && fabScroll.visible,
+                    )
                 }
             },
         ) { padding ->
             Box(Modifier.padding(padding).then(railInsets).then(navBarInsets).nestedScroll(fabScroll)) {
                 content(Modifier)
-                if (fabExpanded && !rail) {
-                    // Tap outside the open FAB menu to close it.
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                            ) { fabExpanded = false }
-                    )
-                }
+                FabMenuScrim(expanded = fabExpanded && !rail, onClose = { fabExpanded = false })
             }
         }
     }
-
-    BackHandler(enabled = fabExpanded) { fabExpanded = false }
 }
 
 /** Tracks how tall the rail's content is: the bottom of its last item plus the rail's bottom inset. */

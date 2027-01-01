@@ -2,12 +2,31 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import java.time.LocalDate
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.CreditScore
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Balance
+import com.boxdev.boxwallet.util.rememberCurrencyFormatter
+import com.boxdev.boxwallet.ui.navigation.NavRoutes
+import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
+import com.boxdev.boxwallet.ui.components.toPayOf
+import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
+import com.boxdev.boxwallet.ui.components.FabMenuScrim
+import com.boxdev.boxwallet.ui.components.FabAction
+import com.boxdev.boxwallet.ui.components.ActionFabMenu
+import com.boxdev.boxwallet.ui.components.PageAction
+import com.boxdev.boxwallet.ui.components.DeleteAction
+import com.boxdev.boxwallet.ui.components.EditAction
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,10 +49,8 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +73,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -91,7 +107,7 @@ import com.boxdev.boxwallet.ui.theme.BoxWalletTheme
 import java.util.Currency
 
 /**
- * One account: balance, its actions and its movements. A null [onNavigateBack] embeds it in the
+ * One account: balance, its latest movements, then its installments or loans, and its options at the foot. A null [onNavigateBack] embeds it in the
  * Accounts detail pane, bound to [accountId]; on its own route the view model reads the argument.
  * [onDeleted] runs once the account is gone.
  */
@@ -141,11 +157,44 @@ fun AccountDetailScreen(
     val item = uiState.account
     // An archived account can't take part in a new transfer; one account alone has nowhere to send.
     val transferFrom: (() -> Unit)? = item?.account?.takeIf { uiState.canTransfer && !it.isArchived }?.let { { onNewTransfer(it.id) } }
+    // An archived card takes no payments, like it takes no transfers.
+    val onPay: ((CardBalance) -> Unit)? = uiState.card?.takeIf { item?.account?.isArchived == false }
+        ?.let { card -> { balance -> onNavigate(payRoute(card.card, balance, uiState.cardPayer)) } }
+    val fabScroll = rememberHideOnScroll(item?.account?.id)
+    var fabExpanded by rememberSaveable { mutableStateOf(false) }
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).nestedScroll(fabScroll),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            val card = uiState.card
+            if (card != null) {
+                ActionFabMenu(
+                    label = stringResource(R.string.card_actions),
+                    actions = cardActions(
+                        card = card,
+                        onPay = onPay,
+                        onNewInstallments = {
+                            onNavigate(NavRoutes.TransactionForm.createRoute(accountId = card.card.id, installments = true))
+                        },
+                        onTransfer = transferFrom,
+                        onAdjust = { adjusting = it },
+                    ),
+                    expanded = fabExpanded,
+                    onExpandedChange = { fabExpanded = it },
+                    visible = fabScroll.visible,
+                )
+            } else if (transferFrom != null) {
+                AnimatedVisibility(visible = fabScroll.visible, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                    ExtendedFloatingActionButton(
+                        onClick = transferFrom,
+                        icon = { Icon(Icons.Outlined.SwapHoriz, contentDescription = null) },
+                        text = { Text(stringResource(R.string.account_action_transfer)) },
+                    )
+                }
+            }
+        },
         topBar = {
             PageTopBar(
                 title = item?.account?.name ?: stringResource(R.string.accounts_title),
@@ -154,14 +203,12 @@ fun AccountDetailScreen(
                 scrollBehavior = scrollBehavior,
                 actions = {
                     if (item != null) {
-                        AccountMenu(
-                            account = item,
-                            card = uiState.card,
-                            onEdit = { onEditAccount(item.account.id) },
-                            onAdjust = { adjusting = it },
-                            // On a card, paying is the everyday transfer; any other one is the exception.
-                            onTransfer = transferFrom.takeIf { uiState.card != null },
-                        )
+                        EditAction(stringResource(R.string.account_edit_title)) { onEditAccount(item.account.id) }
+                        // A card has one balance to adjust per currency: those are in its floating menu.
+                        if (uiState.card == null) {
+                            PageAction(Icons.Outlined.Balance, stringResource(R.string.account_adjust_balance)) { adjusting = item }
+                        }
+                        DeleteAction(stringResource(R.string.account_delete), viewModel::requestDelete)
                     }
                 },
             )
@@ -195,11 +242,8 @@ fun AccountDetailScreen(
                 onOpenInstallmentPlan = onOpenInstallmentPlan,
                 transferTitleOf = { tx -> tx.transferId?.let { transferTitle(uiState.transferPairs[it], uiState.accountsById) } },
                 internalTransfers = uiState.internalTransfers,
-                // An archived card takes no payments, like it takes no transfers.
-                onPay = if (!item.account.isArchived) {
-                    { balance -> uiState.card?.let { onNavigate(payRoute(it.card, balance, uiState.cardPayer)) } }
-                } else null,
-                onTransfer = transferFrom,
+                onPay = onPay,
+                onEdit = { onEditAccount(item.account.id) },
                 onSetDefault = viewModel::setDefault,
                 onArchive = { viewModel.setArchived(!item.account.isArchived) },
                 onDelete = viewModel::requestDelete,
@@ -216,6 +260,7 @@ fun AccountDetailScreen(
                 modifier = Modifier.padding(padding),
             )
         }
+        FabMenuScrim(fabExpanded, onClose = { fabExpanded = false })
     }
 
     adjusting?.let { target ->
@@ -260,7 +305,7 @@ private fun AccountDetailContent(
     onNewLoan: (() -> Unit)?,
     onOpenInstallmentPlan: (Long) -> Unit,
     onPay: ((CardBalance) -> Unit)?,
-    onTransfer: (() -> Unit)?,
+    onEdit: () -> Unit,
     onSetDefault: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit,
@@ -270,9 +315,11 @@ private fun AccountDetailContent(
     internalTransfers: Set<String> = emptySet(),
 ) {
     val account = item.account
+    // The whole history is one tap away, in Movements.
+    val recent = remember(movements) { recentMovements(movements, LocalDate.now()) }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         item(key = "hero") {
@@ -283,8 +330,41 @@ private fun AccountDetailContent(
                     tags = { AccountTags(account, isDefault) },
                 )
             } else {
-                BalanceHero(item, isDefault, onTransfer)
+                BalanceHero(item, isDefault)
             }
+        }
+        item(key = "movements_header") {
+            SectionHeader(
+                title = stringResource(R.string.account_movements),
+                modifier = Modifier.padding(top = 20.dp),
+                actionLabel = stringResource(R.string.account_see_in_movements).takeIf { movements.isNotEmpty() },
+                onAction = onSeeInMovements,
+            )
+        }
+        if (movements.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    stringResource(R.string.account_no_movements),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                )
+            }
+        }
+        itemsIndexed(recent, key = { _, t -> t.id }) { index, tx ->
+            TransactionItem(
+                transaction = tx,
+                category = tx.categoryId?.let(categories::get),
+                index = index,
+                count = recent.size,
+                transferTitle = transferTitleOf(tx),
+                installmentCount = tx.installmentPlanId?.let(installmentCounts::get),
+                loanLabel = loanMovementLabel(tx, loanTypes),
+                // Only this account's movements: a transfer reads as money in or out of it, except one between a
+                // card's two currencies, which stays inside the card.
+                signedTransfer = tx.transferId !in internalTransfers,
+                onClick = { onOpenMovement(tx) },
+            )
         }
         if (installmentPlans.isNotEmpty()) {
             item(key = "installments") {
@@ -312,14 +392,18 @@ private fun AccountDetailContent(
             // Only what the account can do right now: the default can't become the default again,
             // an archived account must come back before it can be the default.
             val rows = buildList {
+                add(ActionRow.Edit)
                 if (!isDefault && !account.isArchived) add(ActionRow.Default)
                 // The default can't be archived either; an archived account can always come back.
                 if (!isDefault || account.isArchived) add(ActionRow.Archive)
                 add(ActionRow.Delete)
             }
-            SettingsGroup(title = null, modifier = Modifier.padding(top = 16.dp)) {
+            SettingsGroup(title = null, modifier = Modifier.padding(top = 24.dp)) {
                 rows.forEachIndexed { index, row ->
                     when (row) {
+                        ActionRow.Edit -> SettingsRow(
+                            index, rows.size, Icons.Outlined.Edit, stringResource(R.string.account_edit_title), onClick = onEdit,
+                        )
                         ActionRow.Default -> SettingsRow(
                             index, rows.size, Icons.Outlined.Star,
                             stringResource(R.string.account_set_default),
@@ -346,88 +430,59 @@ private fun AccountDetailContent(
                 }
             }
         }
-        item(key = "movements_header") {
-            SectionHeader(
-                title = stringResource(R.string.account_movements),
-                modifier = Modifier.padding(top = 20.dp),
-                actionLabel = stringResource(R.string.account_see_in_movements).takeIf { movements.isNotEmpty() },
-                onAction = onSeeInMovements,
-            )
-        }
-        if (movements.isEmpty()) {
-            item(key = "empty") {
-                Text(
-                    stringResource(R.string.account_no_movements),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-                )
-            }
-        }
-        itemsIndexed(movements, key = { _, t -> t.id }) { index, tx ->
-            TransactionItem(
-                transaction = tx,
-                category = tx.categoryId?.let(categories::get),
-                index = index,
-                count = movements.size,
-                transferTitle = transferTitleOf(tx),
-                installmentCount = tx.installmentPlanId?.let(installmentCounts::get),
-                loanLabel = loanMovementLabel(tx, loanTypes),
-                // Only this account's movements: a transfer reads as money in or out of it, except one between a
-                // card's two currencies, which stays inside the card.
-                signedTransfer = tx.transferId !in internalTransfers,
-                onClick = { onOpenMovement(tx) },
-            )
-        }
     }
 }
-
-private enum class ActionRow { Default, Archive, Delete }
 
 /**
- * Editing and adjusting, which are rare, kept out of the way of the everyday action. A card with two currencies
- * ([card]) has one balance to adjust in each.
+ * The latest [RECENT_MOVEMENTS] of [movements] (newest first) up to [today], like Home. What is scheduled for later only shows
+ * when nothing has happened yet, so the account doesn't look empty.
+ */
+internal fun recentMovements(movements: List<Transaction>, today: LocalDate): List<Transaction> =
+    movements.filter { !it.date.toLocalDate().isAfter(today) }.ifEmpty { movements }.take(RECENT_MOVEMENTS)
+
+private enum class ActionRow { Edit, Default, Archive, Delete }
+
+/**
+ * What can be done on a card, from the most to the least used: pay what is due, buy in installments, move money
+ * out of it, and fix a balance. [onPay] and [onTransfer] are null when the card can't take them, e.g. archived.
  */
 @Composable
-private fun AccountMenu(
-    account: AccountWithBalance,
-    card: CardSummary?,
-    onEdit: () -> Unit,
-    onAdjust: (AccountWithBalance) -> Unit,
+private fun cardActions(
+    card: CardSummary,
+    onPay: ((CardBalance) -> Unit)?,
+    onNewInstallments: () -> Unit,
     onTransfer: (() -> Unit)?,
-) {
-    var open by remember { mutableStateOf(false) }
-    val balances = card?.let { listOfNotNull(it.primary, it.second) }?.map { AccountWithBalance(it.account, it.balance) } ?: listOf(account)
-    Box {
-        IconButton(onClick = { open = true }) {
-            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.account_edit_title)) }, onClick = { open = false; onEdit() })
+    onAdjust: (AccountWithBalance) -> Unit,
+): List<FabAction> {
+    val formatter = rememberCurrencyFormatter()
+    val balances = listOfNotNull(card.primary, card.second)
+    return buildList {
+        if (onPay != null) {
             balances.forEach { balance ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (balances.size == 1) stringResource(R.string.account_adjust_balance)
-                            else stringResource(R.string.account_adjust_balance_in, balance.balance.currency.currencyCode),
-                        )
-                    },
-                    onClick = { open = false; onAdjust(balance) },
-                )
+                val what = toPayOf(balance)?.let(formatter::format) ?: balance.balance.currency.currencyCode
+                add(FabAction(stringResource(R.string.card_pay_amount, what), Icons.Outlined.Payments) { onPay(balance) })
             }
-            if (onTransfer != null) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.account_action_transfer)) }, onClick = { open = false; onTransfer() })
+            // Installments are charged at each closing, so the card needs its closing day.
+            if (card.card.statementClosingDay != null) {
+                add(FabAction(stringResource(R.string.card_new_installments), Icons.Outlined.CreditScore, onNewInstallments))
             }
+        }
+        if (onTransfer != null) {
+            add(FabAction(stringResource(R.string.account_action_transfer), Icons.Outlined.SwapHoriz, onTransfer))
+        }
+        balances.forEach { balance ->
+            val label = if (balances.size == 1) stringResource(R.string.account_adjust_balance)
+            else stringResource(R.string.account_adjust_balance_in, balance.balance.currency.currencyCode)
+            add(FabAction(label, Icons.Outlined.Balance) { onAdjust(AccountWithBalance(balance.account, balance.balance)) })
         }
     }
 }
 
-/** The account's balance with its everyday action; [onTransfer] is null when no transfer can be made. */
+/** The account's balance. Its everyday action, a transfer, is the screen's floating button. */
 @Composable
 private fun BalanceHero(
     item: AccountWithBalance,
     isDefault: Boolean,
-    onTransfer: (() -> Unit)?,
 ) {
     Surface(
         color = BoxTheme.cardColor,
@@ -447,17 +502,7 @@ private fun BalanceHero(
                 }
             }
             AccountTags(item.account, isDefault)
-            TransferButton(onTransfer)
         }
-    }
-}
-
-@Composable
-private fun TransferButton(onTransfer: (() -> Unit)?) {
-    if (onTransfer == null) return
-    FilledTonalButton(onClick = onTransfer, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
-        Icon(Icons.Outlined.SwapHoriz, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-        Text(stringResource(R.string.account_action_transfer), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -483,7 +528,7 @@ private fun AccountDetailPreviewContent() {
                 activeLoans = emptyList(), settledLoans = emptyList(), canHaveLoans = true,
                 onOpenLoan = {}, onNewLoan = {},
                 onOpenInstallmentPlan = {},
-                onPay = {}, onTransfer = {}, onSetDefault = {}, onArchive = {}, onDelete = {}, onOpenMovement = {}, onSeeInMovements = {},
+                onPay = {}, onEdit = {}, onSetDefault = {}, onArchive = {}, onDelete = {}, onOpenMovement = {}, onSeeInMovements = {},
             )
         }
     }

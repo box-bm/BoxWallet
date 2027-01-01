@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.screens.home
 
+import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
@@ -17,10 +18,7 @@ import com.boxdev.boxwallet.domain.model.CardSummary
 import com.boxdev.boxwallet.domain.model.closestToLimit
 import com.boxdev.boxwallet.domain.model.Category
 import com.boxdev.boxwallet.domain.model.FinancialSummary
-import com.boxdev.boxwallet.domain.model.Loan
-import com.boxdev.boxwallet.domain.model.LoanTotals
 import com.boxdev.boxwallet.domain.model.LoanType
-import com.boxdev.boxwallet.domain.model.outstandingTotals
 import com.boxdev.boxwallet.domain.model.TotalBalance
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.domain.model.TransferPair
@@ -37,9 +35,6 @@ import javax.inject.Inject
 data class HomeUiState(
     val financialSummary: FinancialSummary = FinancialSummary(),
     val latestTransactions: List<Transaction> = emptyList(),
-    val activeLoans: List<Loan> = emptyList(),
-    /** What is outstanding across open loans, by direction, in the main currency. */
-    val loanTotals: LoanTotals = LoanTotals(0, 0),
     val categories: List<Category> = emptyList(),
     /** Total of the accounts counted in the total, in the main currency; replaces the summary's balance. */
     val totalBalance: TotalBalance = TotalBalance(Money(0, Currency.getInstance("USD")), approximate = false),
@@ -102,7 +97,7 @@ class HomeViewModel @Inject constructor(
 
     private val movements: Flow<HomeUiState> = combine(
         transactionRepository.getFinancialSummary(),
-        transactionRepository.getLatestTransactions(5),
+        transactionRepository.getLatestTransactions(RECENT_MOVEMENTS),
         loanRepository.observeAll(),
         categoryRepository.getAllCategories(),
         balances,
@@ -110,8 +105,6 @@ class HomeViewModel @Inject constructor(
         HomeUiState(
             financialSummary = summary,
             latestTransactions = latest,
-            activeLoans = loans.filter { !it.isSettled },
-            loanTotals = loans.outstandingTotals(),
             loanTypes = loans.associate { it.id to it.loanType },
             categories = categories,
             totalBalance = balances.total,

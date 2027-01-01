@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.domain.model.outstandingTotals
+import com.boxdev.boxwallet.domain.model.LoanTotals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boxdev.boxwallet.data.repository.LoanRepository
@@ -35,6 +37,8 @@ fun List<Loan>.groupForList(): LoanGroups {
 
 data class LoansUiState(
     val groups: LoanGroups = LoanGroups(),
+    /** What is outstanding across open loans, by direction, in the main currency. */
+    val totals: LoanTotals = LoanTotals(0, 0),
     val isLoading: Boolean = true,
 )
 
@@ -44,7 +48,7 @@ class LoansViewModel @Inject constructor(
 ) : ViewModel() {
 
     val uiState: StateFlow<LoansUiState> = loanRepository.observeAll()
-        .map { LoansUiState(groups = it.groupForList(), isLoading = false) }
+        .map { LoansUiState(groups = it.groupForList(), totals = it.outstandingTotals(), isLoading = false) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),

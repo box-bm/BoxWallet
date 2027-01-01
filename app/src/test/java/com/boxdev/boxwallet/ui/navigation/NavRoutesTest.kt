@@ -7,9 +7,13 @@ class NavRoutesTest {
 
     @Test
     fun transactionFormRoute() {
-        assertEquals("transaction_form?id={id}", NavRoutes.TransactionForm.route)
+        assertEquals("transaction_form?id={id}&accountId={accountId}&installments={installments}", NavRoutes.TransactionForm.route)
         assertEquals("transaction_form", NavRoutes.TransactionForm.createRoute())
         assertEquals("transaction_form?id=5", NavRoutes.TransactionForm.createRoute(5))
+        assertEquals(
+            "transaction_form?accountId=3&installments=true",
+            NavRoutes.TransactionForm.createRoute(accountId = 3, installments = true),
+        )
     }
 
     @Test

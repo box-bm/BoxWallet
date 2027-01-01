@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -55,8 +57,9 @@ import com.boxdev.boxwallet.ui.theme.BoxTheme
 import com.boxdev.boxwallet.ui.theme.BoxWalletTheme
 
 /**
- * M3 full-screen dialog scaffold for create/edit forms: ✕ close, title and one filled Save in the top
- * bar, with the [content] in a scrolling column capped at 640dp and centered. Save is never disabled:
+ * M3 full-screen dialog scaffold for create/edit forms: ✕ close and title in the top bar, the [content] in a
+ * scrolling column capped at 640dp and centered, and one filled Save pinned at the bottom, within reach of the
+ * thumb and right above the keyboard while typing (in the top bar on short windows). Save is never disabled:
  * the form validates on save and reports what is missing in line. Delete is not a top-bar action; it
  * closes the form as a text button in the error color, labelled [deleteLabel].
  *
@@ -91,6 +94,9 @@ fun FullScreenForm(
 
     BackHandler(enabled = hasUnsavedChanges, onBack = requestClose)
 
+    // A phone on its side has no height to spare for a bar at the bottom: Save stays in the top bar there.
+    val compactHeight = BoxTheme.layout.compactHeight
+
     Scaffold(
         containerColor = if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface,
         contentWindowInsets = if (embedded) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
@@ -105,11 +111,13 @@ fun FullScreenForm(
                     }
                 },
                 actions = {
-                    Button(
-                        onClick = onSave,
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.padding(start = 4.dp, end = 8.dp),
-                    ) { Text(stringResource(R.string.action_save)) }
+                    if (compactHeight) {
+                        Button(
+                            onClick = onSave,
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.padding(start = 4.dp, end = 8.dp),
+                        ) { Text(stringResource(R.string.action_save)) }
+                    }
                 },
                 windowInsets = if (embedded) WindowInsets(0, 0, 0, 0) else TopAppBarDefaults.windowInsets,
                 colors = if (embedded) {
@@ -120,15 +128,29 @@ fun FullScreenForm(
                 } else TopAppBarDefaults.topAppBarColors(),
             )
         },
+        bottomBar = {
+            // In a pane the shell already keeps clear of the navigation bar; the keyboard still has to be cleared.
+            val insets = if (embedded) Modifier.imePadding() else Modifier.navigationBarsPadding().imePadding()
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .then(insets)
+                    .padding(horizontal = if (embedded) 16.dp else BoxTheme.layout.margin, vertical = if (compactHeight) 0.dp else 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (!compactHeight) Button(
+                    onClick = onSave,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium) }
+            }
+        },
     ) { innerPadding ->
-        // In a pane the shell already keeps clear of the navigation bar; the keyboard still has to be cleared.
-        val insets = if (embedded) Modifier.imePadding() else Modifier.imePadding().navigationBarsPadding()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-                .then(insets)
                 .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -10,12 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -330,22 +330,14 @@ internal fun AccountTags(account: Account, isDefault: Boolean, compact: Boolean 
         if (compact && account.description.isNotBlank()) add(account.description)
     }
     if (tags.isEmpty()) return
-    if (compact) {
-        Text(tags.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        return
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tags.forEach { tag ->
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape) {
-                Text(
-                    tag,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                )
-            }
-        }
-    }
+    // Facts, not actions: plain text, never pills.
+    Text(
+        tags.joinToString(" · "),
+        style = if (compact) LocalTextStyle.current else MaterialTheme.typography.bodyMedium,
+        color = if (compact) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
