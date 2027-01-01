@@ -10,7 +10,20 @@ import com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
+import com.boxdev.boxwallet.domain.model.MonthlyExpense
 import kotlinx.coroutines.flow.Flow
+
+/**
+ * Expenses dated in [start, end) by month and category. What the balances count ([COUNTED]) is spent;
+ * the rest is committed.
+ */
+private const val MONTHLY_EXPENSES =
+    "SELECT strftime('%Y-%m', t.date / 1000, 'unixepoch') AS month, t.categoryId AS categoryId, " +
+        "SUM(CASE WHEN $COUNTED THEN t.amountMinor ELSE 0 END) AS spentMinor, " +
+        "SUM(CASE WHEN $COUNTED THEN 0 ELSE t.amountMinor END) AS committedMinor " +
+        "FROM transactions t JOIN accounts a ON a.id = t.accountId " +
+        "WHERE t.type = 'EXPENSE' AND t.date >= :start AND t.date < :end " +
+        "GROUP BY month, t.categoryId"
 
 @Dao
 interface BudgetDao {
@@ -73,4 +86,10 @@ interface BudgetDao {
 
     @Query("SELECT * FROM budget_alerts")
     suspend fun getAlerts(): List<BudgetAlertEntity>
+
+    @Query(MONTHLY_EXPENSES)
+    fun observeMonthlyExpenses(start: Long, end: Long, endOfToday: Long): Flow<List<MonthlyExpense>>
+
+    @Query(MONTHLY_EXPENSES)
+    suspend fun getMonthlyExpenses(start: Long, end: Long, endOfToday: Long): List<MonthlyExpense>
 }
