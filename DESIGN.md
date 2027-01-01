@@ -258,7 +258,7 @@ Layout is driven by the window size, not the device or its orientation: there is
 - **Compact:** one pane, a ShortNavigationBar, and a FloatingActionButtonMenu at bottom-end whose action is contextual (Movements adds a movement, Loans a loan, Home asks between movement, transfer and loan). Lists end with a 96px spacer to clear the FAB, which hides while scrolling down (`rememberHideOnScroll`).
 - **Medium:** one pane beside a collapsed WideNavigationRail with the FAB in its header.
 - **Expanded:** the rail plus two panes where the screen has them; the rail is expanded (labels beside icons, extended FAB) at 1200dp and above.
-- **Secondary destinations** (Settings and its pages, Search, a loan opened on its own, currency detail, the movement and loan forms) hide the navigation: the rail on wide windows and the bottom bar on compact, with a back button in their place. The FAB shows only on Home, Movements and Loans, in the bar layout and in the rail header alike. Wherever no bottom bar sits under them (rail layouts, secondary destinations), content ends above the system navigation bar.
+- **Secondary destinations** (Settings and its pages, Search, a loan opened on its own, currency detail, the movement and loan forms) hide the navigation: the rail on wide windows and the bottom bar on compact, with a back button in their place. The navigation's FAB shows only on Home, Movements and Loans, in the bar layout and in the rail header alike; a page that creates something or has a main action brings its own, in the same corner. Wherever no bottom bar sits under them (rail layouts, secondary destinations), content ends above the system navigation bar.
 
 | Screen | Compact | Medium | Expanded |
 |---|---|---|---|
@@ -387,6 +387,23 @@ MaterialExpressiveTheme with the expressive motion scheme. Fast spatial springs 
 - **Don't** hard-code hex colors in screens or view models; all color lives in the theme.
 - **Don't** set money in Roboto body or title styles, or let amounts clip at large font scales; auto-size them.
 
+## New Screen Recipe
+
+Start here for any new screen, then go through the Review Checklist. Pick the kind of screen and use its pieces; if none fits, extend a shared component instead of drawing a new one.
+
+| Kind | Top | Content, in this order | Bottom |
+|---|---|---|---|
+| Tab | `AppSearchBar` with one trailing action | summary, then the list | navigation bar and its floating button |
+| List page | `PageTopBar` with back | summary, active items, archived ones folded | one extended floating button to create |
+| Detail | `PageTopBar`; `EditAction`, `PageAction`, `DeleteAction` | the number, three latest movements, what hangs from it, its options | floating button: one action extended, several in `ActionFabMenu` with `createActions` |
+| Form | `FullScreenForm`: ✕ and the title | the amount alone in its box, then account and currency as rows, then the rest | Save, above the keyboard |
+| Quick choice or small edit | `ModalBottomSheet` with `SheetHeader` | the options or fields | its button |
+
+Before drawing it, answer three questions:
+1. **What does the user come here to do?** That is the one main action and it goes at the bottom. The rest goes in the top bar or at the foot of the content.
+2. **Does another screen already do this?** Then it has the same name, icon, order and place here.
+3. **Can it be tapped?** If so it looks like a button, a row with an arrow or a chip. If not, it is plain text with its icon or label.
+
 ## Review Checklist
 
 Every new or changed screen is checked against these before its PR. Each rule comes from a defect that shipped once.
@@ -401,10 +418,9 @@ Every new or changed screen is checked against these before its PR. Each rule co
 - **The Signed Debt Rule.** Money owed carries "−" wherever it sits beside money the user has.
 - **The Likely Choice Rule.** Pickers of the user's own items start with the ones used last, and the current choice is in view when they open.
 - **The Point Of View Rule.** Copy takes the user's side: a card's installments are "pending", never "to collect".
-
 - **The Thumb Rule.** What the user comes to do is at the bottom of the screen: Save, the floating button, the navigation. The top bar is for what is done now and then.
 - **The No Hidden Menu Rule.** Edit, adjust, archive and delete are direct icon buttons in the detail's top bar (`EditAction`, `PageAction`, `DeleteAction`, in that order, delete last and always confirmed), never behind "⋮". A card's adjust button opens one sheet with a field per currency. A screen with more actions than that puts them in one floating menu (`ActionFabMenu`), the most used nearest the button, without repeating a button already on screen such as Pay.
-- **The Same Place Rule.** Creating something always starts from the floating button, never from a button among the content, and its menu comes from `createActions`: same names, icons and order on every screen (movement, transfer, loan). The exceptions are an empty state, which may offer its first step, and the accounts list beside an open account, whose pane already has the floating button.
+- **The Same Place Rule.** Creating something always starts from the floating button, never from a button among the content, and its menu comes from `createActions`: same names, icons and order on every screen (movement, transfer, loan). `DesignRulesTest` fails on a "⋮" menu or on a floating menu built by hand. The exceptions are an empty state, which may offer its first step, and the accounts list beside an open account, whose pane already has the floating button.
 - **The Chips Are For Tapping Rule.** A chip filters, picks or removes. A state or a fact (overdue, default, the account of a loan) is an icon with text or a label with its value, with no container behind it. A control that opens a picker looks like a row with its value and an arrow.
 
 ### Visual Hierarchy
