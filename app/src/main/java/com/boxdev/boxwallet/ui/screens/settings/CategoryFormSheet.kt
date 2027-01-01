@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import com.boxdev.boxwallet.ui.components.nameRes
+import com.boxdev.boxwallet.ui.components.iconName
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -241,14 +243,14 @@ private fun CategoryFormContent(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // DEFAULT shows the tone the category gets on its own (neutral while new), so it reads as "automatic".
                     val (autoContainer, autoContent) = form.copy(color = AccountColor.DEFAULT).previewTone()
-                    AccountColor.entries.forEachIndexed { index, color ->
+                    AccountColor.entries.forEach { color ->
                         val selected = color == form.color
                         val isAuto = color == AccountColor.DEFAULT
                         ChoiceToken(
                             selected = selected,
                             container = if (isAuto) autoContainer else color.container(),
                             description = if (isAuto) stringResource(R.string.categories_color_automatic)
-                            else stringResource(R.string.account_color_option, index + 1),
+                            else stringResource(color.nameRes),
                             onClick = { onChange(form.copy(color = color)) },
                         ) {
                             if (selected) {
@@ -266,7 +268,7 @@ private fun CategoryFormContent(
                         ChoiceToken(
                             selected = selected,
                             container = if (selected) toneContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            description = key,
+                            description = stringResource(iconName(key)),
                             onClick = { onChange(form.copy(icon = key)) },
                         ) {
                             Icon(icon, contentDescription = null, tint = if (selected) toneContent else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -343,7 +345,7 @@ private fun BadgePreview(form: CategoryFormState) {
             style = MaterialTheme.typography.titleLarge,
             color = if (named) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

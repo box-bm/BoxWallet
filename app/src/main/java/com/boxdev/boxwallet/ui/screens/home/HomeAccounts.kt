@@ -48,10 +48,10 @@ import java.util.Currency
 fun showAccountsRow(accounts: List<AccountWithBalance>): Boolean = accounts.size > 1
 
 private val CardWidth = 180.dp
-private val CardHeight = 92.dp
+private val CardHeight = 96.dp
 
 /** Room for a card's second-currency line; every tile in the row grows together. */
-private val TallCardHeight = 112.dp
+private val TallCardHeight = 124.dp
 
 /**
  * The row uses tall tiles while any card in it has a second currency, owed or not, so it doesn't change
@@ -107,7 +107,7 @@ private fun AccountCard(item: AccountWithBalance, card: CardSummary?, height: Dp
                     item.account.name,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

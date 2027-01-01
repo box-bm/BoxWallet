@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.DatePickerDefaults
 import java.time.LocalDate
@@ -152,15 +154,15 @@ fun AmountField(
                 } else {
                     stringResource(R.string.currency_chip_description, currencyCode)
                 }
-                // The label never wraps (softWrap = false makes it claim its full width); when the
-                // account and currency buttons don't fit beside it, they drop to their own line.
+                // The label takes the width it needs; when the account and currency buttons don't fit
+                // beside it, they drop to their own line.
                 androidx.compose.foundation.layout.FlowRow(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.weight(1f).padding(start = 4.dp)) {
+                    Box(Modifier.padding(start = 4.dp, end = 8.dp)) {
                         Text(
                             label,
                             style = MaterialTheme.typography.labelLarge,
@@ -298,7 +300,9 @@ private fun CategoryToken(category: Category?, name: String, selected: Boolean, 
     )
     Column(
         modifier = Modifier
-            .width(76.dp)
+            // As wide as the longest word, so a name wraps between words and never inside one.
+            .widthIn(min = 76.dp, max = 168.dp)
+            .width(IntrinsicSize.Min)
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton, interactionSource = interaction, indication = null)
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -318,7 +322,7 @@ private fun CategoryToken(category: Category?, name: String, selected: Boolean, 
             name,
             style = MaterialTheme.typography.labelMedium,
             color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )

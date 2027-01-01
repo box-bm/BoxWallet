@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.FilledTonalButton
@@ -97,15 +98,14 @@ fun usageFraction(summary: CardSummary): Float? {
     return (used.toFloat() / limit).coerceIn(0f, 1f)
 }
 
-/** A thin bar of [fraction] of the limit in use, on the progress track tone. */
+/** A thin bar of [fraction] of the limit in use, on the progress track; the dot at the end marks the whole limit. */
 @Composable
 fun CardUsageBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 4.dp) {
     LinearProgressIndicator(
         progress = { fraction },
         modifier = modifier.fillMaxWidth().height(height),
         color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        drawStopIndicator = {},
+        trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
         gapSize = if (fraction <= 0f || fraction >= 1f) 0.dp else 2.dp,
     )
 }

@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.ui.theme.expenseOn
+import com.boxdev.boxwallet.ui.theme.incomeOn
 import com.boxdev.boxwallet.domain.money.Money
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -56,7 +58,8 @@ fun BalancePanel(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val money = BoxTheme.money
+    val incomeMark = BoxTheme.money.incomeOn(colors.primary)
+    val expenseMark = BoxTheme.money.expenseOn(colors.primary)
     val formatter = rememberCurrencyFormatter()
     val month = remember {
         YearMonth.now().month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
@@ -133,14 +136,14 @@ fun BalancePanel(
                         .weight(incomeWeight)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(topStart = 7.dp, bottomStart = 7.dp, topEnd = 3.dp, bottomEnd = 3.dp))
-                        .background(if (totalFlow > 0) money.incomeContainer else colors.onPrimary.copy(alpha = 0.24f))
+                        .background(if (totalFlow > 0) incomeMark else colors.onPrimary.copy(alpha = 0.24f))
                 )
                 Box(
                     Modifier
                         .weight(1f - incomeWeight)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(topStart = 3.dp, bottomStart = 3.dp, topEnd = 7.dp, bottomEnd = 7.dp))
-                        .background(if (totalFlow > 0) money.expenseContainer else colors.onPrimary.copy(alpha = 0.24f))
+                        .background(if (totalFlow > 0) expenseMark else colors.onPrimary.copy(alpha = 0.24f))
                 )
             }
 
@@ -151,14 +154,14 @@ fun BalancePanel(
                     label = stringResource(R.string.summary_income),
                     amount = mainMoney(summary.monthlyIncome),
                     kind = AmountKind.Income,
-                    dot = money.incomeContainer,
+                    dot = incomeMark,
                     modifier = Modifier.weight(1f),
                 )
                 FlowTile(
                     label = stringResource(R.string.summary_expense),
                     amount = mainMoney(summary.monthlyExpense),
                     kind = AmountKind.Expense,
-                    dot = money.expenseContainer,
+                    dot = expenseMark,
                     modifier = Modifier.weight(1f),
                 )
             }
