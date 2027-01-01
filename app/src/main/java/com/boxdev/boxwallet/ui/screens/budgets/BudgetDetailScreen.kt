@@ -2,6 +2,11 @@
 
 package com.boxdev.boxwallet.ui.screens.budgets
 
+import com.boxdev.boxwallet.ui.components.DeleteAction
+import com.boxdev.boxwallet.ui.components.EditAction
+import com.boxdev.boxwallet.ui.components.PageAction
+import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material.icons.outlined.Archive
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -24,13 +29,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +56,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.boxdev.boxwallet.R
-import com.boxdev.boxwallet.domain.model.Budget
 import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.ui.components.AmountText
@@ -77,7 +77,7 @@ import com.boxdev.boxwallet.util.rememberCurrencyFormatter
 
 /**
  * A budget in one month: where it stands, its pace, the last six months, and the movements behind it.
- * Wide windows put the movements in a second column. Archiving, reactivating and deleting are in the menu.
+ * Wide windows put the movements in a second column. Editing, archiving and deleting are in the top bar.
  */
 @Composable
 fun BudgetDetailScreen(
@@ -91,7 +91,6 @@ fun BudgetDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val event by viewModel.event.collectAsState()
     val snackbar = remember { SnackbarHostState() }
-    var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val currentOnDeleted by rememberUpdatedState(onDeleted)
     val progress = uiState.progress
@@ -120,20 +119,14 @@ fun BudgetDetailScreen(
                 scrollBehavior = pageScroll,
                 actions = {
                     if (budget != null) {
-                        Box {
-                            IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more))
-                            }
-                            BudgetMenu(
-                                budget = budget,
-                                expanded = menuOpen,
-                                onDismiss = { menuOpen = false },
-                                onEdit = { onEdit(budget.id) },
-                                onArchive = viewModel::archive,
-                                onReactivate = viewModel::reactivate,
-                                onDelete = { confirmDelete = true },
-                            )
+                        // An archived budget is reactivated before it can be edited.
+                        if (budget.isArchived) {
+                            PageAction(Icons.Outlined.Unarchive, stringResource(R.string.budget_reactivate), viewModel::reactivate)
+                        } else {
+                            EditAction(stringResource(R.string.budget_edit_title)) { onEdit(budget.id) }
+                            PageAction(Icons.Outlined.Archive, stringResource(R.string.budget_archive), viewModel::archive)
                         }
+                        DeleteAction(stringResource(R.string.budget_delete)) { confirmDelete = true }
                     }
                 },
             )
@@ -216,34 +209,6 @@ fun BudgetDetailScreen(
             message = stringResource(R.string.budget_delete_message),
             onConfirm = viewModel::delete,
             onDismiss = { confirmDelete = false },
-        )
-    }
-}
-
-/** An archived budget is reactivated before it can be edited. */
-@Composable
-private fun BudgetMenu(
-    budget: Budget,
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    onEdit: () -> Unit,
-    onArchive: () -> Unit,
-    onReactivate: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        if (budget.isArchived) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.budget_reactivate)) },
-                onClick = { onDismiss(); onReactivate() },
-            )
-        } else {
-            DropdownMenuItem(text = { Text(stringResource(R.string.budget_edit_title)) }, onClick = { onDismiss(); onEdit() })
-            DropdownMenuItem(text = { Text(stringResource(R.string.budget_archive)) }, onClick = { onDismiss(); onArchive() })
-        }
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
-            onClick = { onDismiss(); onDelete() },
         )
     }
 }

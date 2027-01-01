@@ -29,8 +29,8 @@ class TabNavigationTest {
     private val search = NavRoutes.Search.route
 
     @Test
-    fun `there are three destinations`() {
-        assertEquals(listOf(home, records, analytics), Destination.entries.map { it.route })
+    fun `there are four destinations`() {
+        assertEquals(listOf(home, records, loans, analytics), Destination.entries.map { it.route })
     }
 
     @Test
@@ -79,8 +79,8 @@ class TabNavigationTest {
     }
 
     @Test
-    fun `the loans list is secondary now that it is not a tab`() {
-        assertTrue(isSecondary(loans))
+    fun `the loans list is a tab`() {
+        assertFalse(isSecondary(loans))
     }
 
     @Test

@@ -2,6 +2,16 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -10,12 +20,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -127,8 +135,29 @@ fun AccountsScreen(
     }
 
     if (!twoPane) {
-        SettingsScaffold(title = stringResource(R.string.accounts_title), onNavigateBack = onNavigateBack) {
-            AccountsList(uiState, selectedId = null, onOpen = onOpenAccount, onNewAccount = onNewAccount)
+        val fabScroll = rememberHideOnScroll()
+        Box(Modifier.nestedScroll(fabScroll)) {
+            SettingsScaffold(
+                title = stringResource(R.string.accounts_title),
+                onNavigateBack = onNavigateBack,
+                floatingActionButton = {
+                    AnimatedVisibility(
+                        visible = !uiState.isLoading && fabScroll.visible,
+                        enter = scaleIn() + fadeIn(),
+                        exit = scaleOut() + fadeOut(),
+                    ) {
+                        ExtendedFloatingActionButton(
+                            onClick = onNewAccount,
+                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                            text = { Text(stringResource(R.string.accounts_new)) },
+                        )
+                    }
+                },
+            ) {
+                AccountsList(uiState, selectedId = null, onOpen = onOpenAccount, onNewAccount = null)
+                // Clears the FAB.
+                Spacer(Modifier.height(72.dp))
+            }
         }
         return
     }
@@ -190,13 +219,16 @@ fun AccountsScreen(
     }
 }
 
-/** Total, active accounts, the new-account button and the folded archived group. */
+/**
+ * Total, active accounts and the folded archived group. [onNewAccount] adds a button for it under the accounts: only
+ * beside another pane, where the floating button belongs to the open account.
+ */
 @Composable
 private fun ColumnScope.AccountsList(
     uiState: AccountsUiState,
     selectedId: Long?,
     onOpen: (Long) -> Unit,
-    onNewAccount: () -> Unit,
+    onNewAccount: (() -> Unit)?,
 ) {
     if (uiState.isLoading) {
         Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
@@ -213,7 +245,7 @@ private fun ColumnScope.AccountsList(
             }
         }
     }
-    FilledTonalButton(onClick = onNewAccount, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+    if (onNewAccount != null) FilledTonalButton(onClick = onNewAccount, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
         Text(stringResource(R.string.accounts_new))
     }
@@ -330,22 +362,14 @@ internal fun AccountTags(account: Account, isDefault: Boolean, compact: Boolean 
         if (compact && account.description.isNotBlank()) add(account.description)
     }
     if (tags.isEmpty()) return
-    if (compact) {
-        Text(tags.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        return
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tags.forEach { tag ->
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape) {
-                Text(
-                    tag,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                )
-            }
-        }
-    }
+    // Facts, not actions: plain text, never pills.
+    Text(
+        tags.joinToString(" · "),
+        style = if (compact) LocalTextStyle.current else MaterialTheme.typography.bodyMedium,
+        color = if (compact) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable

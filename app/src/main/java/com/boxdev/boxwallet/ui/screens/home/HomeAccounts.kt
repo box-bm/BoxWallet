@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.screens.home
 
+import com.boxdev.boxwallet.ui.components.bleed
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.LocalDensity
@@ -76,11 +77,13 @@ fun HomeAccountsRow(
     // Tiles only hold text, so they grow with the font instead of cutting it.
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val height = (if (tallAccountTiles(accounts, cards)) TallCardHeight else CardHeight) * fontScale
+    // Beside another pane the row stops halfway into the gap between them.
+    val margin = if (BoxTheme.layout.twoPane) 12.dp else BoxTheme.layout.margin
     LazyRow(
-        modifier = modifier.fillMaxWidth(),
+        // The tiles scroll over the page margin; at rest the first one lines up with the page.
+        modifier = modifier.fillMaxWidth().bleed(margin),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        // End padding lets the last card ("See accounts") scroll fully into view.
-        contentPadding = PaddingValues(top = 4.dp, end = 16.dp, bottom = 4.dp),
+        contentPadding = PaddingValues(horizontal = margin, vertical = 4.dp),
     ) {
         items(accounts, key = { it.account.id }) { item ->
             AccountCard(item, cards[item.account.id], height, onClick = { onOpenAccount(item.account.id) })

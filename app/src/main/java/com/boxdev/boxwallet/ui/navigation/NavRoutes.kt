@@ -7,8 +7,16 @@ sealed class NavRoutes(val route: String) {
     data object LoanDetail : NavRoutes("loan_detail/{loanId}") {
         fun createRoute(loanId: Long) = "loan_detail/$loanId"
     }
-    data object TransactionForm : NavRoutes("transaction_form?id={id}") {
-        fun createRoute(id: Long? = null) = if (id == null) "transaction_form" else "transaction_form?id=$id"
+    /** [accountId] preselects a new movement's account; [installments] starts it as an installment purchase. */
+    data object TransactionForm : NavRoutes("transaction_form?id={id}&accountId={accountId}&installments={installments}") {
+        fun createRoute(id: Long? = null, accountId: Long? = null, installments: Boolean = false): String {
+            val args = listOfNotNull(
+                id?.let { "id=$it" },
+                accountId?.let { "accountId=$it" },
+                "installments=true".takeIf { installments },
+            )
+            return if (args.isEmpty()) "transaction_form" else "transaction_form?" + args.joinToString("&")
+        }
     }
     /**
      * [id] is either leg's transaction id; [amount] is plain major units in the source currency, [receive]

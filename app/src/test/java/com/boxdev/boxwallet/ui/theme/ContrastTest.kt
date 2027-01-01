@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.theme
 
+import com.boxdev.boxwallet.domain.model.AccountColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
@@ -61,8 +63,17 @@ class ContrastTest {
                     Pair("muted $name on $on", accent.mutedOn(card), card),
                     Pair("$name on the track of $on", accent, c.progressTrack(card)),
                 )
-            } + Pair("other slice on $on", c.outline, card)
+            } + Pair("other slice on $on", c.outline, card) +
+                Pair("secondary slice on $on", c.secondary, card) +
+                Pair("neutral slice on $on", c.onSurfaceVariant, card)
         }
+    }
+
+    @Test
+    fun `every category color stands off the card`() = assertAll(GRAPHIC_CONTRAST) { c, _ ->
+        val colors = if (c.surface.luminance() < 0.5f) darkChartColors else lightChartColors
+        assertEquals(AccountColor.entries.toSet() - AccountColor.DEFAULT, colors.keys)
+        c.cards.flatMap { (on, card) -> colors.map { (color, rgb) -> Pair("$color on $on", Color(0xFF000000L or rgb), card) } }
     }
 
     @Test

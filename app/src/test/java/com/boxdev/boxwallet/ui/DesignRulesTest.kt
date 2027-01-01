@@ -40,6 +40,17 @@ class DesignRulesTest {
     }
 
     @Test
+    fun `no action hides behind an overflow menu`() {
+        assertEquals(emptyList<String>(), offenders(Regex("""\bMoreVert\b""")))
+    }
+
+    @Test
+    fun `floating menus share their names, icons and order`() {
+        val pattern = Regex("""\b(FloatingActionButtonMenu|FloatingActionButtonMenuItem|FabAction)\(""")
+        assertEquals(emptyList<String>(), offenders(pattern, except = setOf("ActionFabMenu.kt")))
+    }
+
+    @Test
     fun `text is in sentence case`() {
         val wrong = listOf("values", "values-es").flatMap { folder ->
             strings(folder).filter { (name, text) -> name !in NAMES_A_PLACE && titleCased(text) }.map { (name, text) -> "$folder/$name: $text" }

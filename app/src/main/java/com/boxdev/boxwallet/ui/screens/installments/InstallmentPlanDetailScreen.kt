@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.installments
 
+import com.boxdev.boxwallet.ui.components.DeleteAction
+import com.boxdev.boxwallet.ui.components.EditAction
 import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
@@ -28,8 +30,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Button
@@ -37,7 +37,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -136,9 +135,8 @@ fun InstallmentPlanDetailScreen(
                 scrollBehavior = scrollBehavior,
                 actions = {
                     if (plan != null) {
-                        IconButton(onClick = { editing = true }) {
-                            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.installment_plan_edit))
-                        }
+                        EditAction(stringResource(R.string.installment_plan_edit)) { editing = true }
+                        DeleteAction(stringResource(R.string.installment_plan_delete), viewModel::requestDelete)
                     }
                 },
             )
@@ -157,7 +155,6 @@ fun InstallmentPlanDetailScreen(
                 plan = plan,
                 category = uiState.category,
                 installments = uiState.installments,
-                onDelete = viewModel::requestDelete,
                 modifier = Modifier.padding(padding),
             )
         }
@@ -195,7 +192,6 @@ private fun InstallmentPlanDetailContent(
     plan: InstallmentPlan,
     category: Category?,
     installments: List<InstallmentRow>,
-    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -211,20 +207,6 @@ private fun InstallmentPlanDetailContent(
         }
         itemsIndexed(installments, key = { _, row -> row.installment.id }) { index, row ->
             InstallmentRowItem(row, total = plan.installments, index = index, count = installments.size)
-        }
-        item(key = "delete") {
-            // Delete sits at the foot, as in the forms, never in the top bar.
-            Box(Modifier.fillMaxWidth().padding(top = 16.dp), contentAlignment = Alignment.Center) {
-                TextButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Outlined.DeleteOutline,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(end = 8.dp),
-                    )
-                    Text(stringResource(R.string.installment_plan_delete), color = MaterialTheme.colorScheme.error)
-                }
-            }
         }
     }
 }
@@ -377,7 +359,7 @@ private fun InstallmentPlanDetailPreviewContent() {
                     charged = k <= 2,
                 )
             }
-            InstallmentPlanDetailContent(plan = plan, category = null, installments = rows, onDelete = {})
+            InstallmentPlanDetailContent(plan = plan, category = null, installments = rows)
         }
     }
 }

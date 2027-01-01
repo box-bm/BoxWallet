@@ -98,7 +98,7 @@ fun LoanCard(
                         )
                     }
                 }
-                LoanStatusChip(status = status)
+                LoanStatusLabel(status)
             }
 
             Row(verticalAlignment = Alignment.Bottom) {

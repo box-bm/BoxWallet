@@ -2,6 +2,11 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.domain.model.AccountWithBalance
+import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,27 +45,48 @@ import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.ui.components.SheetHeader
 import java.util.Locale
 
+/** The balance typed for one account, before it is checked. */
+private class BalanceInput(text: MutableState<String>, negative: MutableState<Boolean>) {
+    var text by text
+    var negative by negative
+    var showError by mutableStateOf(false)
+}
+
+@Composable
+private fun rememberBalanceInput(current: Money): BalanceInput {
+    val text = rememberSaveable { mutableStateOf(current.toMajor().abs().toPlainString()) }
+    val negative = rememberSaveable { mutableStateOf(current.minor < 0) }
+    return remember { BalanceInput(text, negative) }
+}
+
+/** The balances that differ from what the app had, by account id: a field left as it was adjusts nothing. */
+internal fun changedBalances(current: List<AccountWithBalance>, typed: List<Money>): Map<Long, Money> =
+    current.zip(typed).filter { (item, real) -> item.balance != real }.associate { (item, real) -> item.account.id to real }
+
 /**
- * Asks for an account's real balance, prefilled with [current]. [onSave] gets it in the account's
- * currency; the caller adds the adjustment for the difference.
+ * Asks for the real balance of each of [balances], prefilled with the current one: a single account, or a card with
+ * one field per currency. [onSave] gets only the ones that changed, each in its account's currency; the caller adds
+ * the adjustment for the difference.
  */
 @Composable
 fun AdjustBalanceSheet(
-    current: Money,
-    onSave: (Money) -> Unit,
+    balances: List<AccountWithBalance>,
+    onSave: (Map<Long, Money>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val locale = remember { Locale.getDefault() }
-    var text by rememberSaveable { mutableStateOf(current.toMajor().abs().toPlainString()) }
-    var negative by rememberSaveable { mutableStateOf(current.minor < 0) }
-    var showError by remember { mutableStateOf(false) }
-    val parsed = signedBalance(text, current.currency, negative)
-    val submit = { if (parsed != null) onSave(parsed) else showError = true }
+    val inputs = balances.map { key(it.account.id) { rememberBalanceInput(it.balance) } }
+    val submit = {
+        val typed = balances.zip(inputs) { item, input ->
+            signedBalance(input.text, item.balance.currency, input.negative).also { input.showError = it == null }
+        }
+        if (typed.none { it == null }) onSave(changedBalances(balances, typed.filterNotNull()))
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
-            Modifier.imePadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            Modifier.imePadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SheetHeader(title = stringResource(R.string.account_adjust_balance))
@@ -69,25 +95,38 @@ fun AdjustBalanceSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedTextField(
-                value = text,
-                onValueChange = { value ->
-                    if (isBalanceInput(value)) {
-                        text = value
-                        showError = false
-                    }
-                },
-                label = { Text(stringResource(R.string.account_balance_label)) },
-                leadingIcon = { BalanceSignToggle(negative) { negative = it; showError = false } },
-                prefix = { Text(CurrencyCatalog.symbol(current.currency, locale)) },
-                isError = showError,
-                supportingText = if (showError) ({ Text(stringResource(R.string.account_balance_invalid)) }) else null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                shape = MaterialTheme.shapes.extraLarge,
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            balances.forEachIndexed { index, item ->
+                val input = inputs[index]
+                val currency = item.balance.currency
+                val isLast = index == balances.lastIndex
+                OutlinedTextField(
+                    value = input.text,
+                    onValueChange = { value ->
+                        if (isBalanceInput(value)) {
+                            input.text = value
+                            input.showError = false
+                        }
+                    },
+                    label = {
+                        Text(
+                            if (balances.size == 1) stringResource(R.string.account_balance_label)
+                            else stringResource(R.string.account_balance_in, currency.currencyCode)
+                        )
+                    },
+                    leadingIcon = { BalanceSignToggle(input.negative) { input.negative = it; input.showError = false } },
+                    prefix = { Text(CurrencyCatalog.symbol(currency, locale)) },
+                    isError = input.showError,
+                    supportingText = if (input.showError) ({ Text(stringResource(R.string.account_balance_invalid)) }) else null,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = if (isLast) ImeAction.Done else ImeAction.Next,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End)) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
                 Button(onClick = submit, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.action_save)) }

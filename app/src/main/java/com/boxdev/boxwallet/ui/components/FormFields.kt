@@ -31,7 +31,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -70,7 +69,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,7 +103,8 @@ fun SheetHeader(title: String) {
 
 /**
  * The amount is the point of the form, so it is typed at display size in the numerals face,
- * tinted by direction. The currency symbol sits in front at a smaller size.
+ * tinted by direction. The currency symbol sits in front at a smaller size. Nothing else shares its box: the
+ * account and the currency are rows of their own under it.
  */
 @Composable
 fun AmountField(
@@ -117,13 +116,6 @@ fun AmountField(
     label: String = stringResource(R.string.transaction_amount_label),
     isError: Boolean = false,
     autoFocus: Boolean = false,
-    currencyCode: String? = null,
-    onCurrencyClick: (() -> Unit)? = null,
-    currencyEnabled: Boolean = true,
-    /** Spoken instead of the default chip description, e.g. why the currency is locked. */
-    currencyDisabledDescription: String? = null,
-    /** Shown in the header just before the currency button, e.g. the movement's account. */
-    accountChip: (@Composable () -> Unit)? = null,
 ) {
     val color by animateColorAsState(
         if (value.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else kind.color(),
@@ -140,59 +132,11 @@ fun AmountField(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            val labelText: @Composable () -> Unit = {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (currencyCode != null && onCurrencyClick != null) {
-                // The currency is a quiet menu button in the field's header, so the amount stands alone below.
-                val chipDescription = if (!currencyEnabled && currencyDisabledDescription != null) {
-                    currencyDisabledDescription
-                } else {
-                    stringResource(R.string.currency_chip_description, currencyCode)
-                }
-                // The label takes the width it needs; when the account and currency buttons don't fit
-                // beside it, they drop to their own line.
-                androidx.compose.foundation.layout.FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.padding(start = 4.dp, end = 8.dp)) {
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            softWrap = false,
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (accountChip != null) {
-                            Box(Modifier.weight(1f, fill = false)) { accountChip() }
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        androidx.compose.material3.FilledTonalButton(
-                            onClick = onCurrencyClick,
-                            enabled = currencyEnabled,
-                            colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 8.dp),
-                            modifier = Modifier.semantics { contentDescription = chipDescription },
-                        ) {
-                            Text(currencyCode)
-                            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                        }
-                    }
-                }
-            } else {
-                labelText()
-            }
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
             val density = androidx.compose.ui.platform.LocalDensity.current
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -269,7 +213,12 @@ fun CategoryPicker(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(end = 8.dp)) {
+        LazyRow(
+            state = listState,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            modifier = Modifier.bleed(16.dp),
+        ) {
             item(key = "none") {
                 CategoryToken(
                     category = null,
@@ -409,12 +358,21 @@ fun ValueRow(
     trailingIcon: ImageVector? = null,
 ) {
     // Without onClick the row only shows its value: not clickable, and the value isn't in the action color.
-    val modifier = onClick?.let { Modifier.fillMaxWidth().clickable(onClick = it) } ?: Modifier.fillMaxWidth()
+    val modifier = onClick?.let { Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = it) } ?: Modifier.fillMaxWidth()
     GroupRowSurface(shape, modifier) {
         RowBody(icon, label, null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 val color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                Text(value, style = MaterialTheme.typography.titleSmall, color = color)
+                Text(
+                    value,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = color,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    // A long name, such as an account's, wraps before it squeezes the label.
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 200.dp),
+                )
                 if (trailingIcon != null) Icon(trailingIcon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

@@ -1,6 +1,5 @@
 package com.boxdev.boxwallet.ui.components.charts
 
-import com.boxdev.boxwallet.ui.theme.quietestMix
 import com.boxdev.boxwallet.ui.theme.mutedOn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -14,7 +13,6 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.lerp
 import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.ui.components.rememberReduceMotion
 import com.boxdev.boxwallet.util.CurrencyFormatter
@@ -45,23 +43,6 @@ internal fun rememberChartReveal(key: Any?): () -> Float {
     }
     // Read lazily, inside draw, so the reveal only re-draws the chart instead of recomposing it each frame.
     return remember(progress) { { progress.value.coerceIn(0f, 1f) } }
-}
-
-/**
- * Sequential single-hue ramp for ranked slices: the largest slice takes full primary and each
- * following rank steps toward the surface. "Other" is always neutral.
- */
-@Composable
-internal fun rankedSliceColors(count: Int, otherIndex: Int? = null): List<Color> {
-    val primary = MaterialTheme.colorScheme.primary
-    val surface = BoxTheme.cardColor
-    val neutral = MaterialTheme.colorScheme.outline
-    val ranked = (count - if (otherIndex != null) 1 else 0).coerceAtLeast(1)
-    return List(count) { i ->
-        if (i == otherIndex) neutral
-        // The lowest rank stops where it would stop standing off the card.
-        else lerp(primary, surface, if (ranked == 1) 0f else primary.quietestMix(surface) * i / (ranked - 1))
-    }
 }
 
 /**

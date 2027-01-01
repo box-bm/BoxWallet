@@ -52,3 +52,40 @@ fun AccountColor.container(): Color =
 fun AccountColor.onContainer(): Color =
     if (this == AccountColor.DEFAULT) MaterialTheme.colorScheme.onSecondaryContainer
     else Color(0xFF000000L or pair().second)
+
+// The same hues at full strength, for bars and slices: 3:1 against the cards they sit on (ContrastTest).
+internal val lightChartColors: Map<AccountColor, Long> = mapOf(
+    AccountColor.RED to 0xC62828L,
+    AccountColor.ORANGE to 0xC2500AL,
+    AccountColor.AMBER to 0x9A6F00L,
+    AccountColor.LIME to 0x667A00L,
+    AccountColor.GREEN to 0x2A8244L,
+    AccountColor.TEAL to 0x00827AL,
+    AccountColor.CYAN to 0x007F9AL,
+    AccountColor.BLUE to 0x1E6FD9L,
+    AccountColor.INDIGO to 0x4A52D0L,
+    AccountColor.PURPLE to 0x8E3FC9L,
+    AccountColor.PINK to 0xC2377AL,
+)
+
+internal val darkChartColors: Map<AccountColor, Long> = mapOf(
+    AccountColor.RED to 0xFF8A80L,
+    AccountColor.ORANGE to 0xFFA265L,
+    AccountColor.AMBER to 0xE8BE3CL,
+    AccountColor.LIME to 0xB8D14EL,
+    AccountColor.GREEN to 0x6FD08AL,
+    AccountColor.TEAL to 0x4FD1C0L,
+    AccountColor.CYAN to 0x56CBE6L,
+    AccountColor.BLUE to 0x82B1FFL,
+    AccountColor.INDIGO to 0xA3A8FFL,
+    AccountColor.PURPLE to 0xCF9BFFL,
+    AccountColor.PINK to 0xFF8FBAL,
+)
+
+/** This color for a chart mark; [AccountColor.DEFAULT] follows the theme's secondary. */
+@Composable
+fun AccountColor.chartColor(): Color {
+    if (this == AccountColor.DEFAULT) return MaterialTheme.colorScheme.secondary
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    return Color(0xFF000000L or (if (dark) darkChartColors else lightChartColors).getValue(this))
+}
