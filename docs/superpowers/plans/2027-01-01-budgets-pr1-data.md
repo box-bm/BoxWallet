@@ -186,18 +186,21 @@ Cada escritura corre bajo `lock.mutex` y en una transacción. `isGlobal` no camb
 ### Task 5: Respaldo formato 8
 
 **Files:**
-- Modify: `domain/model/BackupData.kt`, `data/repository/BackupRepository.kt`
+- Modify: `domain/model/BackupData.kt`, `data/repository/BackupRepository.kt`, `data/local/entity/InstallmentPlanEntity.kt`, `app/proguard-rules.pro`
 - Test: `data/repository/BackupRepositoryTest.kt`
 
 **Interfaces (Produces):** `BackupData` gana `budgets`, `budgetCategories`, `budgetMonths`, `budgetAlerts` (listas de entidades, por defecto vacías); `CURRENT_VERSION = 8`, `OLDEST_READABLE_VERSION = 7`. Usar `database.budgetDao()`; el constructor no cambia.
 
+**Error existente que se corrige aquí:** `proguard-rules.pro` no conserva `InstallmentPlanEntity`, así que los respaldos del build 21 guardan sus campos con nombres ofuscados (`a`, `b`, …; ver `mapping-v1.0.0.txt` del release). Otro build puede ofuscarlos distinto y, al restaurar, se pierden los planes y sus cuotas.
+
 - [ ] **Step 1: Tests que fallan** (y actualizar los dos que esperan versión 7):
+  - un JSON versión 7 con un plan escrito con los nombres ofuscados del build 21 restaura el plan y sus cuotas con todos sus valores
   - ida y vuelta conserva las cuatro tablas, totales congelados y avisos incluidos
   - un JSON versión 7 sin los campos nuevos da `Restored`, sin presupuestos, y borra los locales
   - versiones 6 y 9 → `Incompatible`, sin cambios
   - saneado: categoría inexistente sale; meses y avisos huérfanos salen; categoría en dos activos se queda en el de menor id; uno sin categorías queda archivado; segundo global activo queda archivado
 - [ ] **Step 2:** `./gradlew testDebugUnitTest --tests "*BackupRepositoryTest"` → falla.
-- [ ] **Step 3:** Implementar. Gson deja null los campos ausentes: normalizarlos a listas vacías en `parse`. Borrar presupuestos antes que categorías; insertar presupuestos después de categorías.
+- [ ] **Step 3:** Implementar. Gson deja null los campos ausentes: normalizarlos a listas vacías en `parse`. Borrar presupuestos antes que categorías; insertar presupuestos después de categorías. En ProGuard, `-keep class … { <fields>; }` para `InstallmentPlanEntity` y las cuatro entidades de presupuestos. En cada campo de `InstallmentPlanEntity`, `@SerializedName(value = "<nombre real>", alternate = ["<nombre en mapping-v1.0.0.txt>"])`.
 - [ ] **Step 4:** Mismo comando más `--tests "*OnboardingViewModelTest"` → PASS.
 - [ ] **Step 5:** Commit `feat: include budgets in backups`.
 
@@ -233,6 +236,6 @@ Cada escritura corre bajo `lock.mutex` y en una transacción. `isGlobal` no camb
 - [ ] **Step 1: Tests que fallan:** con presupuestos, la última hoja se llama "Presupuestos" si se pasa ese título y tiene una fila `2027-01`, nombre, 1000.0, 100.0, 50.0, 900.0; uno excedido da restante negativo; sin presupuestos no hay hoja.
 - [ ] **Step 2:** `./gradlew testDebugUnitTest --tests "*ExcelReportGeneratorTest"` → no compila.
 - [ ] **Step 3:** Implementar. Strings `report_budget_*` en es: Presupuestos, Mes, Nombre, Límite, Gastado, Comprometido, Restante. `exportToExcel` pide los meses completos que toca el rango.
-- [ ] **Step 4:** `./gradlew testDebugUnitTest assembleDebug` → PASS.
+- [ ] **Step 4:** `./gradlew testDebugUnitTest assembleDebug` → PASS. Luego `./gradlew minifyReleaseWithR8` y comprobar en `app/build/outputs/mapping/release/mapping.txt` que `InstallmentPlanEntity` y las cuatro entidades de presupuestos conservan clase y campos.
 - [ ] **Step 5:** Commit `feat: add a budgets sheet to the Excel report`.
 - [ ] **Step 6:** Push y PR a `main` con título `chore: add the budgets data layer` (aún no hay nada visible; el `feat:` va en el PR 2). Esperar PR Checks; no hacer merge sin permiso.
