@@ -7,6 +7,10 @@ import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.data.local.database.BoxWalletDatabase
 import com.boxdev.boxwallet.data.local.entity.AccountEntity
 import com.boxdev.boxwallet.data.local.entity.AppMetaEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
 import com.boxdev.boxwallet.data.local.entity.CategoryEntity
 import com.boxdev.boxwallet.data.local.entity.InstallmentPlanEntity
 import com.boxdev.boxwallet.data.local.entity.LoanEntity
@@ -107,7 +111,7 @@ class BackupRepositoryTest {
             )
         )
         val json = Gson().toJson(repo.snapshot())
-        assertEquals(7, JsonParser.parseString(json).asJsonObject.get("version").asInt)
+        assertEquals(8, JsonParser.parseString(json).asJsonObject.get("version").asInt)
         db.transactionDao().deleteAll()
         db.accountDao().deleteAll()
 
@@ -497,11 +501,11 @@ class BackupRepositoryTest {
     }
 
     @Test
-    fun `local snapshot is written in the v7 shape with accounts`() = runTest {
+    fun `local snapshot is written in the v8 shape with accounts`() = runTest {
         seedLocalData()
         val file: File = repo.writeLocalSnapshot()
         val root = JsonParser.parseString(file.readText()).asJsonObject
-        assertEquals(7, root.get("version").asInt)
+        assertEquals(8, root.get("version").asInt)
         assertEquals("USD", root.get("mainCurrencyCode").asString)
         assertEquals("Old", root.getAsJsonArray("accounts")[0].asJsonObject.get("name").asString)
     }
@@ -757,5 +761,124 @@ class BackupRepositoryTest {
         repo.restore(backup)
 
         assertNull(db.transactionDao().getAllTransactionsSync().single().parentRecurrenceId)
+    }
+
+    private fun budget(id: Long, isGlobal: Boolean = false, isArchived: Boolean = false) = BudgetEntity(
+        id = id, name = "Budget $id", icon = "Category", color = "TEAL", isGlobal = isGlobal, periodType = "MONTHLY",
+        notificationsEnabled = true, isArchived = isArchived, startMonth = "2026-12",
+    )
+
+    private suspend fun seedBudget() {
+        db.categoryDao().insert(CategoryEntity(id = 5, name = "Home"))
+        db.budgetDao().insertAll(listOf(budget(1)))
+        db.budgetDao().insertCategories(listOf(BudgetCategoryEntity(1, 5)))
+        db.budgetDao().upsertMonths(listOf(BudgetMonthEntity(1, "2026-12", 1000, 700, 50), BudgetMonthEntity(1, "2027-01", 2000, typedLimitMinor = 15_400, typedCurrencyCode = "GTQ")))
+        db.budgetDao().insertAlerts(listOf(BudgetAlertEntity(1, "2027-01", 80)))
+    }
+
+    private suspend fun budgetTables(): List<List<Any>> =
+        db.budgetDao().let { listOf(it.getBudgets(), it.getCategories(), it.getMonths(), it.getAlerts()) }
+
+    @Test
+    fun `a backup round-trips budgets with frozen months and alerts`() = runTest {
+        seedLocalData()
+        seedBudget()
+        val before = budgetTables()
+        val json = Gson().toJson(repo.snapshot())
+        db.budgetDao().deleteAll()
+
+        assertTrue(repo.restoreJson(json, usd) is RestoreResult.Restored)
+
+        assertEquals(before, budgetTables())
+    }
+
+    @Test
+    fun `a version 7 backup restores without budgets and replaces the local ones`() = runTest {
+        seedLocalData()
+        val root = JsonParser.parseString(Gson().toJson(repo.snapshot())).asJsonObject
+        root.addProperty("version", 7)
+        listOf("budgets", "budgetCategories", "budgetMonths", "budgetAlerts").forEach { root.remove(it) }
+        seedBudget()
+
+        assertTrue(repo.restoreJson(root.toString(), usd) is RestoreResult.Restored)
+
+        assertEquals(List(4) { emptyList<Any>() }, budgetTables())
+        assertEquals(99L, db.transactionDao().getAllTransactionsSync().single().id)
+    }
+
+    @Test
+    fun `a backup from a newer version is refused`() = runTest {
+        seedLocalData()
+
+        assertEquals(RestoreResult.Incompatible, repo.restoreJson(Gson().toJson(BackupData(version = 9, mainCurrencyCode = "USD")), usd))
+
+        assertEquals(99L, db.transactionDao().getAllTransactionsSync().single().id)
+    }
+
+    @Test
+    fun `inconsistent budgets are repaired on restore`() = runTest {
+        val data = BackupData(
+            mainCurrencyCode = "USD",
+            accounts = listOf(cardAccount(1)),
+            categories = listOf(CategoryEntity(id = 5, name = "Home"), CategoryEntity(id = 6, name = "Fun")),
+            budgets = listOf(
+                budget(2), budget(1), budget(3), budget(4, isGlobal = true), budget(5, isGlobal = true), budget(6, isArchived = true),
+                budget(7).copy(startMonth = "soon"),
+            ),
+            budgetCategories = listOf(
+                BudgetCategoryEntity(1, 5), BudgetCategoryEntity(2, 5), BudgetCategoryEntity(2, 6),
+                BudgetCategoryEntity(3, 999), BudgetCategoryEntity(6, 5), BudgetCategoryEntity(88, 6),
+            ),
+            budgetMonths = listOf(
+                BudgetMonthEntity(1, "2026-12", 1000), BudgetMonthEntity(1, "2027-01", 0), BudgetMonthEntity(88, "2026-12", 1000),
+                BudgetMonthEntity(2, "2026-12", 1000, typedLimitMinor = 500, typedCurrencyCode = "nope"),
+                BudgetMonthEntity(2, "2027-01", 1000, typedLimitMinor = 0, typedCurrencyCode = "GTQ"),
+                BudgetMonthEntity(3, "2026-12", 1000, typedLimitMinor = 500),
+            ),
+            budgetAlerts = listOf(BudgetAlertEntity(1, "2027-01", 80), BudgetAlertEntity(88, "2027-01", 80)),
+        )
+
+        repo.restore(data)
+
+        assertEquals(
+            mapOf(1L to false, 2L to false, 3L to true, 4L to false, 5L to true, 6L to true),
+            db.budgetDao().getBudgets().associate { it.id to it.isArchived },
+        )
+        assertEquals(
+            setOf(BudgetCategoryEntity(1, 5), BudgetCategoryEntity(2, 6), BudgetCategoryEntity(6, 5)),
+            db.budgetDao().getCategories().toSet(),
+        )
+        assertEquals(
+            listOf(
+                BudgetMonthEntity(1, "2026-12", 1000), BudgetMonthEntity(2, "2026-12", 1000),
+                BudgetMonthEntity(2, "2027-01", 1000), BudgetMonthEntity(3, "2026-12", 1000),
+            ),
+            db.budgetDao().getMonths(),
+        )
+        assertEquals(listOf(BudgetAlertEntity(1, "2027-01", 80)), db.budgetDao().getAlerts())
+    }
+
+    /** The v1.0.0 (build 21) release build wrote installment plans with obfuscated field names. */
+    @Test
+    fun `installment plans of a v1_0_0 backup are restored`() = runTest {
+        val card = db.accountDao().insert(cardAccount(1))
+        db.categoryDao().insert(CategoryEntity(id = 5, name = "Home"))
+        val plan = plan(7, card, categoryId = 5)
+        db.installmentPlanDao().insert(plan)
+        db.transactionDao().insert(tx(id = 100, accountId = card, amount = 1000, code = "USD").copy(installmentPlanId = 7, installmentNumber = 1))
+        val root = JsonParser.parseString(Gson().toJson(repo.snapshot())).asJsonObject
+        root.addProperty("version", 7)
+        val names = mapOf(
+            "id" to "a", "accountId" to "b", "description" to "c", "categoryId" to "d", "currencyCode" to "e", "originalMinor" to "f",
+            "accountTotalMinor" to "g", "accountRate" to "h", "accountRateSource" to "i", "installments" to "j", "purchaseDate" to "k",
+        )
+        val stored = root.getAsJsonArray("installmentPlans")[0].asJsonObject
+        assertEquals(names.keys, stored.keySet())
+        names.forEach { (name, short) -> stored.add(short, stored.remove(name)) }
+
+        assertTrue(repo.restoreJson(root.toString(), usd) is RestoreResult.Restored)
+
+        assertEquals(listOf(plan), db.installmentPlanDao().getAllSync())
+        assertEquals(7L, db.transactionDao().getAllTransactionsSync().single().installmentPlanId)
     }
 }

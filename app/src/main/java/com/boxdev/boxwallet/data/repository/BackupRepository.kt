@@ -12,6 +12,10 @@ import com.boxdev.boxwallet.data.local.dao.TransactionDao
 import com.boxdev.boxwallet.data.local.database.BoxWalletDatabase
 import com.boxdev.boxwallet.data.local.entity.AccountEntity
 import com.boxdev.boxwallet.data.local.entity.AppMetaEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
 import com.boxdev.boxwallet.data.local.entity.InstallmentPlanEntity
 import com.boxdev.boxwallet.data.local.entity.TransactionEntity
 import com.boxdev.boxwallet.data.local.entity.TransactionType
@@ -32,6 +36,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
+import java.time.YearMonth
 import java.util.Currency
 import java.util.Date
 import java.util.Locale
@@ -43,7 +48,7 @@ sealed interface RestoreResult {
     /** The data replaced the local data; the main currency is the backup's. */
     data class Restored(val data: BackupData) : RestoreResult
 
-    /** Nothing was written: the file isn't a backup in the current format (older version or not a backup). */
+    /** Nothing was written: the file isn't a backup this version can read (too old, from a newer app version, or not a backup). */
     data object Incompatible : RestoreResult
 
     /**
@@ -69,6 +74,7 @@ class BackupRepository @Inject constructor(
     private val googleDriveManager: GoogleDriveManager
 ) {
     private val gson = Gson()
+    private val budgetDao = database.budgetDao()
 
     suspend fun createBackup() {
         val data = consistentSnapshot()
@@ -112,6 +118,10 @@ class BackupRepository @Inject constructor(
         val categories = async { categoryDao.getAllCategoriesSync() }
         val loans = async { loanDao.getAllLoansSync() }
         val installmentPlans = async { installmentPlanDao.getAllSync() }
+        val budgets = async { budgetDao.getBudgets() }
+        val budgetCategories = async { budgetDao.getCategories() }
+        val budgetMonths = async { budgetDao.getMonths() }
+        val budgetAlerts = async { budgetDao.getAlerts() }
         val defaultAccountId = async { prefs.defaultAccountId.first() }
         val defaultCategoryId = async { prefs.defaultCategoryId.first() }
         BackupData(
@@ -122,14 +132,18 @@ class BackupRepository @Inject constructor(
             categories = categories.await(),
             loans = loans.await(),
             installmentPlans = installmentPlans.await(),
+            budgets = budgets.await(),
+            budgetCategories = budgetCategories.await(),
+            budgetMonths = budgetMonths.await(),
+            budgetAlerts = budgetAlerts.await(),
             defaultAccountId = defaultAccountId.await(),
             defaultCategoryId = defaultCategoryId.await(),
         )
     }
 
     /**
-     * Downloads and reads a backup. Only the current format is accepted: any other file is
-     * [RestoreResult.Incompatible]. With the same main currency it is restored; otherwise
+     * Downloads and reads a backup. Formats from [BackupData.OLDEST_READABLE_VERSION] to the current one are
+     * accepted: any other file is [RestoreResult.Incompatible]. With the same main currency it is restored; otherwise
      * [RestoreResult.CurrencyMismatch] is returned and nothing is written. [device] defaults to the
      * stored main currency (onboarding passes the one being chosen).
      */
@@ -145,7 +159,7 @@ class BackupRepository @Inject constructor(
         return RestoreResult.Restored(restore(data))
     }
 
-    /** The backup in [json], or null when it isn't one in the current format. */
+    /** The backup in [json], or null when it isn't one in a readable format. Budgets are empty in files older than them. */
     private fun parse(json: String): BackupData? {
         val data = try {
             // Gson leaves non-null fields null when the file lacks them.
@@ -154,10 +168,17 @@ class BackupRepository @Inject constructor(
             null
         }
         return data?.takeIf {
-            it.version == BackupData.CURRENT_VERSION && (it.mainCurrencyCode as String?) != null &&
+            it.version in BackupData.OLDEST_READABLE_VERSION..BackupData.CURRENT_VERSION && (it.mainCurrencyCode as String?) != null &&
                 (it.accounts as List<*>?) != null && (it.transactions as List<*>?) != null &&
                 (it.categories as List<*>?) != null && (it.loans as List<*>?) != null &&
                 (it.installmentPlans as List<*>?) != null
+        }?.let {
+            it.copy(
+                budgets = (it.budgets as List<BudgetEntity>?).orEmpty(),
+                budgetCategories = (it.budgetCategories as List<BudgetCategoryEntity>?).orEmpty(),
+                budgetMonths = (it.budgetMonths as List<BudgetMonthEntity>?).orEmpty(),
+                budgetAlerts = (it.budgetAlerts as List<BudgetAlertEntity>?).orEmpty(),
+            )
         }
     }
 
@@ -173,11 +194,16 @@ class BackupRepository @Inject constructor(
                 transactionDao.deleteAll()
                 installmentPlanDao.deleteAll()
                 loanDao.deleteAll()
+                budgetDao.deleteAll()
                 categoryDao.deleteAll()
                 accountDao.deleteAll()
-                // FK order: accounts → categories → loans → installment plans → transactions (recurrence parents first).
+                // FK order: accounts → categories → budgets → loans → installment plans → transactions (recurrence parents first).
                 accountDao.insertAll(sane.accounts)
                 categoryDao.insertAll(sane.categories)
+                budgetDao.insertAll(sane.budgets)
+                budgetDao.insertCategories(sane.budgetCategories)
+                budgetDao.upsertMonths(sane.budgetMonths)
+                budgetDao.insertAlerts(sane.budgetAlerts)
                 loanDao.insertAll(sane.loans)
                 installmentPlanDao.insertAll(sane.installmentPlans)
                 transactionDao.insertAll(sane.transactions)
@@ -240,6 +266,8 @@ class BackupRepository @Inject constructor(
          *
          * A card keeps at most one second-currency child: a child whose parent is missing, is itself a
          * child or already has an earlier child (by id) becomes a plain account.
+         *
+         * Budgets: see [withSaneBudgets].
          */
         private fun sanitized(data: BackupData): BackupData {
             val accountIds = data.accounts.mapTo(HashSet()) { it.id }
@@ -282,8 +310,51 @@ class BackupRepository @Inject constructor(
                 transactions = parentsFirst(wholeTransfers(transactions)),
                 defaultAccountId = defaultAccount,
                 defaultCategoryId = data.defaultCategoryId?.takeIf { it in categoryIds },
+            ).withSaneBudgets(categoryIds)
+        }
+
+        /**
+         * Restores the rules the database doesn't enforce. A category in several active budgets stays in
+         * the lowest id; an active budget left without categories, and any active global one after the
+         * first, is archived. Rows of a missing budget, and months without a valid date or limit, are dropped.
+         */
+        private fun BackupData.withSaneBudgets(categoryIds: Set<Long>): BackupData {
+            val dated = budgets.filter { it.startMonth.isMonth() }.sortedBy { it.id }
+            val ids = dated.mapTo(HashSet()) { it.id }
+            val links = budgetCategories.filter { it.budgetId in ids && it.categoryId in categoryIds }.distinct()
+                .groupBy { it.budgetId }
+            val taken = HashSet<Long>()
+            var hasGlobal = false
+            val keptLinks = ArrayList<BudgetCategoryEntity>()
+            val kept = dated.map { budget ->
+                val own = links[budget.id].orEmpty()
+                when {
+                    budget.isGlobal -> {
+                        val second = !budget.isArchived && hasGlobal
+                        if (!budget.isArchived) hasGlobal = true
+                        if (second) budget.copy(isArchived = true) else budget
+                    }
+                    budget.isArchived -> budget.also { keptLinks += own }
+                    else -> {
+                        val free = own.filter { taken.add(it.categoryId) }
+                        keptLinks += free
+                        if (free.isEmpty()) budget.copy(isArchived = true) else budget
+                    }
+                }
+            }
+            return copy(
+                budgets = kept,
+                budgetCategories = keptLinks,
+                budgetMonths = budgetMonths.filter { it.budgetId in ids && it.month.isMonth() && it.limitMinor > 0 }
+                    .map { if (it.hasTypedLimit()) it else it.copy(typedLimitMinor = null, typedCurrencyCode = null) },
+                budgetAlerts = budgetAlerts.filter { it.budgetId in ids }.distinct(),
             )
         }
+
+        private fun BudgetMonthEntity.hasTypedLimit(): Boolean =
+            (typedLimitMinor ?: 0) > 0 && runCatching { Currency.getInstance(typedCurrencyCode) }.isSuccess
+
+        private fun String.isMonth(): Boolean = runCatching { YearMonth.parse(this) }.isSuccess
 
         /**
          * Keeps at most one second currency per card: a child stays attached only when it and its top-level

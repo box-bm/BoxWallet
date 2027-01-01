@@ -21,6 +21,11 @@
 -keep class com.boxdev.boxwallet.data.local.entity.AccountEntity { <fields>; }
 -keep class com.boxdev.boxwallet.data.local.entity.CategoryEntity { <fields>; }
 -keep class com.boxdev.boxwallet.data.local.entity.LoanEntity { <fields>; }
+-keep class com.boxdev.boxwallet.data.local.entity.InstallmentPlanEntity { <fields>; }
+-keep class com.boxdev.boxwallet.data.local.entity.BudgetEntity { <fields>; }
+-keep class com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity { <fields>; }
+-keep class com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity { <fields>; }
+-keep class com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity { <fields>; }
 -keep class com.boxdev.boxwallet.data.local.entity.TransactionEntity { <fields>; }
 # Enum fields of the entities above are written/read by constant name, so their names must survive.
 -keepclassmembers enum com.boxdev.boxwallet.data.local.entity.TransactionType { <fields>; }

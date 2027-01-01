@@ -10,9 +10,11 @@ import com.boxdev.boxwallet.data.local.dao.TransactionDao
 import com.boxdev.boxwallet.data.local.database.BoxWalletDatabase
 import com.boxdev.boxwallet.data.local.entity.AccountEntity
 import com.boxdev.boxwallet.data.local.entity.AppMetaEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
 import com.boxdev.boxwallet.data.local.entity.TransactionEntity
 import com.boxdev.boxwallet.data.rates.InstallmentPlanRates.Companion.purchaseDay
 import com.boxdev.boxwallet.data.repository.BackupRepository
+import com.boxdev.boxwallet.domain.model.monthsBetween
 import com.boxdev.boxwallet.domain.money.AmountInput
 import com.boxdev.boxwallet.domain.money.AmountResult
 import com.boxdev.boxwallet.domain.money.ExchangeRateResolver
@@ -29,6 +31,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.Currency
 import javax.inject.Inject
 
@@ -47,6 +50,8 @@ data class ChangeSummary(val converted: Int, val approximate: Int, val manualRep
  *   its installments share that rate ([InstallmentPlanRates.reconvert]).
  * - Otherwise (several accounts, or one in another currency): accounts and their amounts stay;
  *   only the main leg (account → new) changes.
+ *
+ * Budget limits convert too, each month at its own rate.
  *
  * Network work happens only in [prefetch]; [apply] reads local rates and falls back to the nearest
  * one (APPROXIMATE). With no rate at all it throws [MissingRateException] and nothing is written.
@@ -101,8 +106,12 @@ class MainCurrencyChanger internal constructor(
             transactionDao.distinctDayCurrenciesWhereCurrencyNot(code) +
                 plans.all().filter { it.currencyCode != code }.map { DayCurrency(it.purchaseDay().toEpochDay(), it.currencyCode) }
         } else transactionDao.distinctDayAccountCurrenciesWhereAccountNot(code)
+        val from = prefs.mainCurrency.first().currencyCode
+        val budgetDays = budgetMonths().values.flatten()
+            .flatMap { row -> setOf(from, row.typedCurrencyCode ?: from).map { DayCurrency(row.month.toFirstDay().toEpochDay(), it) } }
+            .distinct()
         val now = today()
-        val missing = needed.groupBy({ it.day }, { it.code })
+        val missing = (needed + budgetDays).groupBy({ it.day }, { it.code })
             .map { (day, codes) -> LocalDate.ofEpochDay(day) to codes + code }
             .filter { (day, _) -> !day.isBefore(ExchangeRateResolver.HISTORY_START) && !day.isAfter(now) }
             .filter { (day, codes) -> codes.any { lookup.exact(day, it) == null } }
@@ -230,8 +239,54 @@ class MainCurrencyChanger internal constructor(
             transactionDao.update(updated)
             onProgress(i + 1, rows.size)
         }
+        recalculateBudgets(resolver, to)
         return ChangeSummary(rows.size, approximate, manualReplaced)
     }
+
+    /**
+     * Every month of every budget gets its own limit, converted with the rate of the month's first day, so
+     * limits keep up with the expenses of their month. A limit always converts from what the user wrote, not
+     * from an earlier conversion, so it doesn't drift. Frozen totals convert from the current main currency.
+     */
+    private suspend fun recalculateBudgets(resolver: ExchangeRateResolver, to: Currency) {
+        val from = prefs.mainCurrency.first()
+        for (months in budgetMonths().values) {
+            val converted = months.map { row ->
+                suspend fun convert(amount: Money): Long {
+                    val rate = resolver.resolve(row.month.toFirstDay(), amount.currency, to)
+                        ?: throw MissingRateException(amount.currency, to)
+                    return amount.convert(to, rate.value).minor
+                }
+                val typed = Money(row.typedLimitMinor ?: row.limitMinor, row.typedCurrencyCode?.let(Currency::getInstance) ?: from)
+                val isBack = typed.currency == to
+                row.copy(
+                    // A limit is always above zero, even if it rounds to nothing in the new currency.
+                    limitMinor = if (isBack) typed.minor else convert(typed).coerceAtLeast(1),
+                    spentMinor = row.spentMinor?.let { convert(Money(it, from)) },
+                    committedMinor = row.committedMinor?.let { convert(Money(it, from)) },
+                    typedLimitMinor = typed.minor.takeUnless { isBack },
+                    typedCurrencyCode = typed.currency.currencyCode.takeUnless { isBack },
+                )
+            }
+            database.budgetDao().upsertMonths(converted)
+        }
+    }
+
+    /** By budget id, one row for each month from its first row to the current one, in the stored currency. */
+    private suspend fun budgetMonths(): Map<Long, List<BudgetMonthEntity>> {
+        val current = YearMonth.from(today())
+        return database.budgetDao().getMonths().groupBy { it.budgetId }.mapValues { (_, rows) ->
+            val byMonth = rows.associateBy { YearMonth.parse(it.month) }
+            val months = byMonth.keys + monthsBetween(byMonth.keys.min(), current)
+            var last = rows.first()
+            months.sorted().map { month ->
+                byMonth[month]?.also { last = it }
+                    ?: last.copy(month = month.toString(), spentMinor = null, committedMinor = null)
+            }
+        }
+    }
+
+    private fun String.toFirstDay(): LocalDate = YearMonth.parse(this).atDay(1)
 
     /**
      * The lone account follows the main currency only while it holds it; an account in another

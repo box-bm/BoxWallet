@@ -561,6 +561,13 @@
     <string name="report_col_currency">Moneda</string>
     <string name="report_col_rate">Tasa</string>
     <string name="report_col_main_amount">Monto en moneda principal</string>
+    <string name="report_budget_sheet">Presupuestos</string>
+    <string name="report_budget_month">Mes</string>
+    <string name="report_budget_name">Nombre</string>
+    <string name="report_budget_limit">Límite</string>
+    <string name="report_budget_spent">Gastado</string>
+    <string name="report_budget_committed">Comprometido</string>
+    <string name="report_budget_remaining">Restante</string>
     <string name="search_in_app">Buscar en BoxWallet</string>
 
     <!-- Accounts -->

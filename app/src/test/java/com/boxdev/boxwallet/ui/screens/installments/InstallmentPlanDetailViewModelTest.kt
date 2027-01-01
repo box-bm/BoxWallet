@@ -10,6 +10,7 @@ import com.boxdev.boxwallet.data.local.entity.AccountEntity
 import com.boxdev.boxwallet.data.local.entity.CategoryEntity
 import com.boxdev.boxwallet.data.rates.CurrencyChangeLock
 import com.boxdev.boxwallet.data.rates.MovementWriteGuard
+import com.boxdev.boxwallet.data.repository.BudgetRepository
 import com.boxdev.boxwallet.data.repository.CategoryRepository
 import com.boxdev.boxwallet.data.repository.InstallmentPlanRepository
 import com.boxdev.boxwallet.data.repository.NewInstallmentPlan
@@ -100,7 +101,7 @@ class InstallmentPlanDetailViewModelTest {
     private fun vm(repository: InstallmentPlanRepository = plans) = InstallmentPlanDetailViewModel(
         SavedStateHandle(mapOf("planId" to planId)),
         repository,
-        CategoryRepository(db.categoryDao()),
+        CategoryRepository(db.categoryDao(), BudgetRepository(db, prefs, CurrencyChangeLock(), CurrentDay(flowOf(today)))),
         CurrentDay(flowOf(today)),
     )
 
