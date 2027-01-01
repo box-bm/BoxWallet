@@ -9,7 +9,7 @@ import com.boxdev.boxwallet.ui.components.LoanStatusLabel
 import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.boxdev.boxwallet.ui.components.LabelledFab
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -142,11 +142,7 @@ fun LoanDetailScreen(
                 enter = scaleIn() + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
-                ExtendedFloatingActionButton(
-                    onClick = viewModel::openNewPayment,
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.loan_record_payment)) },
-                )
+                LabelledFab(label = stringResource(R.string.loan_record_payment), icon = Icons.Filled.Add, onClick = viewModel::openNewPayment)
             }
         },
         topBar = {

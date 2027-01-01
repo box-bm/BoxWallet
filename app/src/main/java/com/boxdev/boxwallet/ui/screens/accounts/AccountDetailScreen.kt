@@ -11,7 +11,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.boxdev.boxwallet.ui.components.LabelledFab
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Balance
 import com.boxdev.boxwallet.ui.navigation.NavRoutes
@@ -185,11 +185,7 @@ fun AccountDetailScreen(
                 )
             } else actions.firstOrNull()?.let { action ->
                 AnimatedVisibility(visible = fabScroll.visible, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-                    ExtendedFloatingActionButton(
-                        onClick = action.onClick,
-                        icon = { Icon(action.icon, contentDescription = null) },
-                        text = { Text(action.label) },
-                    )
+                    LabelledFab(label = action.label, icon = action.icon, onClick = action.onClick)
                 }
             }
         },

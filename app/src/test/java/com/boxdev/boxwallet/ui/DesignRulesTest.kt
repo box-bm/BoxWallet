@@ -35,8 +35,8 @@ class DesignRulesTest {
     }
 
     @Test
-    fun `extended floating buttons have one size`() {
-        assertEquals(emptyList<String>(), offenders(Regex("""(Small|Medium|Large)ExtendedFloatingActionButton\(""")))
+    fun `extended floating buttons have one size and a name for screen readers`() {
+        assertEquals(emptyList<String>(), offenders(Regex("""ExtendedFloatingActionButton\("""), except = setOf("LabelledFab.kt")))
     }
 
     @Test
