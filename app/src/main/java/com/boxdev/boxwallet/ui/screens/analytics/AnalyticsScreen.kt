@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.analytics
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.components.PeriodSwitcher
 import androidx.compose.foundation.layout.FlowRow
@@ -497,7 +498,7 @@ private fun PeriodSummary(state: AnalyticsUiState) {
 @Composable
 private fun SummaryStat(label: String, value: String) {
     Column {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Text(value, style = BoxTheme.moneyType.small, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
@@ -527,7 +528,7 @@ private fun FlowAmount(
                 Text(
                     stringResource(R.string.analytics_no_previous),
                     style = MaterialTheme.typography.labelSmall,
-                    color = content.copy(alpha = 0.75f),
+                    color = content,
                 )
             } else {
                 // Wraps instead of truncating at large font scales.
@@ -690,7 +691,7 @@ private fun HealthSection(
                         progress = { progress },
                         modifier = Modifier.size(96.dp),
                         color = ringColor,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                     )
                     Text(
                         "%.0f%%".format(rate),

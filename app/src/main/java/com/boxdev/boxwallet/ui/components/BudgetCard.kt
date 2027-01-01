@@ -2,9 +2,11 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.Fill
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
@@ -105,20 +107,34 @@ fun BudgetLimitBar(progress: BudgetProgress, modifier: Modifier = Modifier) {
         label = "budgetCommitted",
     )
     val accent = progress.state.accent()
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier.fillMaxWidth().height(8.dp).clip(CircleShape).clearAndSetSemantics {}) {
-        fun segment(from: Float, to: Float, color: Color) {
+        val stroke = 1.5.dp.toPx()
+        // What is only committed is drawn hollow, so it differs from what was spent by shape and not by shade.
+        fun segment(from: Float, to: Float, hollow: Boolean) {
             val start = from.coerceIn(0f, 1f) * size.width
             val width = to.coerceIn(0f, 1f) * size.width - start
             if (width <= 0f) return
             val x = if (rtl) size.width - start - width else start
-            drawRoundRect(color, Offset(x, 0f), Size(width, size.height), CornerRadius(size.height / 2))
+            val inset = if (hollow) stroke / 2 else 0f
+            drawRoundRect(
+                color = accent,
+                topLeft = Offset(x + inset, inset),
+                size = Size((width - 2 * inset).coerceAtLeast(0f), size.height - 2 * inset),
+                cornerRadius = CornerRadius(size.height / 2),
+                style = if (hollow) Stroke(stroke) else Fill,
+            )
         }
         drawRect(track)
         val gap = if (spent > 0f) 2.dp.toPx() / size.width else 0f
-        if (committed > 0f) segment(spent + gap, spent + committed, lerp(accent, track, 0.5f))
-        segment(0f, spent, accent)
+        if (committed > 0f) segment(spent + gap, spent + committed, hollow = true)
+        segment(0f, spent, hollow = false)
+        // The dot marks the whole limit, like the other progress bars.
+        val dot = size.height / 4
+        if (size.width * (1f - spent - committed) > size.height) {
+            drawCircle(accent, dot, Offset(if (rtl) size.height / 2 else size.width - size.height / 2, size.height / 2))
+        }
     }
 }
 
@@ -165,7 +181,7 @@ fun BudgetCard(progress: BudgetProgress, onClick: () -> Unit, modifier: Modifier
                     Text(
                         progress.budget.name,
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     progress.limitMinor?.let { limit ->

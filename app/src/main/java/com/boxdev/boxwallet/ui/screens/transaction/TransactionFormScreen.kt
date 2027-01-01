@@ -80,7 +80,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -416,7 +415,8 @@ internal fun AccountChip(account: Account?, accounts: List<Account>, onClick: ()
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(8.dp))
-        Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
+        // No width cap: the field drops this button to its own line when the name needs the room.
+        Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -458,14 +458,14 @@ internal fun AccountPickerSheet(
                             Text(
                                 accountLabel(account, account.parentAccountId?.let(byId::get)),
                                 style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 "${account.currency.currencyCode} · ${CurrencyCatalog.displayName(account.currency, locale)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }

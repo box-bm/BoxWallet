@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.home
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -73,13 +74,13 @@ fun HomeBudgets(
                     leadingContent = { BudgetBadge(progress.budget.icon, progress.budget.color, interactionSource = interaction) },
                     supportingContent = { BudgetLimitBar(progress, Modifier.padding(top = 8.dp, bottom = 4.dp)) },
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            progress.budget.name,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
+                    // What is left moves under the name when both don't fit, so a large font cuts neither.
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(progress.budget.name, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 8.dp))
                         BudgetStatusText(progress)
                     }
                 }

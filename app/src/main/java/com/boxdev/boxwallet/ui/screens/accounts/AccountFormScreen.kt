@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.ui.components.nameRes
+import com.boxdev.boxwallet.ui.components.iconName
 import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -284,7 +286,7 @@ private fun AccountFormFields(
                     ChoiceToken(
                         selected = selected,
                         container = if (selected) form.color.container() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        description = key,
+                        description = stringResource(iconName(key)),
                         onClick = { onIcon(key) },
                     ) {
                         Icon(
@@ -299,12 +301,12 @@ private fun AccountFormFields(
 
         LabeledBlock(stringResource(R.string.account_color_label)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccountColor.entries.forEachIndexed { index, color ->
+                AccountColor.entries.forEach { color ->
                     val selected = color == form.color
                     ChoiceToken(
                         selected = selected,
                         container = color.container(),
-                        description = stringResource(R.string.account_color_option, index + 1),
+                        description = stringResource(color.nameRes),
                         onClick = { onColor(color) },
                     ) {
                         if (selected) Icon(Icons.Outlined.Check, contentDescription = null, tint = color.onContainer())

@@ -157,7 +157,7 @@ fun BudgetsScreen(
                                     shapes = segmentShapes(index, uiState.archived.size),
                                     colors = ListItemDefaults.colors(containerColor = BoxTheme.cardColor),
                                     leadingContent = { BudgetBadge(budget.icon, budget.color) },
-                                ) { Text(budget.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                                ) { Text(budget.name, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                             }
                         }
                     }

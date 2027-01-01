@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +93,7 @@ fun LoanCard(
                             text = loan.description,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -125,7 +126,7 @@ fun LoanCard(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth(),
                 color = status.accent(),
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                 amplitude = { p -> if (status == LoanStatus.PAID) 0f else WavyProgressIndicatorDefaults.indicatorAmplitude(p) },
             )
 
@@ -201,7 +202,7 @@ fun LoanRow(
             Text(
                 line,
                 color = if (status == LoanStatus.OVERDUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         },
@@ -225,6 +226,6 @@ fun LoanRow(
             }
         },
     ) {
-        Text(loan.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(loan.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
