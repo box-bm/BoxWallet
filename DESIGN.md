@@ -446,6 +446,12 @@ Every new or changed screen is checked against these before its PR. Each rule co
 
 **The Shared Control Rule.** The same job uses the same component: `PeriodSwitcher` or `MonthSwitcher` to move through time, `LabelledFab` for a page's labelled action. If a shared component falls short, extend it instead of drawing a second one.
 
+**The One Word Rule.** One thing has one name everywhere. A menu row and the page it opens share the same string. A loan's balance is "Por cobrar" / "Por pagar", its next installment "Próximo pago", and "Vence" is only for the final date. Deleting is "Borrar", never "Eliminar" (`DesignRulesTest`). Installments read "Cuota 1/12" in loans and cards.
+
+**The Same Frame Rule.** A page's title sits at the same height on every screen and its list scrolls under the navigation bar: `contentWindowInsets = WindowInsets.safeDrawing`, with the bottom inset in the list's content padding. On wide windows the title and the floating button line up with the content's margin.
+
+**The Honest Arrow Rule.** An arrow on a row means something opens. A row that acts on the spot has none.
+
 **The Category Icon Rule.** A category always comes with its icon: in lists, pickers, filters and legends. In a filter chip the icon stays beside the name and the check goes at the end.
 
 **The Answering Button Rule.** A form's save button is never disabled. Pressing it with something missing marks the field, says what it needs and brings it into view.

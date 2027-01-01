@@ -142,7 +142,8 @@ fun SettingsIcon(
 }
 
 /**
- * Navigational or informational row. A null [onClick] renders a static row. [selected] marks the
+ * Navigational or informational row. A null [onClick] renders a static row. The arrow says another page or sheet opens: a
+ * row that acts on the spot passes a null [trailing]. [selected] marks the
  * section open in the detail pane (wide windows), in the same tint as a selected loan card.
  */
 @Composable

@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.outlined.Handshake
 import androidx.annotation.StringRes
@@ -244,16 +246,7 @@ fun NavGraph(
             route = NavRoutes.LoanDetail.route,
             arguments = listOf(navArgument("loanId") { type = NavType.LongType })
         ) {
-            // Opened from Loans, Accounts, Home, Search or Reports: on its own, straight on the surface body.
-            val margin = BoxTheme.layout.margin
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    // The detail brings its own 16dp content padding.
-                    .padding(start = margin - 16.dp, top = 8.dp, end = margin - 16.dp)
-            ) {
+            DetailPage {
                 LoanDetailScreen(onNavigateBack = { navController.popBackStack() }, onEditLoan = onEditLoan)
             }
         }
@@ -366,15 +359,7 @@ fun NavGraph(
             route = NavRoutes.AccountDetail.route,
             arguments = listOf(navArgument("accountId") { type = NavType.LongType }),
         ) { entry ->
-            // On its own, straight on the surface body like a standalone loan.
-            val margin = BoxTheme.layout.margin
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(start = margin - 16.dp, top = 8.dp, end = margin - 16.dp)
-            ) {
+            DetailPage {
                 AccountDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onEditAccount = onEditAccount,
@@ -395,15 +380,7 @@ fun NavGraph(
             route = NavRoutes.InstallmentPlanDetail.route,
             arguments = listOf(navArgument("planId") { type = NavType.LongType }),
         ) { entry ->
-            // On its own, straight on the surface body like a standalone account or loan.
-            val margin = BoxTheme.layout.margin
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(start = margin - 16.dp, top = 8.dp, end = margin - 16.dp)
-            ) {
+            DetailPage {
                 InstallmentPlanDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onDeleted = { entry.ifResumed { navController.popBackStack() } },
@@ -502,4 +479,20 @@ fun NavController.navigateToTab(route: String) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/**
+ * A detail on its own, straight on the surface body. It brings its own 16dp of content padding, and its top bar and list deal
+ * with the system bars, so its title sits at the same height as on any other page and its list runs under the navigation bar.
+ */
+@Composable
+private fun DetailPage(content: @Composable () -> Unit) {
+    val margin = BoxTheme.layout.margin
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .padding(horizontal = margin - 16.dp),
+    ) { content() }
 }

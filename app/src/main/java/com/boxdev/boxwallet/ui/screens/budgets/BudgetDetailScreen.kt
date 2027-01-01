@@ -117,6 +117,7 @@ fun BudgetDetailScreen(
                 title = budget?.name.orEmpty(),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = pageScroll,
+                modifier = Modifier.padding(horizontal = BoxTheme.layout.margin - 16.dp),
                 actions = {
                     if (budget != null) {
                         // An archived budget is reactivated before it can be edited.

@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.components.amountKind
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -78,8 +79,7 @@ fun NetFlowChart(
     val nets = data.map { it.income - it.expense }
     val point = data[selected]
     val net = nets[selected]
-    val monthName = point.month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
-        .replaceFirstChar { it.titlecase() } + " " + point.month.year
+    val monthName = DateFormats.monthLabel(point.month)
     val status = if (net >= 0) stringResource(R.string.analytics_saved) else stringResource(R.string.analytics_overspent)
     // No gridlines here, so the tallest month fills its half instead of a rounded axis maximum.
     val maxAbs = nets.maxOf { abs(it) }.coerceAtLeast(1L)

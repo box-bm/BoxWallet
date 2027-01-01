@@ -133,7 +133,14 @@ fun LoanCard(
 
             val due = if (loan.isSettled) null else loan.nextDue()?.due ?: loan.expectedDate
             if (due != null) Text(
-                text = stringResource(R.string.loan_next_due, due.format(dateFormatter)),
+                text = stringResource(
+                    when {
+                        status == LoanStatus.OVERDUE -> R.string.loan_installment_overdue_since
+                        loan.plan != null -> R.string.loan_next_payment_on
+                        else -> R.string.loan_due_on
+                    },
+                    due.format(dateFormatter),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (status == LoanStatus.OVERDUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -192,7 +199,10 @@ fun LoanRow(
                 status == LoanStatus.OVERDUE && due != null ->
                     stringResource(R.string.loan_row_overdue, stringResource(loan.loanType.remainingLabelRes), due.format(dateFormatter))
                 due != null && !loan.isSettled ->
-                    stringResource(R.string.loan_row_next, stringResource(loan.loanType.remainingLabelRes), due.format(dateFormatter))
+                    stringResource(
+                        if (loan.plan != null) R.string.loan_row_next else R.string.loan_row_due,
+                        stringResource(loan.loanType.remainingLabelRes), due.format(dateFormatter),
+                    )
                 else -> stringResource(loan.loanType.remainingLabelRes)
             }
             Text(
@@ -207,7 +217,6 @@ fun LoanRow(
             if (loan.isSettled) {
                 AmountText(
                     amount = loan.total,
-                    style = BoxTheme.moneyType.small,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
@@ -215,7 +224,6 @@ fun LoanRow(
                     AmountText(
                         amount = loan.remaining,
                         kind = amountKind(isIncome),
-                        style = BoxTheme.moneyType.small,
                     )
                     LoanEquivalentText(loan, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                 }

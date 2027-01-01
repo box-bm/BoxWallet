@@ -90,7 +90,6 @@
     <string name="loan_next_payment">Next payment</string>
     <string name="loan_detail_start_date">Start date</string>
     <string name="loan_installments_section">Installments</string>
-    <string name="loan_installment_number">Installment #%1$d</string>
     <string name="loan_mark_as_paid">Mark as paid</string>
     <string name="loan_total_paid">Total paid</string>
     <string name="loan_overdue">Overdue</string>
@@ -198,10 +197,8 @@
     <string name="settings_select_hint">Choose a section</string>
     <string name="settings_preferences_section">Preferences</string>
     <string name="settings_categories_section">Categories</string>
-    <string name="settings_categories_title">Manage categories</string>
     <string name="settings_categories_subtitle">Organize your movement categories</string>
     <string name="settings_appearance_section">Appearance</string>
-    <string name="settings_theme_title">Theme customization</string>
     <string name="settings_theme_subtitle">Change app colors and dark mode</string>
     <string name="settings_security_section">Security</string>
     <string name="settings_app_lock_title">App lock</string>
@@ -373,7 +370,9 @@
     <string name="fab_new">New</string>
     <string name="home_this_month">This month · %1$s</string>
     <string name="home_no_transactions_hint">Tap + to log your first income or expense.</string>
-    <string name="loan_next_due">Next due %1$s</string>
+    <string name="loan_next_payment_on">Next payment %1$s</string>
+    <string name="loan_due_on">Due %1$s</string>
+    <string name="loan_due">Due</string>
     <string name="transaction_scheduled">Scheduled</string>
     <string name="date_today">Today</string>
     <string name="date_yesterday">Yesterday</string>
@@ -447,7 +446,8 @@
     <string name="loan_left_to_pay">Left to pay</string>
     <string name="loan_left_to_collect">Left to collect</string>
     <string name="loan_total_collected">Total collected</string>
-    <string name="loan_row_next">%1$s · next %2$s</string>
+    <string name="loan_row_next">%1$s · next payment %2$s</string>
+    <string name="loan_row_due">%1$s · due %2$s</string>
     <string name="loan_row_overdue">%1$s · overdue since %2$s</string>
     <string name="loan_installment_overdue_since">Overdue since %1$s</string>
     <string name="transaction_settled_expense">Already paid</string>

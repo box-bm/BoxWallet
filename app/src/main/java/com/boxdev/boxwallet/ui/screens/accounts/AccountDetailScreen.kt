@@ -161,7 +161,7 @@ fun AccountDetailScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).nestedScroll(fabScroll),
         containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+        contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             val account = item?.account
@@ -251,7 +251,7 @@ fun AccountDetailScreen(
                 },
                 onSettle = viewModel::settle,
                 onSeeInMovements = { viewModel.seeInMovements(); onSeeInMovements() },
-                modifier = Modifier.padding(padding),
+                contentPadding = padding,
             )
         }
         FabMenuScrim(fabExpanded, onClose = { fabExpanded = false })
@@ -306,14 +306,16 @@ private fun AccountDetailContent(
     onSettle: (Long) -> Unit,
     onSeeInMovements: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What the top bar and the system bars take: the list scrolls under the navigation bar. */
+    contentPadding: PaddingValues = PaddingValues(),
     internalTransfers: Set<String> = emptySet(),
 ) {
     val account = item.account
     // The whole history is one tap away, in Movements.
     val recent = remember(movements) { recentMovements(movements, LocalDate.now()) }
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
+        modifier = modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 120.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         item(key = "hero") {
@@ -403,6 +405,7 @@ private fun AccountDetailContent(
                             index, rows.size, Icons.Outlined.Star,
                             stringResource(R.string.account_set_default),
                             stringResource(R.string.account_set_default_help), onSetDefault,
+                            trailing = null,
                         )
                         ActionRow.Archive -> SettingsRow(
                             index, rows.size,
@@ -410,6 +413,7 @@ private fun AccountDetailContent(
                             stringResource(if (account.isArchived) R.string.account_unarchive else R.string.account_archive),
                             stringResource(if (account.isArchived) R.string.account_unarchive_help else R.string.account_archive_help),
                             onArchive,
+                            trailing = null,
                         )
                         ActionRow.Delete -> SettingsRow(
                             index = index, count = rows.size,

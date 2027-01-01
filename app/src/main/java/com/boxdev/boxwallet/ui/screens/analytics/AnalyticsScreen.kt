@@ -655,8 +655,9 @@ private fun LoansSection(flows: LoanFlows, onSeeLoans: () -> Unit) {
             }
             if (borrowed.isNotEmpty() || lent.isNotEmpty()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LoanAmount(stringResource(R.string.loans_group_i_owe), flows.owe, AmountKind.Expense, Modifier.weight(1f))
-                LoanAmount(stringResource(R.string.loans_group_owed_to_me), flows.owed, AmountKind.Income, Modifier.weight(1f))
+                // The same names and order as on the Loans tab.
+                LoanAmount(stringResource(R.string.loan_left_to_collect), flows.owed, AmountKind.Income, Modifier.weight(1f))
+                LoanAmount(stringResource(R.string.loan_left_to_pay), flows.owe, AmountKind.Expense, Modifier.weight(1f))
             }
             TextButton(onClick = onSeeLoans, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(R.string.analytics_see_loans))
@@ -840,6 +841,7 @@ private fun ExportRangeSheet(
                             readOnly = true,
                             label = { Text(stringResource(label)) },
                             trailingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+                            shape = MaterialTheme.shapes.extraLarge,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Box(modifier = Modifier.matchParentSize().clickable(onClick = open))
@@ -920,6 +922,7 @@ private fun MonthYearPickerDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text(stringResource(R.string.analytics_month)) },
+                        shape = MaterialTheme.shapes.extraLarge,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = monthExpanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -983,6 +986,7 @@ private fun YearDropdown(selected: Int, onSelect: (Int) -> Unit) {
             onValueChange = {},
             readOnly = true,
             label = { Text(stringResource(R.string.analytics_year)) },
+            shape = MaterialTheme.shapes.extraLarge,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()

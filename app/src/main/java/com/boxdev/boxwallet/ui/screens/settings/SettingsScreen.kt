@@ -317,9 +317,9 @@ private fun ColumnScope.SettingsList(
             stringResource(R.string.settings_accounts_subtitle), onOpenAccounts)
         SectionRow(SettingsSection.CURRENCIES, 1, 4, Icons.Outlined.CurrencyExchange, R.string.settings_currencies_title,
             R.string.settings_currencies_subtitle, selected, onOpenSection)
-        SectionRow(SettingsSection.CATEGORIES, 2, 4, Icons.Outlined.Category, R.string.settings_categories_title,
+        SectionRow(SettingsSection.CATEGORIES, 2, 4, Icons.Outlined.Category, R.string.categories_title,
             R.string.settings_categories_subtitle, selected, onOpenSection)
-        SectionRow(SettingsSection.THEME, 3, 4, Icons.Outlined.Palette, R.string.settings_theme_title,
+        SectionRow(SettingsSection.THEME, 3, 4, Icons.Outlined.Palette, R.string.theme_title,
             R.string.settings_theme_subtitle, selected, onOpenSection)
     }
 
