@@ -396,7 +396,7 @@ Start here for any new screen, then go through the Review Checklist. Pick the ki
 | Tab | `AppSearchBar` with one trailing action | summary, then the list | navigation bar and its floating button |
 | List page | `PageTopBar` with back | summary, active items, archived ones folded | one extended floating button to create |
 | Detail | `PageTopBar`; `EditAction`, `PageAction`, `DeleteAction` | the number, three latest movements, what hangs from it, its options | floating button: one action extended, several in `ActionFabMenu` with `createActions` |
-| Form | `FullScreenForm`: ✕ and the title | the amount alone in its box, then account and currency as rows, then the rest | Save, above the keyboard |
+| Form | `FullScreenForm`: ✕ and the title | the amount alone in its box, then what has to be chosen each time (the category), then account and currency as rows, then the rest | Save, above the keyboard |
 | Quick choice or small edit | `ModalBottomSheet` with `SheetHeader` | the options or fields | its button |
 
 Before drawing it, answer three questions:
@@ -417,6 +417,7 @@ Every new or changed screen is checked against these before its PR. Each rule co
 - **The Reachable Options Rule.** A set of options that grows with the user's data (categories, accounts) scrolls. It goes in a bottom sheet, never in a fixed panel.
 - **The Today First Rule.** "Recent" ends today. What comes later sits under "Upcoming".
 - **The Signed Debt Rule.** Money owed carries "−" wherever it sits beside money the user has.
+- **The Above The Keyboard Rule.** What the user has to choose every time is on screen while the keyboard is open. What usually comes right on its own (account, currency, date) goes below.
 - **The Likely Choice Rule.** Pickers of the user's own items start with the ones used last, and the current choice is in view when they open.
 - **The Point Of View Rule.** Copy takes the user's side: a card's installments are "pending", never "to collect".
 - **The Thumb Rule.** What the user comes to do is at the bottom of the screen: Save, the floating button, the navigation. The top bar is for what is done now and then.

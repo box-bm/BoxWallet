@@ -206,6 +206,16 @@ private fun TransactionFormFields(
             autoFocus = !formState.isEditing,
         )
 
+        // Right under the amount, so it shows above the keyboard: the account and the currency usually come right already.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CategoryPicker(
+                categories = categories,
+                selectedCategoryId = formState.categoryId,
+                onCategorySelected = viewModel::updateCategory,
+            )
+            categoryBudget?.let { BudgetHint(it) }
+        }
+
         AccountAndCurrencyRows(
             account = formState.accounts.firstOrNull { it.id == formState.accountId },
             accounts = formState.accounts,
@@ -239,15 +249,6 @@ private fun TransactionFormFields(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CategoryPicker(
-                categories = categories,
-                selectedCategoryId = formState.categoryId,
-                onCategorySelected = viewModel::updateCategory,
-            )
-            categoryBudget?.let { BudgetHint(it) }
-        }
 
         OptionGroup(title = stringResource(R.string.form_when)) {
             DateRow(groupShape(0, 2), stringResource(R.string.transaction_date_label), formState.date, pickers)
