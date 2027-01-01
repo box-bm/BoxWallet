@@ -59,7 +59,7 @@
     <string name="transaction_frequency_label">Frecuencia</string>
     <string name="transaction_frequency_placeholder">Seleccionar frecuencia</string>
     <string name="transaction_every_n_months">Cada N meses</string>
-    <string name="transaction_delete_title">Eliminar movimiento</string>
+    <string name="transaction_delete_title">Borrar movimiento</string>
     <string name="transaction_delete_message">\u00bfEst\u00e1s seguro? Esta acci\u00f3n no se puede deshacer.</string>
 
     <!-- Loan Form -->
@@ -71,15 +71,15 @@
     <string name="loan_installments_label">Cuotas *</string>
     <string name="loan_each_installment">Cada cuota: %1$s (%2$s)</string>
     <string name="loan_start_date">Fecha de inicio</string>
-    <string name="loan_delete_title">Eliminar pr\u00e9stamo</string>
-    <string name="loan_delete_message">Esto también eliminará el desembolso del préstamo y todos sus pagos. Esta acción no se puede deshacer.</string>
+    <string name="loan_delete_title">Borrar pr\u00e9stamo</string>
+    <string name="loan_delete_message">Esto también borrará el desembolso del préstamo y todos sus pagos. Esta acción no se puede deshacer.</string>
     <string name="loan_plan_switch">Pagos en cuotas</string>
     <string name="loan_plan_switch_supporting">Divídelo en cuotas programadas</string>
     <string name="loan_first_due">Primera cuota</string>
     <string name="loan_expected_date">Fecha esperada</string>
     <string name="loan_expected_date_none">Sin fecha</string>
     <string name="loan_expected_date_clear">Quitar fecha esperada</string>
-    <string name="loan_delete_button">Eliminar pr\u00e9stamo</string>
+    <string name="loan_delete_button">Borrar pr\u00e9stamo</string>
 
     <!-- Loan Card -->
 
@@ -90,7 +90,6 @@
     <string name="loan_next_payment">Pr\u00f3ximo pago</string>
     <string name="loan_detail_start_date">Fecha de inicio</string>
     <string name="loan_installments_section">Cuotas</string>
-    <string name="loan_installment_number">Cuota #%1$d</string>
     <string name="loan_mark_as_paid">Marcar como pagada</string>
     <string name="loan_total_paid">Total pagado</string>
     <string name="loan_overdue">Vencida</string>
@@ -199,10 +198,8 @@
     <string name="settings_select_hint">Elige una sección</string>
     <string name="settings_preferences_section">Preferencias</string>
     <string name="settings_categories_section">Categor\u00edas</string>
-    <string name="settings_categories_title">Administrar categor\u00edas</string>
     <string name="settings_categories_subtitle">Organiza tus categor\u00edas de movimientos</string>
     <string name="settings_appearance_section">Apariencia</string>
-    <string name="settings_theme_title">Personalizaci\u00f3n del tema</string>
     <string name="settings_theme_subtitle">Cambiar colores y modo oscuro</string>
     <string name="settings_security_section">Seguridad</string>
     <string name="settings_app_lock_title">Bloqueo de app</string>
@@ -213,7 +210,7 @@
     <string name="settings_backup_subtitle">Guardar y restaurar tus datos</string>
     <string name="settings_data_management_section">Gesti\u00f3n de datos</string>
     <string name="settings_data_management_title">Gesti\u00f3n de datos</string>
-    <string name="settings_data_management_subtitle">Eliminar movimientos, categor\u00edas o todos los datos</string>
+    <string name="settings_data_management_subtitle">Borrar movimientos, categor\u00edas o todos los datos</string>
     <string name="settings_about_section">Acerca de</string>
     <string name="settings_app_version_title">Versi\u00f3n de la app</string>
     <string name="settings_github_title">Perfil del desarrollador</string>
@@ -228,8 +225,8 @@
     <string name="categories_title">Categor\u00edas</string>
     <string name="categories_no_categories">A\u00fan no hay categor\u00edas</string>
     <string name="categories_tap_to_create">Toca + para crear tu primera categor\u00eda</string>
-    <string name="categories_delete_title">Eliminar categor\u00eda</string>
-    <string name="categories_delete_message">\u00bfEst\u00e1s seguro de eliminar \"%1$s\"? Los movimientos con esta categor\u00eda no ser\u00e1n eliminados.</string>
+    <string name="categories_delete_title">Borrar categor\u00eda</string>
+    <string name="categories_delete_message">\u00bfEst\u00e1s seguro de borrar \"%1$s\"? Los movimientos con esta categor\u00eda no se borrar\u00e1n.</string>
     <string name="categories_edit_title">Editar categor\u00eda</string>
     <string name="categories_save_failed">No se pudo guardar la categor\u00eda</string>
     <string name="categories_delete_failed">No se pudo borrar la categor\u00eda</string>
@@ -262,8 +259,8 @@
     <string name="backup_restore_title">Restaurar respaldo</string>
     <string name="backup_restore_message">Esto reemplazar\u00e1 todos los datos actuales con el respaldo. \u00bfEst\u00e1s seguro?</string>
     <string name="backup_restore_button">Restaurar</string>
-    <string name="backup_delete_title">Eliminar respaldo</string>
-    <string name="backup_delete_message">\u00bfEst\u00e1s seguro de eliminar este respaldo de Google Drive?</string>
+    <string name="backup_delete_title">Borrar respaldo</string>
+    <string name="backup_delete_message">\u00bfEst\u00e1s seguro de borrar este respaldo de Google Drive?</string>
     <string name="backup_to_drive">Respaldar en Google Drive</string>
     <string name="backup_available">Respaldos disponibles</string>
     <string name="backup_no_backups">No se encontraron respaldos</string>
@@ -282,10 +279,10 @@
     <string name="data_management_caution_message">Borrar datos es permanente y no se puede deshacer. Aseg\u00farate de tener un respaldo antes de continuar.</string>
     <string name="data_management_device_data">Datos del dispositivo</string>
     <string name="data_management_clear_all_title">Borrar todos los datos</string>
-    <string name="data_management_clear_all_description">Elimina todos los movimientos, préstamos, presupuestos y categorías. Tus cuentas y ajustes se conservan.</string>
+    <string name="data_management_clear_all_description">Borra todos los movimientos, préstamos, presupuestos y categorías. Tus cuentas y ajustes se conservan.</string>
     <string name="data_management_clear_all_button">Borrar todos los datos</string>
     <string name="data_management_clear_transactions_title">Borrar movimientos</string>
-    <string name="data_management_clear_transactions_description">Eliminar todos los movimientos manteniendo categor\u00edas y configuraciones</string>
+    <string name="data_management_clear_transactions_description">Borrar todos los movimientos manteniendo categor\u00edas y configuraciones</string>
     <string name="data_management_clear_transactions_button">Borrar movimientos</string>
     <string name="data_management_clear_categories_title">Borrar categor\u00edas</string>
     <string name="data_management_clear_categories_description">Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán.</string>
@@ -294,11 +291,11 @@
     <string name="data_management_backup_description">Respalda tus datos en Google Drive antes de borrar</string>
     <string name="data_management_go_to_backup">Ir a respaldo y restauraci\u00f3n</string>
     <string name="data_management_confirm_all_title">\u00bfBorrar todos los datos?</string>
-    <string name="data_management_confirm_all_message">Se eliminarán para siempre TODOS tus movimientos, préstamos, presupuestos y categorías de este dispositivo. Tus cuentas se conservan, con saldo en cero, igual que tus ajustes. Esta acción no se puede deshacer.</string>
+    <string name="data_management_confirm_all_message">Se borrarán para siempre TODOS tus movimientos, préstamos, presupuestos y categorías de este dispositivo. Tus cuentas se conservan, con saldo en cero, igual que tus ajustes. Esta acción no se puede deshacer.</string>
     <string name="data_management_confirm_transactions_title">\u00bfBorrar todos los movimientos?</string>
-    <string name="data_management_confirm_transactions_message">Esto eliminar\u00e1 permanentemente TODOS los movimientos de este dispositivo. Las categor\u00edas y configuraciones se conservar\u00e1n. Esta acci\u00f3n no se puede deshacer.</string>
+    <string name="data_management_confirm_transactions_message">Esto borrar\u00e1 permanentemente TODOS los movimientos de este dispositivo. Las categor\u00edas y configuraciones se conservar\u00e1n. Esta acci\u00f3n no se puede deshacer.</string>
     <string name="data_management_confirm_categories_title">\u00bfBorrar todas las categor\u00edas?</string>
-    <string name="data_management_confirm_categories_message">Se eliminarán para siempre TODAS tus categorías. Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán. Esta acción no se puede deshacer.</string>
+    <string name="data_management_confirm_categories_message">Se borrarán para siempre TODAS tus categorías. Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán. Esta acción no se puede deshacer.</string>
     <string name="data_management_clear_data">Borrar datos</string>
 
     <!-- Export Screen -->
@@ -353,7 +350,7 @@
 
     <!-- Common -->
     <string name="action_back">Atr\u00e1s</string>
-    <string name="action_delete">Eliminar</string>
+    <string name="action_delete">Borrar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_close">Cerrar</string>
     <string name="action_ok">Aceptar</string>
@@ -369,7 +366,9 @@
     <string name="fab_new">Nuevo</string>
     <string name="home_this_month">Este mes · %1$s</string>
     <string name="home_no_transactions_hint">Toca + para registrar tu primer ingreso o gasto.</string>
-    <string name="loan_next_due">Vence %1$s</string>
+    <string name="loan_next_payment_on">Próximo pago %1$s</string>
+    <string name="loan_due_on">Vence %1$s</string>
+    <string name="loan_due">Vence</string>
     <string name="transaction_scheduled">Programado</string>
     <string name="date_today">Hoy</string>
     <string name="date_yesterday">Ayer</string>
@@ -446,7 +445,8 @@
     <string name="loan_left_to_pay">Por pagar</string>
     <string name="loan_left_to_collect">Por cobrar</string>
     <string name="loan_total_collected">Total cobrado</string>
-    <string name="loan_row_next">%1$s · próxima %2$s</string>
+    <string name="loan_row_next">%1$s · próximo pago %2$s</string>
+    <string name="loan_row_due">%1$s · vence %2$s</string>
     <string name="loan_row_overdue">%1$s · vencida desde %2$s</string>
     <string name="loan_installment_overdue_since">Vencida desde %1$s</string>
     <string name="transaction_settled_expense">Ya pagado</string>
@@ -481,7 +481,7 @@
     <string name="transaction_error_not_found">Este movimiento ya no existe.</string>
     <string name="transaction_error_missing_rate">No hay tasa de cambio para %1$s. Conéctate a internet e inténtalo de nuevo.</string>
     <string name="transaction_error_save">No se pudo guardar el movimiento. Inténtalo de nuevo.</string>
-    <string name="transaction_error_delete">No se pudo eliminar el movimiento. Inténtalo de nuevo.</string>
+    <string name="transaction_error_delete">No se pudo borrar el movimiento. Inténtalo de nuevo.</string>
 
     <!-- Transfer form -->
     <string name="transfer_new_title">Nueva transferencia</string>
@@ -489,7 +489,7 @@
     <string name="transfer_from">Desde</string>
     <string name="transfer_to">Hacia</string>
     <string name="transfer_swap">Intercambiar cuentas</string>
-    <string name="transfer_delete_title">Eliminar transferencia</string>
+    <string name="transfer_delete_title">Borrar transferencia</string>
     <string name="transfer_delete_body">Se actualizarán las dos cuentas.</string>
     <string name="transfer_error_same_account">Elige dos cuentas distintas.</string>
     <string name="transfer_error_pick_destination">Elige la cuenta que recibe la transferencia.</string>
@@ -675,16 +675,16 @@
     <string name="installments_hide_finished">Ocultar terminadas</string>
     <string name="installment_charged">Cobrada</string>
     <string name="installment_pending">Pendiente</string>
-    <string name="installment_delete_confirm">¿Eliminar esta compra y sus %1$d cuotas? La deuda de la tarjeta baja %2$s y se liberan %3$s de crédito.</string>
+    <string name="installment_delete_confirm">¿Borrar esta compra y sus %1$d cuotas? La deuda de la tarjeta baja %2$s y se liberan %3$s de crédito.</string>
     <string name="installment_plan_title">Compra a cuotas</string>
     <string name="installment_plan_not_found">Esta compra ya no existe</string>
     <string name="installment_plan_edit">Editar compra</string>
-    <string name="installment_plan_delete">Eliminar compra</string>
+    <string name="installment_plan_delete">Borrar compra</string>
     <string name="installment_plan_bought_on">Comprada el %1$s</string>
     <string name="installment_plan_number">Cuota %1$d/%2$d</string>
     <string name="installment_plan_installments">Cuotas</string>
     <string name="installment_plan_error_save">No se pudo guardar la compra. Inténtalo de nuevo.</string>
-    <string name="installment_plan_error_delete">No se pudo eliminar la compra. Inténtalo de nuevo.</string>
+    <string name="installment_plan_error_delete">No se pudo borrar la compra. Inténtalo de nuevo.</string>
     <string name="loans_group_owed_to_me">Me deben</string>
     <string name="loans_group_i_owe">Debo</string>
     <string name="loans_group_settled">Liquidados</string>
@@ -700,8 +700,8 @@
     <string name="loan_disbursed_supporting">Si es diferente del total a devolver</string>
     <string name="loan_error_required">Completa el nombre, el monto y la cuenta.</string>
     <string name="loan_save_refused">No se pudo guardar el préstamo con estos datos.</string>
-    <string name="loan_delete_failed">No se pudo eliminar el préstamo. Inténtalo de nuevo.</string>
-    <string name="loan_payment_delete_failed">No se pudo eliminar el pago. Inténtalo de nuevo.</string>
+    <string name="loan_delete_failed">No se pudo borrar el préstamo. Inténtalo de nuevo.</string>
+    <string name="loan_payment_delete_failed">No se pudo borrar el pago. Inténtalo de nuevo.</string>
     <string name="loan_record_payment">Registrar abono</string>
     <string name="loan_payments_section">Pagos</string>
     <string name="loan_payments_empty">Aún no hay pagos</string>
@@ -729,7 +729,7 @@
     <string name="budget_alert_reached_text">Ya gastaste todo el límite de %1$s.</string>
     <string name="budget_new">Nuevo presupuesto</string>
     <string name="budget_edit_title">Editar presupuesto</string>
-    <string name="budget_delete">Eliminar presupuesto</string>
+    <string name="budget_delete">Borrar presupuesto</string>
     <string name="budget_create">Crear presupuesto</string>
     <string name="budget_empty_title">Aún no hay presupuestos</string>
     <string name="budget_empty_message">Pon un límite mensual y mira cuánto te queda.</string>
@@ -778,7 +778,7 @@
     <string name="budget_archive">Archivar</string>
     <string name="budget_reactivate">Reactivar</string>
     <string name="budget_reactivate_refused">Sus categorías ya están en otros presupuestos.</string>
-    <string name="budget_delete_title">¿Eliminar presupuesto?</string>
+    <string name="budget_delete_title">¿Borrar presupuesto?</string>
     <string name="budget_delete_message">Se borrarán su límite y su historial. Tus movimientos se quedan.</string>
     <string name="budget_action_failed">No funcionó. Inténtalo de nuevo.</string>
     <string name="budget_form_left">Te quedan %1$s en %2$s</string>

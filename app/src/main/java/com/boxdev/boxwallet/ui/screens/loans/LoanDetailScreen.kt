@@ -133,7 +133,7 @@ fun LoanDetailScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).nestedScroll(fabScroll),
         containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+        contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             val loan = uiState.loan
@@ -179,8 +179,9 @@ fun LoanDetailScreen(
                 // Newest payment first, like the movement lists.
                 val payments = remember(uiState.payments) { uiState.payments.asReversed() }
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
+                    // The list scrolls under the navigation bar.
+                    modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = padding.calculateBottomPadding() + 120.dp),
                 ) {
                     item(key = "hero") {
                         LoanHero(loan = loan, accountName = uiState.accountName)
@@ -344,7 +345,7 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                 // With a plan the next installment; without one the expected date.
                 val due = loan.nextDue(today)?.due ?: loan.expectedDate
                 Stat(
-                    label = stringResource(if (loan.plan != null) R.string.loan_next_payment else R.string.loan_expected_date),
+                    label = stringResource(if (loan.plan != null) R.string.loan_next_payment else R.string.loan_due),
                     modifier = Modifier.weight(1f),
                 ) {
                     if (due == null) {
@@ -397,7 +398,7 @@ private fun InstallmentRow(
     val overdue = installment.state == InstallmentState.OVERDUE
     // Not clickable: only "Mark as paid" acts, so the row has no ripple.
     ListItem(
-        headlineContent = { Text(stringResource(R.string.loan_installment_number, installment.number)) },
+        headlineContent = { Text(stringResource(R.string.installment_plan_number, installment.number, count)) },
         colors = ListItemDefaults.colors(
             containerColor = when {
                 overdue -> MaterialTheme.colorScheme.errorContainer

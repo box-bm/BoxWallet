@@ -126,7 +126,7 @@ fun InstallmentPlanDetailScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+        contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             PageTopBar(
@@ -155,7 +155,7 @@ fun InstallmentPlanDetailScreen(
                 plan = plan,
                 category = uiState.category,
                 installments = uiState.installments,
-                modifier = Modifier.padding(padding),
+                contentPadding = padding,
             )
         }
     }
@@ -193,10 +193,12 @@ private fun InstallmentPlanDetailContent(
     category: Category?,
     installments: List<InstallmentRow>,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+        // The list scrolls under the navigation bar.
+        modifier = modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 32.dp),
     ) {
         item(key = "hero") { PlanHero(plan, category) }
         item(key = "installments_header") {

@@ -80,7 +80,8 @@ fun BudgetsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            PageTopBar(stringResource(R.string.budgets_title), onNavigateBack, pageScroll)
+            // The bar and the button bring 16dp of their own: the rest lines them up with the cards.
+            PageTopBar(stringResource(R.string.budgets_title), onNavigateBack, pageScroll, Modifier.padding(horizontal = margin - 16.dp))
         },
         floatingActionButton = {
             // The empty state has its own button for it.
@@ -89,7 +90,12 @@ fun BudgetsScreen(
                 enter = scaleIn() + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
-                LabelledFab(label = stringResource(R.string.budget_new), icon = Icons.Filled.Add, onClick = onNewBudget)
+                LabelledFab(
+                    label = stringResource(R.string.budget_new),
+                    icon = Icons.Filled.Add,
+                    onClick = onNewBudget,
+                    modifier = Modifier.padding(end = margin - 16.dp),
+                )
             }
         },
     ) { padding ->

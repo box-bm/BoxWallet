@@ -51,6 +51,11 @@ class DesignRulesTest {
     }
 
     @Test
+    fun `deleting has one name in Spanish`() {
+        assertEquals(emptyList<String>(), strings("values-es").filter { (_, text) -> Regex("(?i)\\belimin").containsMatchIn(text) }.map { it.second })
+    }
+
+    @Test
     fun `text is in sentence case`() {
         val wrong = listOf("values", "values-es").flatMap { folder ->
             strings(folder).filter { (name, text) -> name !in NAMES_A_PLACE && titleCased(text) }.map { (name, text) -> "$folder/$name: $text" }

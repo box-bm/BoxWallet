@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.components.amountKind
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -76,8 +77,7 @@ fun CashFlowChart(
     val reveal = rememberChartReveal(data)
     val point = data[selected]
     val net = point.income - point.expense
-    val monthName = point.month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
-        .replaceFirstChar { it.titlecase() } + " " + point.month.year
+    val monthName = DateFormats.monthLabel(point.month)
 
     val axisMax = niceCeiling(formatter.plotValue(data.maxOf { maxOf(it.income, it.expense) }))
     val axisLabels = listOf(0.0, axisMax / 2, axisMax).map { measurer.measure(formatter.axisLabel(it), axisStyle) }
