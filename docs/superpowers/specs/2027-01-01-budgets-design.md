@@ -19,7 +19,7 @@ Resultado de los meses pasados cuando cambian las categorías de un presupuesto 
 
 - `budgets`: id, name, icon, color, isGlobal, periodType (`MONTHLY`), notificationsEnabled, isArchived, startMonth.
 - `budget_categories`: PK (budgetId, categoryId), ambas FK con CASCADE. Una categoría está como máximo en un presupuesto **activo**; se valida en la transacción del repositorio. Archivar libera las categorías.
-- `budget_months`: PK (budgetId, month), limitMinor, spentMinor?, committedMinor?. Un mes sin fila usa el límite de la última fila anterior. Totales null = se calculan en vivo; con valor = congelados.
+- `budget_months`: PK (budgetId, month), limitMinor, spentMinor?, committedMinor?, typedLimitMinor?, typedCurrencyCode?. Un mes sin fila usa el límite de la última fila anterior. Totales null = se calculan en vivo; con valor = congelados. Los dos `typed` guardan el límite como lo escribió el usuario, solo mientras la moneda principal es otra.
 - `budget_alerts`: PK (budgetId, month, threshold), umbrales 80 y 100.
 - Como máximo un global activo (validado en el repositorio).
 - Migración 1→2 real. Se quita `fallbackToDestructiveMigration`; el de downgrade se queda.
@@ -41,7 +41,7 @@ Resultado de los meses pasados cuando cambian las categorías de un presupuesto 
 - **Categorías editadas o borradas:** en la misma transacción y antes del cambio, se congelan los meses desde `startMonth` hasta el anterior al actual que no estén congelados.
 - **Sin categorías:** un presupuesto no global se archiva. "Borrar categorías" sigue la misma regla; "Borrar todo" elimina los presupuestos.
 - **Reactivar:** sin las categorías que ya usa otro activo; si no queda ninguna, o ya hay un global activo, no se puede.
-- **Moneda principal:** se crea una fila por cada mes desde `startMonth` hasta el actual y cada una (límite y totales congelados) se convierte con la tasa del día 1 de su mes, en la transacción del cambio. `prefetch` incluye esos días.
+- **Moneda principal:** se crea una fila por cada mes desde `startMonth` hasta el actual y cada una (límite y totales congelados) se convierte con la tasa del día 1 de su mes, en la transacción del cambio. El límite siempre se convierte desde lo que escribió el usuario, así que volver a su moneda da el mismo monto. `prefetch` incluye esos días.
 
 ## Avisos (PR 2)
 

@@ -692,7 +692,10 @@ class MainCurrencyChangerTest {
         changer.apply(gtq)
 
         assertEquals(
-            listOf(BudgetMonthEntity(id, "2026-10", 80_000, 32_000, 4_000), BudgetMonthEntity(id, "2026-11", 160_000)),
+            listOf(
+                BudgetMonthEntity(id, "2026-10", 80_000, 32_000, 4_000, typedLimitMinor = 10_000, typedCurrencyCode = "USD"),
+                BudgetMonthEntity(id, "2026-11", 160_000, typedLimitMinor = 20_000, typedCurrencyCode = "USD"),
+            ),
             db.budgetDao().getMonths(),
         )
     }
@@ -729,5 +732,37 @@ class MainCurrencyChangerTest {
 
         assertEquals(listOf("2026-11" to 10_000L), limits())
         assertEquals(usd, prefs.mainCurrency.first())
+    }
+
+    private val quetzalRate = mapOf("USD" to BigDecimal.ONE, "GTQ" to BigDecimal("7.7"), "EUR" to BigDecimal("0.93"))
+
+    @Test
+    fun `a limit is the one the user wrote after changing currency and back`() = runTest {
+        prefs.setMainCurrency("GTQ")
+        account("GTQ")
+        lookup.units = quetzalRate
+        val id = budget("2026-10", months = listOf(Triple("2026-10", 35_000L, null)))
+
+        changer.apply(usd)
+        assertEquals(listOf("2026-10" to 4_545L, "2026-11" to 4_545L), limits())
+        changer.apply(Currency.getInstance("EUR"))
+        changer.apply(gtq)
+
+        assertEquals(
+            listOf(BudgetMonthEntity(id, "2026-10", 35_000), BudgetMonthEntity(id, "2026-11", 35_000)),
+            db.budgetDao().getMonths(),
+        )
+    }
+
+    @Test
+    fun `prefetch also needs the rate of the currency a limit was written in`() = runTest {
+        account("USD")
+        val id = budget("2026-11", months = emptyList())
+        db.budgetDao().upsertMonths(listOf(BudgetMonthEntity(id, "2026-11", 4_545, typedLimitMinor = 35_000, typedCurrencyCode = "GTQ")))
+        lookup.unitsOn[LocalDate.of(2026, 11, 1)] = quetzalRate - "GTQ"
+
+        assertTrue(changer.prefetch(Currency.getInstance("EUR")) { _, _ -> })
+
+        assertEquals(listOf(LocalDate.of(2026, 11, 1)), lookup.downloads)
     }
 }

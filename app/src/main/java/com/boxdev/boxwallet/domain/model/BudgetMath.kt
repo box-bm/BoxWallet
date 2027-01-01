@@ -38,6 +38,13 @@ data class BudgetProgress(
         }
 }
 
+/** The row of one budget whose limit applies in [month]: its own, or else the last one before it. */
+fun List<BudgetMonthEntity>.inForce(month: YearMonth): BudgetMonthEntity? {
+    // "yyyy-MM" sorts as text in date order.
+    val key = month.toString()
+    return filter { it.month <= key }.maxByOrNull { it.month }
+}
+
 /** [months] are this budget's rows, in any order; [expenses] may cover other months and categories. */
 fun budgetProgress(
     budget: Budget,
@@ -46,8 +53,7 @@ fun budgetProgress(
     month: YearMonth,
 ): BudgetProgress {
     val key = month.toString()
-    // "yyyy-MM" sorts as text in date order.
-    val limit = if (month < budget.startMonth) null else months.filter { it.month <= key }.maxByOrNull { it.month }?.limitMinor
+    val limit = if (month < budget.startMonth) null else months.inForce(month)?.limitMinor
     val frozen = months.firstOrNull { it.month == key && it.spentMinor != null }
     val counted = expenses.filter { it.month == key && (budget.isGlobal || it.categoryId in budget.categoryIds) }
     return BudgetProgress(

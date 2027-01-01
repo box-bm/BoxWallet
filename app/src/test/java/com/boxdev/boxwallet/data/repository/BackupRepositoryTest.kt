@@ -772,7 +772,7 @@ class BackupRepositoryTest {
         db.categoryDao().insert(CategoryEntity(id = 5, name = "Home"))
         db.budgetDao().insertAll(listOf(budget(1)))
         db.budgetDao().insertCategories(listOf(BudgetCategoryEntity(1, 5)))
-        db.budgetDao().upsertMonths(listOf(BudgetMonthEntity(1, "2026-12", 1000, 700, 50), BudgetMonthEntity(1, "2027-01", 2000)))
+        db.budgetDao().upsertMonths(listOf(BudgetMonthEntity(1, "2026-12", 1000, 700, 50), BudgetMonthEntity(1, "2027-01", 2000, typedLimitMinor = 15_400, typedCurrencyCode = "GTQ")))
         db.budgetDao().insertAlerts(listOf(BudgetAlertEntity(1, "2027-01", 80)))
     }
 
@@ -831,6 +831,9 @@ class BackupRepositoryTest {
             ),
             budgetMonths = listOf(
                 BudgetMonthEntity(1, "2026-12", 1000), BudgetMonthEntity(1, "2027-01", 0), BudgetMonthEntity(88, "2026-12", 1000),
+                BudgetMonthEntity(2, "2026-12", 1000, typedLimitMinor = 500, typedCurrencyCode = "nope"),
+                BudgetMonthEntity(2, "2027-01", 1000, typedLimitMinor = 0, typedCurrencyCode = "GTQ"),
+                BudgetMonthEntity(3, "2026-12", 1000, typedLimitMinor = 500),
             ),
             budgetAlerts = listOf(BudgetAlertEntity(1, "2027-01", 80), BudgetAlertEntity(88, "2027-01", 80)),
         )
@@ -845,7 +848,13 @@ class BackupRepositoryTest {
             setOf(BudgetCategoryEntity(1, 5), BudgetCategoryEntity(2, 6), BudgetCategoryEntity(6, 5)),
             db.budgetDao().getCategories().toSet(),
         )
-        assertEquals(listOf(BudgetMonthEntity(1, "2026-12", 1000)), db.budgetDao().getMonths())
+        assertEquals(
+            listOf(
+                BudgetMonthEntity(1, "2026-12", 1000), BudgetMonthEntity(2, "2026-12", 1000),
+                BudgetMonthEntity(2, "2027-01", 1000), BudgetMonthEntity(3, "2026-12", 1000),
+            ),
+            db.budgetDao().getMonths(),
+        )
         assertEquals(listOf(BudgetAlertEntity(1, "2027-01", 80)), db.budgetDao().getAlerts())
     }
 

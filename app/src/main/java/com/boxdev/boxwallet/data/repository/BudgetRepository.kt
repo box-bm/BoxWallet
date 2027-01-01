@@ -14,6 +14,7 @@ import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.MonthlyExpense
 import com.boxdev.boxwallet.domain.model.budgetProgress
 import com.boxdev.boxwallet.domain.model.forList
+import com.boxdev.boxwallet.domain.model.inForce
 import com.boxdev.boxwallet.domain.model.monthsBetween
 import com.boxdev.boxwallet.domain.model.toDomain
 import com.boxdev.boxwallet.domain.money.Money
@@ -135,7 +136,14 @@ class BudgetRepository @Inject constructor(
             dao.update(entity)
             previous.id
         }
-        dao.upsertMonths(listOf(BudgetMonthEntity(id, month.toString(), draft.limit.minor)))
+        // An untouched limit keeps the amount and currency it was written with.
+        val unchanged = previous?.let { dao.getMonths().of(it).inForce(month) }?.takeIf { it.limitMinor == draft.limit.minor }
+        dao.upsertMonths(
+            listOf(
+                unchanged?.copy(month = month.toString(), spentMinor = null, committedMinor = null)
+                    ?: BudgetMonthEntity(id, month.toString(), draft.limit.minor),
+            ),
+        )
         BudgetSaveResult.Saved(id)
     }
 
@@ -204,7 +212,8 @@ class BudgetRepository @Inject constructor(
                 .map { budgetProgress(budget, rows, expenses, it) }
                 .filterNot { it.isFrozen }
                 .mapNotNull { p ->
-                    p.limitMinor?.let { BudgetMonthEntity(budget.id, p.month.toString(), it, p.spentMinor, p.committedMinor) }
+                    rows.inForce(p.month)
+                        ?.copy(month = p.month.toString(), spentMinor = p.spentMinor, committedMinor = p.committedMinor)
                 },
         )
     }

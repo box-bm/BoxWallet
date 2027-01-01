@@ -21,6 +21,7 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `budget_months` (`budgetId` INTEGER NOT NULL, `month` TEXT NOT NULL, " +
                 "`limitMinor` INTEGER NOT NULL, `spentMinor` INTEGER, `committedMinor` INTEGER, " +
+                "`typedLimitMinor` INTEGER, `typedCurrencyCode` TEXT, " +
                 "PRIMARY KEY(`budgetId`, `month`), " +
                 "FOREIGN KEY(`budgetId`) REFERENCES `budgets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
         )

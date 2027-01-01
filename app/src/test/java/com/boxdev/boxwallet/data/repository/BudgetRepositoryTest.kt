@@ -292,6 +292,48 @@ class BudgetRepositoryTest {
         assertEquals(listOf<Long?>(100_000, 200_000, 200_000), listOf(december, january, february).map { progress(id, it).limitMinor })
     }
 
+    /** A budget written as 350.00 EUR, seen after the main currency changed. */
+    private suspend fun seedConverted(start: YearMonth): Long {
+        val id = seedBudget(SUPER, start = start)
+        db.budgetDao().upsertMonths(
+            listOf(BudgetMonthEntity(id, start.toString(), 100_000, typedLimitMinor = 35_000, typedCurrencyCode = "EUR")),
+        )
+        return id
+    }
+
+    @Test
+    fun `saving a budget without touching its limit keeps the amount it was written with`() = runTest {
+        val id = seedConverted(january)
+
+        saved(draft(SUPER, id = id, name = "Renamed", limit = 100_000))
+
+        assertEquals(
+            listOf(BudgetMonthEntity(id, "2027-01", 100_000, typedLimitMinor = 35_000, typedCurrencyCode = "EUR")),
+            db.budgetDao().getMonths(),
+        )
+    }
+
+    @Test
+    fun `a new limit replaces the amount written in the old currency`() = runTest {
+        val id = seedConverted(january)
+
+        saved(draft(SUPER, id = id, limit = 200_000))
+
+        assertEquals(listOf(BudgetMonthEntity(id, "2027-01", 200_000)), db.budgetDao().getMonths())
+    }
+
+    @Test
+    fun `freezing past months keeps the amount their limit was written with`() = runTest {
+        val id = seedConverted(YearMonth.of(2026, 11))
+
+        saved(draft(DINING, id = id, limit = 100_000))
+
+        assertEquals(
+            listOf("2026-11", "2026-12", "2027-01").map { Triple(it, 35_000L, "EUR") },
+            db.budgetDao().getMonths().map { Triple(it.month, it.typedLimitMinor, it.typedCurrencyCode) },
+        )
+    }
+
     @Test
     fun `a category of another active budget is refused, one of an archived budget is not`() = runTest {
         seedBudget(SUPER, name = "Food")

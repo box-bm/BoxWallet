@@ -49,6 +49,9 @@ data class BudgetCategoryEntity(val budgetId: Long, val categoryId: Long)
  * The limit from [month] (`yyyy-MM`) on, until a later row replaces it. [spentMinor] and [committedMinor]
  * are null while the month is computed from its movements; they are set (frozen) when the budget's
  * categories change after the month ended. Amounts are in minor units of the main currency.
+ *
+ * [typedLimitMinor] and [typedCurrencyCode] are the limit as the user wrote it, set only while the main
+ * currency is another one: every conversion starts from them, so going back gives the same limit.
  */
 @Entity(
     tableName = "budget_months",
@@ -68,6 +71,8 @@ data class BudgetMonthEntity(
     val limitMinor: Long,
     val spentMinor: Long? = null,
     val committedMinor: Long? = null,
+    val typedLimitMinor: Long? = null,
+    val typedCurrencyCode: String? = null,
 )
 
 /** The [threshold] (80 or 100) was already announced for that month; never announced twice. */

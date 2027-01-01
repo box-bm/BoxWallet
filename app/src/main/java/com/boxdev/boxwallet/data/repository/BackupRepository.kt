@@ -345,10 +345,14 @@ class BackupRepository @Inject constructor(
             return copy(
                 budgets = kept,
                 budgetCategories = keptLinks,
-                budgetMonths = budgetMonths.filter { it.budgetId in ids && it.month.isMonth() && it.limitMinor > 0 },
+                budgetMonths = budgetMonths.filter { it.budgetId in ids && it.month.isMonth() && it.limitMinor > 0 }
+                    .map { if (it.hasTypedLimit()) it else it.copy(typedLimitMinor = null, typedCurrencyCode = null) },
                 budgetAlerts = budgetAlerts.filter { it.budgetId in ids }.distinct(),
             )
         }
+
+        private fun BudgetMonthEntity.hasTypedLimit(): Boolean =
+            (typedLimitMinor ?: 0) > 0 && runCatching { Currency.getInstance(typedCurrencyCode) }.isSuccess
 
         private fun String.isMonth(): Boolean = runCatching { YearMonth.parse(this) }.isSuccess
 

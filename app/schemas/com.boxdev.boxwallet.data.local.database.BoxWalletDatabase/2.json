@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "06752824e3e455017d1224d772149593",
+    "identityHash": "4031d0891e15cbafe8bab003469a140b",
     "entities": [
       {
         "tableName": "accounts",
@@ -880,7 +880,7 @@
       },
       {
         "tableName": "budget_months",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`budgetId` INTEGER NOT NULL, `month` TEXT NOT NULL, `limitMinor` INTEGER NOT NULL, `spentMinor` INTEGER, `committedMinor` INTEGER, PRIMARY KEY(`budgetId`, `month`), FOREIGN KEY(`budgetId`) REFERENCES `budgets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`budgetId` INTEGER NOT NULL, `month` TEXT NOT NULL, `limitMinor` INTEGER NOT NULL, `spentMinor` INTEGER, `committedMinor` INTEGER, `typedLimitMinor` INTEGER, `typedCurrencyCode` TEXT, PRIMARY KEY(`budgetId`, `month`), FOREIGN KEY(`budgetId`) REFERENCES `budgets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "budgetId",
@@ -909,6 +909,16 @@
             "fieldPath": "committedMinor",
             "columnName": "committedMinor",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "typedLimitMinor",
+            "columnName": "typedLimitMinor",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "typedCurrencyCode",
+            "columnName": "typedCurrencyCode",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -980,7 +990,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '06752824e3e455017d1224d772149593')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4031d0891e15cbafe8bab003469a140b')"
     ]
   }
 }
