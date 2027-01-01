@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -50,6 +52,21 @@ fun LoanStatusChip(
         LoanStatus.OVERDUE -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
         LoanStatus.ACTIVE -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
     }
+    StatusChip(label, icon, container, content, modifier)
+}
+
+/** The next payment of a plan: marigold on the chip alone, so the row stays quieter than the amounts around it. */
+@Composable
+fun NextPaymentChip(modifier: Modifier = Modifier) = StatusChip(
+    label = stringResource(R.string.loan_next_payment),
+    icon = Icons.Outlined.Event,
+    container = MaterialTheme.colorScheme.tertiaryContainer,
+    content = MaterialTheme.colorScheme.onTertiaryContainer,
+    modifier = modifier,
+)
+
+@Composable
+private fun StatusChip(label: String, icon: ImageVector, container: Color, content: Color, modifier: Modifier = Modifier) {
     Surface(color = container, contentColor = content, shape = CircleShape, modifier = modifier) {
         Row(
             modifier = Modifier

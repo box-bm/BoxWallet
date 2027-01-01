@@ -601,6 +601,7 @@
     <string name="account_include_in_total">Sumar al saldo total</string>
     <string name="account_include_in_total_help">Cuenta en el saldo total de Inicio</string>
     <string name="account_adjust_balance">Ajustar saldo</string>
+    <string name="account_adjust_balance_in">Ajustar saldo en %1$s</string>
     <string name="account_adjust_help">Escribe el saldo real. Se agrega un ajuste por la diferencia, que no cuenta como ingreso ni gasto.</string>
     <string name="account_edit">Editar</string>
     <string name="account_action_transfer">Transferir</string>

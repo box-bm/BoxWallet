@@ -2,19 +2,19 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.FilledTonalButton
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -22,7 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,16 +113,15 @@ fun CardUsageBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 4.
 
 /**
  * A card's detail block in place of the balance hero: used, the limit bar and available, then each
- * currency's credit balance, statement line, Pay and Adjust. [tags] and [actions] fill the shared rows.
+ * currency's credit balance, statement line and Pay. Paying is the one action here; editing and adjusting
+ * are in the screen's menu. [tags] fills the shared row.
  * Without [onPay] (an archived card) there is no Pay button.
  */
 @Composable
 fun CardBlock(
     summary: CardSummary,
     onPay: ((CardBalance) -> Unit)?,
-    onAdjust: (CardBalance) -> Unit,
     tags: @Composable () -> Unit,
-    actions: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val formatter = rememberCurrencyFormatter()
@@ -170,23 +168,21 @@ fun CardBlock(
             tags()
             balances.forEach { balance ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
-                CurrencySection(balance, dual = balances.size > 1, formatter, onPay = onPay?.let { pay -> { pay(balance) } }, onAdjust = { onAdjust(balance) })
+                CurrencySection(balance, dual = balances.size > 1, formatter, onPay = onPay?.let { pay -> { pay(balance) } })
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
         }
     }
 }
 
 private val CardBalance.usedMoney: Money get() = Money(usedMinor, balance.currency)
 
-/** One currency's statement, credit balance and its Pay / Adjust buttons; [dual] heads it with the ISO code. */
+/** One currency's statement, credit balance and its Pay button; [dual] heads it with the ISO code. */
 @Composable
 private fun CurrencySection(
     balance: CardBalance,
     dual: Boolean,
     formatter: CurrencyFormatter,
     onPay: (() -> Unit)?,
-    onAdjust: () -> Unit,
 ) {
     val resources = LocalContext.current.resources
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -206,21 +202,21 @@ private fun CurrencySection(
         val line = statementLine(balance, formatter, resources)
             ?: stringResource(R.string.card_no_statement_yet).takeIf { balance.statement?.noStatementYet == true }
         line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (onPay != null) {
-                val toPay = toPayOf(balance)
-                Button(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Outlined.Payments, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                    Text(
-                        toPay?.let { stringResource(R.string.card_pay_amount, formatter.format(it)) } ?: stringResource(R.string.card_pay),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+        if (onPay != null) {
+            val toPay = toPayOf(balance)
+            val content: @Composable RowScope.() -> Unit = {
+                Icon(Icons.Outlined.Payments, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                Text(
+                    toPay?.let { stringResource(R.string.card_pay_amount, formatter.format(it)) } ?: stringResource(R.string.card_pay),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            OutlinedButton(onClick = onAdjust, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
-                Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.account_adjust_balance), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Filled only while something is due, so the button that matters is the one that stands out.
+            if (toPay != null) {
+                Button(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(), content = content)
+            } else {
+                FilledTonalButton(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(), content = content)
             }
         }
     }
@@ -260,9 +256,7 @@ private fun CardBlockPreviewContent(paid: Boolean) {
                     approximate = false,
                 ),
                 onPay = {},
-                onAdjust = {},
                 tags = {},
-                actions = {},
                 modifier = Modifier.padding(16.dp),
             )
         }
