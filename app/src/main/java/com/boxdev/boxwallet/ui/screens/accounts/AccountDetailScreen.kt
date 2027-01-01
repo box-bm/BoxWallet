@@ -12,12 +12,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.CreditScore
-import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Balance
-import com.boxdev.boxwallet.util.rememberCurrencyFormatter
 import com.boxdev.boxwallet.ui.navigation.NavRoutes
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
-import com.boxdev.boxwallet.ui.components.toPayOf
 import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
 import com.boxdev.boxwallet.ui.components.FabMenuScrim
 import com.boxdev.boxwallet.ui.components.FabAction
@@ -141,8 +138,8 @@ fun AccountDetailScreen(
     val currentOnDeleted by rememberUpdatedState(onDeleted)
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    /** The account whose balance is being adjusted: this one, or one currency of a card. */
-    var adjusting by remember { mutableStateOf<AccountWithBalance?>(null) }
+    /** The balances being adjusted, as they were when the sheet opened: this account's, or one per currency of a card. */
+    var adjusting by remember { mutableStateOf<List<AccountWithBalance>?>(null) }
     var pendingAdjustment by remember { mutableStateOf<Transaction?>(null) }
     val scrollBehavior = rememberPageScroll()
 
@@ -168,29 +165,28 @@ fun AccountDetailScreen(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            val card = uiState.card
-            if (card != null) {
+            val account = item?.account
+            val actions = if (account == null) emptyList() else accountActions(
+                // Installments are charged at each closing, so the card needs its closing day.
+                onNewInstallments = if (uiState.card != null && !account.isArchived && account.statementClosingDay != null) {
+                    { onNavigate(NavRoutes.TransactionForm.createRoute(accountId = account.id, installments = true)) }
+                } else null,
+                onTransfer = transferFrom,
+            )
+            if (actions.size > 1) {
                 ActionFabMenu(
                     label = stringResource(R.string.card_actions),
-                    actions = cardActions(
-                        card = card,
-                        onPay = onPay,
-                        onNewInstallments = {
-                            onNavigate(NavRoutes.TransactionForm.createRoute(accountId = card.card.id, installments = true))
-                        },
-                        onTransfer = transferFrom,
-                        onAdjust = { adjusting = it },
-                    ),
+                    actions = actions,
                     expanded = fabExpanded,
                     onExpandedChange = { fabExpanded = it },
                     visible = fabScroll.visible,
                 )
-            } else if (transferFrom != null) {
+            } else actions.firstOrNull()?.let { action ->
                 AnimatedVisibility(visible = fabScroll.visible, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                     ExtendedFloatingActionButton(
-                        onClick = transferFrom,
-                        icon = { Icon(Icons.Outlined.SwapHoriz, contentDescription = null) },
-                        text = { Text(stringResource(R.string.account_action_transfer)) },
+                        onClick = action.onClick,
+                        icon = { Icon(action.icon, contentDescription = null) },
+                        text = { Text(action.label) },
                     )
                 }
             }
@@ -204,9 +200,11 @@ fun AccountDetailScreen(
                 actions = {
                     if (item != null) {
                         EditAction(stringResource(R.string.account_edit_title)) { onEditAccount(item.account.id) }
-                        // A card has one balance to adjust per currency: those are in its floating menu.
-                        if (uiState.card == null) {
-                            PageAction(Icons.Outlined.Balance, stringResource(R.string.account_adjust_balance)) { adjusting = item }
+                        PageAction(Icons.Outlined.Balance, stringResource(R.string.account_adjust_balance)) {
+                            adjusting = uiState.card
+                                ?.let { listOfNotNull(it.primary, it.second) }
+                                ?.map { AccountWithBalance(it.account, it.balance) }
+                                ?: listOf(item)
                         }
                         DeleteAction(stringResource(R.string.account_delete), viewModel::requestDelete)
                     }
@@ -263,10 +261,10 @@ fun AccountDetailScreen(
         FabMenuScrim(fabExpanded, onClose = { fabExpanded = false })
     }
 
-    adjusting?.let { target ->
+    adjusting?.let { balances ->
         AdjustBalanceSheet(
-            current = target.balance,
-            onSave = { viewModel.adjustBalance(target.account.id, it); adjusting = null },
+            balances = balances,
+            onSave = { viewModel.adjustBalances(it); adjusting = null },
             onDismiss = { adjusting = null },
         )
     }
@@ -442,41 +440,12 @@ internal fun recentMovements(movements: List<Transaction>, today: LocalDate): Li
 
 private enum class ActionRow { Edit, Default, Archive, Delete }
 
-/**
- * What can be done on a card, from the most to the least used: pay what is due, buy in installments, move money
- * out of it, and fix a balance. [onPay] and [onTransfer] are null when the card can't take them, e.g. archived.
- */
+/** What the floating button offers, from the most to the least used; a null action isn't available now. */
 @Composable
-private fun cardActions(
-    card: CardSummary,
-    onPay: ((CardBalance) -> Unit)?,
-    onNewInstallments: () -> Unit,
-    onTransfer: (() -> Unit)?,
-    onAdjust: (AccountWithBalance) -> Unit,
-): List<FabAction> {
-    val formatter = rememberCurrencyFormatter()
-    val balances = listOfNotNull(card.primary, card.second)
-    return buildList {
-        if (onPay != null) {
-            balances.forEach { balance ->
-                val what = toPayOf(balance)?.let(formatter::format) ?: balance.balance.currency.currencyCode
-                add(FabAction(stringResource(R.string.card_pay_amount, what), Icons.Outlined.Payments) { onPay(balance) })
-            }
-            // Installments are charged at each closing, so the card needs its closing day.
-            if (card.card.statementClosingDay != null) {
-                add(FabAction(stringResource(R.string.card_new_installments), Icons.Outlined.CreditScore, onNewInstallments))
-            }
-        }
-        if (onTransfer != null) {
-            add(FabAction(stringResource(R.string.account_action_transfer), Icons.Outlined.SwapHoriz, onTransfer))
-        }
-        balances.forEach { balance ->
-            val label = if (balances.size == 1) stringResource(R.string.account_adjust_balance)
-            else stringResource(R.string.account_adjust_balance_in, balance.balance.currency.currencyCode)
-            add(FabAction(label, Icons.Outlined.Balance) { onAdjust(AccountWithBalance(balance.account, balance.balance)) })
-        }
-    }
-}
+private fun accountActions(onNewInstallments: (() -> Unit)?, onTransfer: (() -> Unit)?): List<FabAction> = listOfNotNull(
+    onNewInstallments?.let { FabAction(stringResource(R.string.card_new_installments), Icons.Outlined.CreditScore, it) },
+    onTransfer?.let { FabAction(stringResource(R.string.account_action_transfer), Icons.Outlined.SwapHoriz, it) },
+)
 
 /** The account's balance. Its everyday action, a transfer, is the screen's floating button. */
 @Composable
