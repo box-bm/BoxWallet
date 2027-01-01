@@ -202,7 +202,8 @@ fun CategoryDonut(
                 LegendRow(
                     item = item,
                     color = colors[i],
-                    fraction = (item.amount.toDouble() / data.first().amount).toFloat(),
+                    // The share itself, so the bar says the same as the number beside it.
+                    fraction = (item.percentage / 100).toFloat(),
                     selected = selected == i,
                     onClick = { selected = if (selected == i) null else i },
                 )

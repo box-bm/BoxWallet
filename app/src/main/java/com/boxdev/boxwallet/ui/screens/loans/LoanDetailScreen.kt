@@ -301,17 +301,17 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
                     Text(
-                        stringResource(loan.loanType.remainingLabelRes),
+                        stringResource(if (loan.isSettled) loan.loanType.settledLabelRes else loan.loanType.remainingLabelRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     AmountText(
-                        amount = loan.remaining,
+                        amount = if (loan.isSettled) loan.total else loan.remaining,
                         style = BoxTheme.moneyType.large,
                         autoSize = true,
                     )
                     if (!loan.isSettled) LoanEquivalentText(loan)
-                    Text(
+                    if (!loan.isSettled) Text(
                         stringResource(R.string.loan_of_total, formatter.format(loan.total)),
                         style = MaterialTheme.typography.titleSmall,
                         color = status.accent(),
@@ -319,8 +319,9 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                 }
             }
 
+            // The total and the direction are already said above ("Left to pay", "of Q14,400").
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat(
+                if (!loan.isSettled) Stat(
                     label = stringResource(loan.loanType.settledLabelRes),
                     modifier = Modifier.weight(1f),
                 ) {
@@ -332,29 +333,16 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                         autoSize = true,
                     )
                 }
-                Stat(
-                    label = stringResource(R.string.loan_total_amount),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    AmountText(amount = loan.total, style = BoxTheme.moneyType.medium, autoSize = true)
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat(label = stringResource(R.string.loan_direction), modifier = Modifier.weight(1f)) {
-                    Text(stringResource(loan.loanType.displayNameRes), style = MaterialTheme.typography.titleMedium)
-                }
                 Stat(label = stringResource(R.string.transaction_account_label), modifier = Modifier.weight(1f)) {
                     Text(accountName ?: "—", style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                if (loan.isSettled) StartDateStat(loan, Modifier.weight(1f))
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat(label = stringResource(R.string.loan_detail_start_date), modifier = Modifier.weight(1f)) {
-                    Text(loan.date.toLocalDate().format(dateFormatter), style = MaterialTheme.typography.titleMedium)
-                }
+            if (!loan.isSettled) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StartDateStat(loan, Modifier.weight(1f))
                 // With a plan the next installment; without one the expected date.
-                val due = if (loan.isSettled) null else loan.nextDue(today)?.due ?: loan.expectedDate
+                val due = loan.nextDue(today)?.due ?: loan.expectedDate
                 Stat(
                     label = stringResource(if (loan.plan != null) R.string.loan_next_payment else R.string.loan_expected_date),
                     modifier = Modifier.weight(1f),
@@ -378,6 +366,11 @@ private fun LoanHero(loan: Loan, accountName: String?) {
             }
         }
     }
+}
+
+@Composable
+private fun StartDateStat(loan: Loan, modifier: Modifier = Modifier) = Stat(stringResource(R.string.loan_detail_start_date), modifier) {
+    Text(loan.date.toLocalDate().format(DateFormats.mediumDate), style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable
