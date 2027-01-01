@@ -4,12 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import com.boxdev.boxwallet.analytics.AnalyticsHelper
 import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.data.repository.AccountRepository
+import com.boxdev.boxwallet.data.repository.BudgetRepository
 import com.boxdev.boxwallet.data.repository.CategoryRepository
 import com.boxdev.boxwallet.data.repository.InstallmentPlanRepository
 import com.boxdev.boxwallet.data.repository.NewInstallmentPlan
 import com.boxdev.boxwallet.data.repository.TransactionRepository
 import com.boxdev.boxwallet.domain.model.Account
 import com.boxdev.boxwallet.domain.model.AccountType
+import com.boxdev.boxwallet.domain.model.AccountColor
+import com.boxdev.boxwallet.domain.model.Budget
+import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.Category
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.data.local.entity.TransactionType
@@ -41,6 +45,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.LocalDateTime
+import java.time.YearMonth
 import java.util.Currency
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -59,6 +64,7 @@ class TransactionFormViewModelTest {
     private val amounts = mock<TransactionAmounts>()
     private val analytics = mock<AnalyticsHelper>()
     private val installmentPlans = mock<InstallmentPlanRepository>()
+    private val budgets = mock<BudgetRepository>()
 
     @Before
     fun setUp() = runTest {
@@ -86,8 +92,44 @@ class TransactionFormViewModelTest {
 
     private fun vm(args: Map<String, Any?>) = TransactionFormViewModel(
         SavedStateHandle(args), transactionRepository, categoryRepository, accountRepository,
-        userPreferences, amounts, analytics, installmentPlans,
+        userPreferences, amounts, analytics, installmentPlans, budgets,
     )
+
+    @Test
+    fun theCategorysBudgetFollowsTheCategoryTheTypeAndTheMonthOfTheDate() = runTest {
+        val food = Budget(
+            id = 1, name = "Food", icon = "Star", color = AccountColor.TEAL, isGlobal = false, notificationsEnabled = true,
+            startMonth = YearMonth.of(2026, 1), categoryIds = setOf(7),
+        )
+        whenever(budgets.observeMonth(any())).thenAnswer { call ->
+            val month = call.getArgument<YearMonth>(0)
+            flowOf(listOf(BudgetProgress(food, month, 1_000, month.monthValue.toLong(), 0, isFrozen = false)))
+        }
+        val vm = vm(emptyMap())
+        backgroundScope.launch { vm.categoryBudget.collect {} }
+        vm.updateDate(LocalDateTime.of(2026, 3, 1, 0, 0))
+        advanceUntilIdle()
+        vm.updateDate(LocalDateTime.of(2026, 3, 1, 0, 0))
+        advanceUntilIdle()
+        assertNull(vm.categoryBudget.value)
+
+        vm.updateCategory(7L)
+        advanceUntilIdle()
+        assertEquals(997L, vm.categoryBudget.value?.remainingMinor)
+
+        vm.updateDate(LocalDateTime.of(2026, 5, 31, 23, 59))
+        advanceUntilIdle()
+        assertEquals(995L, vm.categoryBudget.value?.remainingMinor)
+
+        vm.updateCategory(8L)
+        advanceUntilIdle()
+        assertNull(vm.categoryBudget.value)
+
+        vm.updateCategory(7L)
+        vm.updateType(TransactionType.INCOME)
+        advanceUntilIdle()
+        assertNull(vm.categoryBudget.value)
+    }
 
     @Test
     fun loadsTheMovementNamedByTheIdArgument() = runTest {

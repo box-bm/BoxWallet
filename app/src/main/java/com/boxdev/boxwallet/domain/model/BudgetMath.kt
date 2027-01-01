@@ -4,7 +4,11 @@ import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
 import java.time.LocalDate
 import java.time.YearMonth
 
-private const val NEAR_PERCENT = 80
+/** The share of the limit from which a budget is near it. */
+const val NEAR_PERCENT = 80
+
+/** The share at which the limit is reached. */
+const val LIMIT_PERCENT = 100
 
 /**
  * The expenses of one [month] (`yyyy-MM`) and category (null: none), in minor units of the main currency.
@@ -26,7 +30,10 @@ data class BudgetProgress(
     val remainingMinor: Long? get() = limitMinor?.let { it - spentMinor }
 
     /** Rounded down, so 100 always means the limit was reached. */
-    val percent: Int? get() = limitMinor?.let { (spentMinor * 100 / it).toInt() }
+    val percent: Int? get() = limitMinor?.let { (spentMinor * 100 / it).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() }
+
+    /** Spent over the limit, 1 at the limit and more past it; 0 without one. */
+    val usedShare: Float get() = limitMinor?.let { (spentMinor.toDouble() / it).toFloat() } ?: 0f
 
     val state: BudgetState?
         get() = limitMinor?.let {
@@ -80,9 +87,19 @@ fun dailyAverage(spentMinor: Long, month: YearMonth, today: LocalDate): Long? {
 fun projectedSpend(spentMinor: Long, month: YearMonth, today: LocalDate): Long? =
     if (month == YearMonth.from(today)) spentMinor * month.lengthOfMonth() / today.dayOfMonth else null
 
+/** The [count] budgets that used most of their limit, global or not, most used first. */
+fun List<BudgetProgress>.closestToLimit(count: Int): List<BudgetProgress> =
+    sortedWith(compareByDescending<BudgetProgress> { it.usedShare }.thenBy { it.budget.name }).take(count)
+
 /** The global budget first, then the closest to (or furthest past) its limit. */
 fun List<BudgetProgress>.forList(): List<BudgetProgress> = sortedWith(
     compareByDescending<BudgetProgress> { it.budget.isGlobal }
-        .thenByDescending { p -> p.limitMinor?.let { p.spentMinor.toDouble() / it } ?: 0.0 }
+        .thenByDescending { it.usedShare }
         .thenBy { it.budget.name },
 )
+
+/** A budget that reached [threshold] percent of its limit for the first time this month. */
+data class BudgetAlert(val progress: BudgetProgress, val threshold: Int)
+
+/** A budget's expenses in one month, newest first: those already spent and those still to be paid or charged. */
+data class BudgetMovements(val counted: List<Transaction> = emptyList(), val committed: List<Transaction> = emptyList())

@@ -52,9 +52,12 @@ class ReminderWorker @AssistedInject constructor(
     private val transactionDao: TransactionDao,
     private val accountRepository: AccountRepository,
     private val appMetaDao: AppMetaDao,
+    private val budgetNotifier: BudgetNotifier,
 ) : CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result {
+        // First and on its own (it never throws), so a failed reminder can't hold the budget notices back.
+        budgetNotifier.check()
         return try {
             checkUpcomingReminders()
             checkCardDueDates()

@@ -57,6 +57,9 @@ import com.boxdev.boxwallet.ui.screens.loans.LoansScreen
 import com.boxdev.boxwallet.ui.screens.search.SearchScreen
 import com.boxdev.boxwallet.ui.screens.settings.BackupScreen
 import com.boxdev.boxwallet.ui.screens.settings.CategoriesScreen
+import com.boxdev.boxwallet.ui.screens.budgets.BudgetDetailScreen
+import com.boxdev.boxwallet.ui.screens.budgets.BudgetFormScreen
+import com.boxdev.boxwallet.ui.screens.budgets.BudgetsScreen
 import com.boxdev.boxwallet.ui.screens.settings.CurrenciesScreen
 import com.boxdev.boxwallet.ui.screens.settings.CurrencyDetailScreen
 import com.boxdev.boxwallet.ui.screens.settings.MainCurrencyChangeScreen
@@ -171,6 +174,10 @@ fun NavGraph(
     }
     val onNavigateTo: (String) -> Unit = { navController.navigate(it) { launchSingleTop = true } }
     val onSeeAllLoans: () -> Unit = { navController.navigate(NavRoutes.Loans.route) { launchSingleTop = true } }
+    val onOpenBudget: (Long, String?) -> Unit = { id, month ->
+        navController.navigate(NavRoutes.BudgetDetail.createRoute(id, month)) { launchSingleTop = true }
+    }
+    val onNewBudget: () -> Unit = { navController.navigate(NavRoutes.BudgetForm.createRoute()) { launchSingleTop = true } }
     val onEditLoan: (Long) -> Unit = { navController.navigate(NavRoutes.LoanForm.createRoute(it)) { launchSingleTop = true } }
     LaunchedEffect(navBackStackEntry) {
         navBackStackEntry?.destination?.route?.let { route ->
@@ -212,6 +219,9 @@ fun NavGraph(
                 onSeeAccounts = { navController.navigate(NavRoutes.Accounts.route) { launchSingleTop = true } },
                 onOpenTransfer = onOpenTransfer,
                 onOpenInstallmentPlan = onOpenInstallmentPlan,
+                onOpenBudget = { onOpenBudget(it, null) },
+                onSeeBudgets = { navController.navigate(NavRoutes.Budgets.route) { launchSingleTop = true } },
+                onNewBudget = onNewBudget,
             )
         }
 
@@ -394,6 +404,34 @@ fun NavGraph(
                     onDeleted = { entry.ifResumed { navController.popBackStack() } },
                 )
             }
+        }
+
+        composable(NavRoutes.Budgets.route) {
+            BudgetsScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onOpenBudget = { id, month -> onOpenBudget(id, month?.toString()) },
+                onNewBudget = onNewBudget,
+            )
+        }
+
+        composable(
+            route = NavRoutes.BudgetDetail.route,
+            arguments = listOf(
+                navArgument("budgetId") { type = NavType.LongType },
+                navArgument("month") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
+        ) { entry ->
+            BudgetDetailScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onDeleted = { entry.ifResumed { navController.popBackStack() } },
+                onEdit = { navController.navigate(NavRoutes.BudgetForm.createRoute(it)) { launchSingleTop = true } },
+                onEditTransaction = onEditTransaction,
+                onOpenInstallmentPlan = onOpenInstallmentPlan,
+            )
+        }
+
+        formComposable(NavRoutes.BudgetForm.route) { entry ->
+            BudgetFormScreen(onDone = { entry.ifResumed { navController.popBackStack() } })
         }
 
         formComposable(NavRoutes.AccountForm.route) { entry ->

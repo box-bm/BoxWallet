@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import com.boxdev.boxwallet.data.repository.AccountRepository
+import com.boxdev.boxwallet.data.repository.BudgetRepository
 import com.boxdev.boxwallet.data.repository.CategoryRepository
 import com.boxdev.boxwallet.data.repository.InstallmentPlanRepository
 import com.boxdev.boxwallet.data.repository.LoanRepository
@@ -11,7 +12,9 @@ import com.boxdev.boxwallet.data.repository.TransactionRepository
 import com.boxdev.boxwallet.data.repository.TransferRepository
 import com.boxdev.boxwallet.domain.model.Account
 import com.boxdev.boxwallet.domain.model.AccountWithBalance
+import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.CardSummary
+import com.boxdev.boxwallet.domain.model.closestToLimit
 import com.boxdev.boxwallet.domain.model.Category
 import com.boxdev.boxwallet.domain.model.FinancialSummary
 import com.boxdev.boxwallet.domain.model.Loan
@@ -23,6 +26,7 @@ import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.domain.model.TransferPair
 import com.boxdev.boxwallet.domain.money.Money
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -51,6 +55,10 @@ data class HomeUiState(
     val installmentCounts: Map<Long, Int> = emptyMap(),
     /** Each loan's direction by loan id, for a loan movement's label. */
     val loanTypes: Map<Long, LoanType> = emptyMap(),
+    /** The active budgets closest to (or furthest past) their limit this month. */
+    val budgets: List<BudgetProgress> = emptyList(),
+    /** There is at least one budget, archived included. */
+    val hasBudgets: Boolean = false,
     val isLoading: Boolean = true
 )
 
@@ -62,6 +70,7 @@ class HomeViewModel @Inject constructor(
     accountRepository: AccountRepository,
     transferRepository: TransferRepository,
     installmentPlanRepository: InstallmentPlanRepository,
+    budgetRepository: BudgetRepository,
 ) : ViewModel() {
 
     private class Balances(
@@ -91,7 +100,7 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    val uiState: StateFlow<HomeUiState> = combine(
+    private val movements: Flow<HomeUiState> = combine(
         transactionRepository.getFinancialSummary(),
         transactionRepository.getLatestTransactions(5),
         loanRepository.observeAll(),
@@ -113,6 +122,14 @@ class HomeViewModel @Inject constructor(
             installmentCounts = balances.installmentCounts,
             isLoading = false
         )
+    }
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        movements,
+        budgetRepository.observeCurrentMonth(),
+        budgetRepository.observeBudgets(),
+    ) { state, month, all ->
+        state.copy(budgets = month.closestToLimit(HOME_BUDGETS), hasBudgets = all.isNotEmpty())
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),

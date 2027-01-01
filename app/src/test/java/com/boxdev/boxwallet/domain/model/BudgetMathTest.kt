@@ -133,6 +133,16 @@ class BudgetMathTest {
     }
 
     @Test
+    fun `home shows the budgets furthest along, global or not`() {
+        fun item(id: Long, spent: Long, isGlobal: Boolean = false) =
+            BudgetProgress(budget(id = id, isGlobal = isGlobal), january, 100_000, spent, 0, isFrozen = false)
+        val items = listOf(item(1, 10_000, isGlobal = true), item(2, 90_000), item(3, 120_000), item(4, 50_000))
+
+        assertEquals(listOf(3L, 2L, 4L), items.closestToLimit(3).map { it.budget.id })
+        assertEquals(listOf(1L), items.take(1).closestToLimit(3).map { it.budget.id })
+    }
+
+    @Test
     fun `the list puts the global budget first and then the most used`() {
         fun item(id: Long, spent: Long, isGlobal: Boolean = false) =
             BudgetProgress(budget(id = id, isGlobal = isGlobal), january, 100_000, spent, 0, isFrozen = false)
