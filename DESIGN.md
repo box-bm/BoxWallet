@@ -441,7 +441,7 @@ Every new or changed screen is checked against these before its PR. Each rule co
 
 **The One Title Rule.** A page opened from another one uses `PageTopBar`: a large title that collapses on scroll. Only full-screen forms and screens that host two panes use a small bar.
 
-**The Shared Control Rule.** The same job uses the same component: `PeriodSwitcher` or `MonthSwitcher` to move through time, `ExtendedFloatingActionButton` in its default size for a page's labelled action. If a shared component falls short, extend it instead of drawing a second one.
+**The Shared Control Rule.** The same job uses the same component: `PeriodSwitcher` or `MonthSwitcher` to move through time, `LabelledFab` for a page's labelled action. If a shared component falls short, extend it instead of drawing a second one.
 
 **The Category Icon Rule.** A category always comes with its icon: in lists, pickers, filters and legends. In a filter chip the icon stays beside the name and the check goes at the end.
 
@@ -454,6 +454,8 @@ Every new or changed screen is checked against these before its PR. Each rule co
 **The Shape Before Shade Rule.** Two states of the same thing differ by shape, sign, icon or text, not only by tone: committed spending is hollow, spent is solid. A progress track is quiet on purpose, so a dot marks its end and the value is written beside it.
 
 **The Named Choice Rule.** Every icon and color a user can pick has a name in each language that says what it shows ("Carrito", "Rojo"), never an internal key or a number. `ChoiceNamesTest` fails when one is missing or repeated.
+
+**The Named Button Rule.** Every button reaches TalkBack with a name. Material hides the text of an extended floating button, so those come from `LabelledFab`, which names the icon; `DesignRulesTest` fails on the original.
 
 **The Large Font Rule.** At 130% font size no name, time or amount is cut. Names the user wrote get two lines, a pair that doesn't fit side by side wraps (`FlowRow`), and a fixed height scales with the font. Check the screen at 130% before opening the PR.
 

@@ -9,7 +9,7 @@ import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.boxdev.boxwallet.ui.components.LabelledFab
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -225,11 +225,7 @@ fun NavigationTab(
                                 val fabStart = if (showRailLabels) 20.dp else 8.dp
                                 Box(Modifier.padding(start = fabStart, top = 8.dp)) {
                                     if (railExpanded) {
-                                        ExtendedFloatingActionButton(
-                                            onClick = { primaryAction(!fabExpanded) },
-                                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                                            text = { Text(stringResource(R.string.fab_new)) },
-                                        )
+                                        LabelledFab(label = stringResource(R.string.fab_new), icon = Icons.Filled.Add, onClick = { primaryAction(!fabExpanded) })
                                     } else if (layout.compactHeight) {
                                         SmallFloatingActionButton(onClick = { primaryAction(!fabExpanded) }) {
                                             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.fab_new))

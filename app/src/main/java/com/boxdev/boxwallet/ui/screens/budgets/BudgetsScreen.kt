@@ -33,7 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.boxdev.boxwallet.ui.components.LabelledFab
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -89,11 +89,7 @@ fun BudgetsScreen(
                 enter = scaleIn() + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
-                ExtendedFloatingActionButton(
-                    onClick = onNewBudget,
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.budget_new)) },
-                )
+                LabelledFab(label = stringResource(R.string.budget_new), icon = Icons.Filled.Add, onClick = onNewBudget)
             }
         },
     ) { padding ->

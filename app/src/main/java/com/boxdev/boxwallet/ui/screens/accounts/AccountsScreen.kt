@@ -8,7 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.boxdev.boxwallet.ui.components.LabelledFab
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -146,11 +146,7 @@ fun AccountsScreen(
                         enter = scaleIn() + fadeIn(),
                         exit = scaleOut() + fadeOut(),
                     ) {
-                        ExtendedFloatingActionButton(
-                            onClick = onNewAccount,
-                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                            text = { Text(stringResource(R.string.accounts_new)) },
-                        )
+                        LabelledFab(label = stringResource(R.string.accounts_new), icon = Icons.Filled.Add, onClick = onNewAccount)
                     }
                 },
             ) {
