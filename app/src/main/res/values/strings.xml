@@ -450,6 +450,11 @@
     <string name="loan_installment_overdue_since">Overdue since %1$s</string>
     <string name="transaction_settled_expense">Already paid</string>
     <string name="transaction_settled_income">Already received</string>
+    <string name="transaction_not_paid">Not paid</string>
+    <string name="transaction_not_received">Not received</string>
+    <string name="transaction_mark_paid">Mark as paid</string>
+    <string name="transaction_mark_received">Mark as received</string>
+    <string name="transaction_mark_failed">The movement couldn\'t be marked. Try again.</string>
     <string name="account_default_name">Main</string>
     <string name="currency_picker_title">Currency</string>
     <string name="currency_picker_search">Search currency</string>

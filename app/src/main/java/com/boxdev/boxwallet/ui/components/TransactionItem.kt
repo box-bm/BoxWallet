@@ -1,9 +1,11 @@
 package com.boxdev.boxwallet.ui.components
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Repeat
@@ -18,11 +20,15 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,6 +51,7 @@ import com.boxdev.boxwallet.ui.theme.BoxTheme
  * amount in its own account's currency, signed only when [signedTransfer] (a list scoped to one account).
  * A loan movement is titled [loanLabel] with its loan's name (its description) and wears a handshake, no category.
  * A visacuotas installment is titled "<description> · installment k/N" once its plan's [installmentCount] (N) is known.
+ * With [pending] the row says it isn't paid (or received) yet, and [onSettle] adds the button that marks it.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -62,6 +69,8 @@ fun TransactionItem(
     signedTransfer: Boolean = false,
     installmentCount: Int? = null,
     loanLabel: LoanMovementLabel? = null,
+    pending: Boolean = false,
+    onSettle: (() -> Unit)? = null,
 ) {
     val isAdjustment = transaction.type.isAdjustment
     val isTransfer = transaction.type.isTransfer
@@ -145,6 +154,14 @@ fun TransactionItem(
                         modifier = Modifier.size(14.dp),
                     )
                 }
+                if (pending) {
+                    PendingLabel(isIncome)
+                    if (onSettle != null) {
+                        TextButton(onClick = onSettle, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                            Text(stringResource(if (isIncome) R.string.transaction_mark_received else R.string.transaction_mark_paid))
+                        }
+                    }
+                }
             }
         },
         trailingContent = {
@@ -165,4 +182,12 @@ fun TransactionItem(
     ) {
         Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** Marks a movement from its row with [settle], and says so if it couldn't be saved. */
+@Composable
+fun rememberSettle(settle: (Long, () -> Unit) -> Unit): (Long) -> Unit {
+    val context = LocalContext.current.applicationContext
+    val currentSettle by rememberUpdatedState(settle)
+    return remember(context) { { id -> currentSettle(id) { Toast.makeText(context, R.string.transaction_mark_failed, Toast.LENGTH_LONG).show() } } }
 }

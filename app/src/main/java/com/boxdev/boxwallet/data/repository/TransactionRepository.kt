@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -42,6 +44,8 @@ class TransactionRepository @Inject constructor(
     private val guard: MovementWriteGuard,
     private val currentDay: CurrentDay = CurrentDay(),
 ) {
+
+    private val settling = Mutex()
 
     /** Maps entities to the domain with their account's currency and the current main currency. */
     private fun Flow<List<TransactionEntity>>.toDomain(): Flow<List<Transaction>> = combine(
@@ -78,6 +82,16 @@ class TransactionRepository @Inject constructor(
             current.revalidate(transaction).also { transactionDao.update(it.toEntity()) }
         }
         scheduleOrCancelReminder(saved)
+    }
+
+    /** Marks an income or expense as received or paid, so the balance counts it; a recurrent one gets its next occurrence. */
+    suspend fun settle(id: Long) = settling.withLock {
+        val stored = getTransactionById(id) ?: return
+        // A second tap finds it done, and must not create another occurrence.
+        if (stored.isCleared) return
+        val settled = stored.copy(isCleared = true)
+        updateTransaction(settled)
+        if (settled.isRecurrent && settled.recurrenceFrequency != null) createNextRecurrence(settled)
     }
 
     /** Deleting either leg of a transfer deletes both. A plan installment only goes with its plan, a loan movement with its loan. */

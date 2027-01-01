@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.domain.model.isPendingSettlement
 import com.boxdev.boxwallet.ui.components.createActions
 import java.time.LocalDate
 import androidx.compose.animation.fadeOut
@@ -252,6 +253,7 @@ fun AccountDetailScreen(
                         else -> onEditTransaction(tx.id)
                     }
                 },
+                onSettle = viewModel::settle,
                 onSeeInMovements = { viewModel.seeInMovements(); onSeeInMovements() },
                 modifier = Modifier.padding(padding),
             )
@@ -305,6 +307,7 @@ private fun AccountDetailContent(
     onArchive: () -> Unit,
     onDelete: () -> Unit,
     onOpenMovement: (Transaction) -> Unit,
+    onSettle: (Long) -> Unit,
     onSeeInMovements: () -> Unit,
     modifier: Modifier = Modifier,
     internalTransfers: Set<String> = emptySet(),
@@ -355,6 +358,8 @@ private fun AccountDetailContent(
                 transferTitle = transferTitleOf(tx),
                 installmentCount = tx.installmentPlanId?.let(installmentCounts::get),
                 loanLabel = loanMovementLabel(tx, loanTypes),
+                pending = tx.isPendingSettlement(onCard = card != null),
+                onSettle = { onSettle(tx.id) },
                 // Only this account's movements: a transfer reads as money in or out of it, except one between a
                 // card's two currencies, which stays inside the card.
                 signedTransfer = tx.transferId !in internalTransfers,
@@ -486,7 +491,7 @@ private fun AccountDetailPreviewContent() {
                 activeLoans = emptyList(), settledLoans = emptyList(), canHaveLoans = true,
                 onOpenLoan = {},
                 onOpenInstallmentPlan = {},
-                onPay = {}, onEdit = {}, onSetDefault = {}, onArchive = {}, onDelete = {}, onOpenMovement = {}, onSeeInMovements = {},
+                onPay = {}, onEdit = {}, onSetDefault = {}, onArchive = {}, onDelete = {}, onOpenMovement = {}, onSettle = {}, onSeeInMovements = {},
             )
         }
     }

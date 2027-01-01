@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.screens.home
 
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -128,6 +130,20 @@ class HomeViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = HomeUiState()
     )
+
+    /** Marks a movement as paid or received from its row; [onFailed] runs when it couldn't be saved. */
+    fun settle(id: Long, onFailed: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                transactionRepository.settle(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("HomeViewModel", "Marking the movement failed", e)
+                onFailed()
+            }
+        }
+    }
 
     fun deleteTransaction(id: Long) {
         viewModelScope.launch { transactionRepository.deleteTransaction(id) }

@@ -2,6 +2,7 @@ package com.boxdev.boxwallet.ui.components
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -48,6 +49,13 @@ fun LoanStatusLabel(status: LoanStatus, modifier: Modifier = Modifier) {
 @Composable
 fun NextPaymentLabel(modifier: Modifier = Modifier) =
     StatusLabel(stringResource(R.string.loan_next_payment), Icons.Outlined.Event, MaterialTheme.colorScheme.tertiary, modifier)
+
+/** An income or expense whose day has come and isn't marked as received or paid: the balance doesn't count it. */
+@Composable
+fun PendingLabel(isIncome: Boolean, modifier: Modifier = Modifier) = StatusLabel(
+    stringResource(if (isIncome) R.string.transaction_not_received else R.string.transaction_not_paid),
+    Icons.Outlined.Schedule, MaterialTheme.colorScheme.tertiary, modifier,
+)
 
 /** A state as an icon and its name in one color, with no container: it informs, it can't be tapped. */
 @Composable

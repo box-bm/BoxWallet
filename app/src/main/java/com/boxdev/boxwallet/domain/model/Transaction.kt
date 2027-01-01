@@ -125,3 +125,11 @@ fun Transaction.toEntity(): TransactionEntity {
         installmentPlanId = installmentPlanId,
     )
 }
+
+/**
+ * True for an income or expense whose time has come but that was never marked as received or paid, so the balance
+ * leaves it out. A card counts its movements up to today either way, so [onCard] is never pending.
+ */
+fun Transaction.isPendingSettlement(onCard: Boolean, now: LocalDateTime = LocalDateTime.now()): Boolean =
+    !isCleared && !onCard && installmentPlanId == null && loanId == null &&
+        (type == TransactionType.EXPENSE || type == TransactionType.INCOME) && !date.isAfter(now)

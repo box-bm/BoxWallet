@@ -239,6 +239,19 @@ class AccountDetailViewModel @Inject constructor(
         }
     }
 
+    /** Marks a movement as paid or received from its row. */
+    fun settle(id: Long) {
+        viewModelScope.launch {
+            try {
+                transactionRepository.settle(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _message.value = R.string.transaction_mark_failed
+            }
+        }
+    }
+
     /** Checks the delete rules first, so the user is never asked to confirm a delete that would fail. */
     fun requestDelete() = onAccount { id ->
         val rule = when {

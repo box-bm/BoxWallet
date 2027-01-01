@@ -311,7 +311,7 @@ A 44px polygon (40px in charts) clipped from the category's MaterialShapes silho
 - **Loan card:** the card tone (surface-container), 28px corners, 20px padding, 14px internal rhythm. Badge, title and, only when overdue or paid, the status label; remaining amount in Money Large; a LinearWavyProgressIndicator colored by status (primary active, jade paid, error overdue) on the `progressTrack` tone, whose wave flattens when paid; next due date (error when overdue) and "n/m paid". Selected cards turn secondary-container.
 
 ### Chips
-- **Status label:** an 18px icon and label-large text in the state's color, with no container (`LoanStatusLabel`): overdue in error, paid in jade, next payment in tertiary. A loan on time shows none. It informs and can't be tapped, so it never looks like a chip.
+- **Status label:** an 18px icon and label-large text in the state's color, with no container (`LoanStatusLabel`, `PendingLabel`): overdue in error, paid in jade, next payment in tertiary, not paid yet in tertiary. A loan on time shows none. It informs and can't be tapped, so it never looks like a chip.
 - **Filter chip:** `CheckFilterChip`; one for a category or an account keeps its icon beside the label and shows the check at the end when selected.
 
 ### Inputs / Fields
@@ -410,6 +410,7 @@ Every new or changed screen is checked against these before its PR. Each rule co
 
 ### Usability
 - **The One Truth Rule.** Two screens never give different totals for the same period. Totals add only what the balances count (`COUNTED` in `AccountDao`, `getCountedBetweenDates`); what is scheduled or pending is shown beside them with its own label, never inside.
+- **The It Counts Rule.** What the user writes down changes the balance. A new movement is paid (or received) when its date is today or earlier and pending when it is later, until the user says otherwise. One whose day came without being marked says "Not paid" on its row, with the button that marks it (`pending` and `onSettle` in `TransactionItem`).
 - **The Honest Copy Rule.** Text about data (delete, back up, restore) names exactly what the code touches and what stays. When the code changes, the text changes in the same PR, in both languages.
 - **The Solid Bar Rule.** When a list scrolls behind a top bar (its height is the list's content padding), the bar is opaque: `solidTopBarColors()`. Transparent bars are only for content that is laid out below them.
 - **The Nothing Under The Button Rule.** A floating button hides on the way down and returns on the way up. No amount or action may be reachable only under it.
