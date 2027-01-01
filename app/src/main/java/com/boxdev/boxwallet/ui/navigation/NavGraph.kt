@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.navigation
 
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.outlined.Handshake
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -85,6 +87,7 @@ enum class Destination(
         Icons.AutoMirrored.Outlined.ReceiptLong,
         Icons.AutoMirrored.Filled.ReceiptLong
     ),
+    LOANS(NavRoutes.Loans.route, R.string.nav_loans, Icons.Outlined.Handshake, Icons.Filled.Handshake),
     ANALYTICS(
         NavRoutes.Analytics.route,
         R.string.nav_analytics,
@@ -173,7 +176,6 @@ fun NavGraph(
         navController.navigate(NavRoutes.TransferForm.createRoute(from = it)) { launchSingleTop = true }
     }
     val onNavigateTo: (String) -> Unit = { navController.navigate(it) { launchSingleTop = true } }
-    val onSeeAllLoans: () -> Unit = { navController.navigate(NavRoutes.Loans.route) { launchSingleTop = true } }
     val onOpenBudget: (Long, String?) -> Unit = { id, month ->
         navController.navigate(NavRoutes.BudgetDetail.createRoute(id, month)) { launchSingleTop = true }
     }
@@ -210,7 +212,6 @@ fun NavGraph(
                 onSeeAllTransactions = {
                     navController.navigateToTab(NavRoutes.TransactionsList.route)
                 },
-                onSeeAllLoans = onSeeAllLoans,
                 onNavigateToLoanDetail = openLoan,
                 onEditTransaction = onEditTransaction,
                 onNavigateToSettings = onNavigateToSettings,
@@ -235,18 +236,15 @@ fun NavGraph(
             )
         }
 
-        composable(NavRoutes.Loans.route) {
-            LoansScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onOpenLoan = openLoan,
-            )
+        tabComposable(NavRoutes.Loans.route) {
+            LoansScreen(onNavigateToSearch = onNavigateToSearch, onOpenLoan = openLoan)
         }
 
         composable(
             route = NavRoutes.LoanDetail.route,
             arguments = listOf(navArgument("loanId") { type = NavType.LongType })
         ) {
-            // Opened from Home, Accounts, Search or Reports: on its own, straight on the surface body.
+            // Opened from Loans, Accounts, Home, Search or Reports: on its own, straight on the surface body.
             val margin = BoxTheme.layout.margin
             Box(
                 Modifier
@@ -264,7 +262,7 @@ fun NavGraph(
             AnalyticsScreen(
                 onNavigateToSearch = onNavigateToSearch,
                 onEditTransaction = onEditTransaction,
-                onNavigateToLoans = onSeeAllLoans,
+                onNavigateToLoans = { navController.navigateToTab(NavRoutes.Loans.route) },
                 onNavigateToMovements = { navController.navigateToTab(NavRoutes.TransactionsList.route) },
                 onOpenInstallmentPlan = onOpenInstallmentPlan,
             )
@@ -286,7 +284,14 @@ fun NavGraph(
             )
         }
 
-        formComposable(NavRoutes.TransactionForm.route) { entry ->
+        formComposable(
+            NavRoutes.TransactionForm.route,
+            arguments = listOf(
+                navArgument("id") { type = NavType.LongType; defaultValue = -1L },
+                navArgument("accountId") { type = NavType.LongType; defaultValue = -1L },
+                navArgument("installments") { type = NavType.BoolType; defaultValue = false },
+            ),
+        ) { entry ->
             TransactionFormScreen(onDone = { entry.ifResumed { navController.popBackStack() } })
         }
 

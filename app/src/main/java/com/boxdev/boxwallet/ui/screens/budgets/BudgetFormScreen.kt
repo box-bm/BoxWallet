@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.budgets
 
+import com.boxdev.boxwallet.ui.components.CheckFilterChip
 import com.boxdev.boxwallet.ui.components.nameRes
 import com.boxdev.boxwallet.ui.components.iconName
 import androidx.compose.foundation.layout.Arrangement
@@ -23,8 +24,6 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +49,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -208,25 +206,13 @@ private fun CategoryChips(formState: BudgetFormState, onToggle: (Long) -> Unit) 
             formState.categories.forEach { category ->
                 val selected = category.id in formState.selected
                 val owner = formState.taken[category.id]
-                FilterChip(
+                CheckFilterChip(
                     selected = selected,
                     // A chosen one can always be taken out, even if another budget took it meanwhile.
                     enabled = selected || owner == null,
                     onClick = { onToggle(category.id) },
-                    label = {
-                        Text(
-                            if (owner != null) stringResource(R.string.budget_category_taken, category.name, owner) else category.name,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            if (selected) Icons.Filled.Check else categoryIconVector(category.icon),
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                        )
-                    },
+                    label = if (owner != null) stringResource(R.string.budget_category_taken, category.name, owner) else category.name,
+                    icon = categoryIconVector(category.icon),
                 )
             }
         }

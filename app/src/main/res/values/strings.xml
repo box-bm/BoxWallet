@@ -8,8 +8,8 @@
     <string name="nav_transactions">Movements</string>
 
     <!-- FAB Menu -->
-    <string name="fab_add_transaction">Add movement</string>
-    <string name="fab_add_loan">Add loan</string>
+    <string name="fab_add_transaction">New movement</string>
+    <string name="fab_add_loan">New loan</string>
     <string name="fab_add_transfer">Transfer</string>
     <string name="fab_receipt_icon">Receipt icon</string>
     <string name="fab_credit_card_icon">Credit card icon</string>
@@ -19,7 +19,6 @@
     <string name="home_recent_transactions">Recent movements</string>
     <string name="home_see_all">See all</string>
     <string name="home_no_transactions">No movements yet</string>
-    <string name="home_active_loans">Active loans</string>
 
     <!-- Summary Card -->
     <string name="summary_total_balance">Total balance</string>
@@ -74,7 +73,6 @@
     <string name="loan_start_date">Start date</string>
     <string name="loan_delete_title">Delete loan</string>
     <string name="loan_delete_message">This will also delete the loan\'s disbursement and all its payments. This cannot be undone.</string>
-    <string name="loan_currency_from_account">Currency: %1$s, set by the account.</string>
     <string name="loan_plan_switch">Pay in installments</string>
     <string name="loan_plan_switch_supporting">Split it into scheduled installments</string>
     <string name="loan_first_due">First installment</string>
@@ -92,12 +90,12 @@
     <string name="loan_total_amount">Total amount</string>
     <string name="loan_next_payment">Next payment</string>
     <string name="loan_detail_start_date">Start date</string>
+    <string name="loan_direction">Direction</string>
     <string name="loan_installments_section">Installments</string>
     <string name="loan_installment_number">Installment #%1$d</string>
     <string name="loan_mark_as_paid">Mark as paid</string>
     <string name="loan_total_paid">Total paid</string>
     <string name="loan_overdue">Overdue</string>
-    <string name="loan_status_active">Active</string>
     <string name="loan_status_paid">Paid</string>
 
     <!-- Transactions List Screen -->
@@ -458,7 +456,6 @@
     <string name="currency_picker_recent">Recently used</string>
     <string name="currency_picker_all">All currencies</string>
     <string name="currency_picker_empty">No currencies found</string>
-    <string name="currency_chip_description">Currency: %1$s. Tap to change</string>
     <string name="conversion_rate_summary">1 %1$s = %2$s %3$s · %4$s</string>
     <string name="conversion_rate_label">Exchange rate</string>
     <string name="conversion_equivalent_label">Equivalent in %1$s</string>
@@ -599,10 +596,9 @@
     <string name="account_include_in_total">Add to total balance</string>
     <string name="account_include_in_total_help">Counts toward the total balance on Home</string>
     <string name="account_adjust_balance">Adjust balance</string>
-    <string name="account_adjust_balance_in">Adjust balance in %1$s</string>
+    <string name="account_balance_in">Balance in %1$s</string>
     <string name="account_adjust_help">Enter the real balance. An adjustment for the difference is added; it doesn\'t count as income or expense.</string>
     <string name="account_edit">Edit</string>
-    <string name="account_action_transfer">Transfer</string>
     <string name="account_set_default">Use as default</string>
     <string name="account_set_default_help">New movements start in this account</string>
     <string name="account_archive">Archive</string>
@@ -642,19 +638,19 @@
     <string name="account_error_limit">Enter a limit above zero</string>
     <string name="home_see_accounts">See accounts</string>
     <string name="transaction_account_label">Account</string>
-    <string name="transaction_account_chip_description">Account: %1$s. Tap to change</string>
     <string name="transactions_filter_account">Account</string>
     <string name="transactions_filter_account_remove">Remove the %1$s account filter</string>
     <string name="account_see_in_movements">See in Movements</string>
     <string name="card_reminder_text">%1$s: pay %2$s by %3$s</string>
-    <string name="card_statement_due">This statement: %1$s · pay by %2$s</string>
     <string name="card_statement_paid">Statement paid ✓</string>
     <string name="card_no_statement_yet">No statement yet</string>
     <string name="card_used">Used</string>
     <string name="card_available">Available</string>
-    <string name="card_credit_balance">Credit balance</string>
     <string name="card_pay_amount">Pay %1$s</string>
-    <string name="card_pay">Pay card</string>
+    <string name="card_pay">Pay</string>
+    <string name="card_new_installments">New installment purchase</string>
+    <string name="card_credit_amount">Credit balance %1$s</string>
+    <string name="card_pay_by">Pay by %1$s</string>
     <string name="backup_error_incompatible">This backup is from an older version of BoxWallet and can\'t be restored</string>
     <string name="transaction_in_installments">In installments</string>
     <string name="transaction_installments_preview">%1$s per statement · first on %2$s</string>
@@ -680,7 +676,7 @@
     <string name="loans_group_owed_to_me">Owed to me</string>
     <string name="loans_group_i_owe">I owe</string>
     <string name="loans_group_settled">Settled</string>
-    <string name="loans_add_from_account">Add a loan from an account or the + button</string>
+    <string name="loans_add_from_account">Tap + to add money you lent or borrowed.</string>
     <string name="loan_payment_new_title">Record payment</string>
     <string name="loan_payment_edit_title">Edit payment</string>
     <string name="loan_payment_amount_label">Amount</string>
@@ -699,10 +695,8 @@
     <string name="loan_payments_empty">No payments yet</string>
     <string name="loan_installment_covered">%1$s of %2$s covered</string>
     <string name="loan_installment_paid_label">Paid</string>
-    <string name="action_more">More options</string>
     <string name="loan_of_total">of %1$s</string>
     <string name="account_loans_title">Loans</string>
-    <string name="account_loans_new">New loan</string>
     <string name="account_loans_show_settled">Show settled (%1$d)</string>
     <string name="account_loans_hide_settled">Hide settled</string>
     <string name="analytics_loans_title">Loans</string>
@@ -723,6 +717,7 @@
     <string name="budget_alert_reached_text">You\'ve spent all of your %1$s limit.</string>
     <string name="budget_new">New budget</string>
     <string name="budget_edit_title">Edit budget</string>
+    <string name="budget_delete">Delete budget</string>
     <string name="budget_create">Create budget</string>
     <string name="budget_empty_title">No budgets yet</string>
     <string name="budget_empty_message">Set a monthly limit and see how much you have left.</string>

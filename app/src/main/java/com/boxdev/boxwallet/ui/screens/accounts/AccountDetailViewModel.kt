@@ -216,11 +216,11 @@ class AccountDetailViewModel @Inject constructor(
         accountId.value?.let(movementsFilter::requestAccount)
     }
 
-    /** Adjusts the bound account, or one currency of a card: [targetId] is the account itself or its second currency. */
-    fun adjustBalance(targetId: Long, realBalance: Money) = onAccount { id ->
+    /** Adjusts the bound account, or the currencies of a card: [balances] by id, the account's own or its second currency's. */
+    fun adjustBalances(balances: Map<Long, Money>) = onAccount { id ->
         val child = accountRepository.secondCurrencyOf(id).first()
-        require(targetId == id || targetId == child?.id) { "Account $targetId isn't part of account $id" }
-        accountRepository.adjustBalance(targetId, realBalance)
+        require(balances.keys.all { it == id || it == child?.id }) { "Accounts ${balances.keys} aren't part of account $id" }
+        balances.forEach { (target, real) -> accountRepository.adjustBalance(target, real) }
     }
 
     fun setDefault() = onAccount { accountRepository.setDefault(it) }

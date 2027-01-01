@@ -247,6 +247,10 @@ class TransactionFormViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** What a new movement starts with when it is opened from an account's own action. */
+    private val prefillAccountId = savedStateHandle.get<Long>("accountId")?.takeIf { it != -1L }
+    private val prefillInstallments = savedStateHandle.get<Boolean>("installments") ?: false
+
     /** Latest non-archived accounts, carried into every fresh state so a reload never hides the chip. */
     private var accounts: List<Account> = emptyList()
 
@@ -283,7 +287,9 @@ class TransactionFormViewModel @Inject constructor(
             // Loading until the account is known, so a quick save can't store a placeholder currency.
             _formState.value = TransactionFormState(isLoading = true, accounts = accounts)
             loadJob = viewModelScope.launch {
-                val account = accountRepository.defaultAccount()
+                // Opened from an account: it starts there, whatever the default is.
+                val account = prefillAccountId?.let { accountRepository.observeAll().first().firstOrNull { a -> a.id == it && !a.isArchived } }
+                    ?: accountRepository.defaultAccount()
                 // The default is used only while it still exists; a deleted one is ignored.
                 val defaultCategoryId = userPreferences.defaultCategoryId.first()
                     ?.takeIf { id -> categoryRepository.getAllCategories().first().any { it.id == id } }
@@ -294,6 +300,7 @@ class TransactionFormViewModel @Inject constructor(
                         accountCurrency = account.currency,
                         accountId = account.id,
                         pickedAccountId = account.id,
+                        inInstallments = prefillInstallments,
                         isLoading = false,
                     )
                 }

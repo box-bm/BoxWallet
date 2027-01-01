@@ -2,6 +2,12 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -31,6 +36,14 @@ import com.boxdev.boxwallet.ui.theme.BoxWalletTheme
 import com.boxdev.boxwallet.ui.theme.LocalAppLayout
 import com.boxdev.boxwallet.ui.theme.LocalCardColor
 import com.boxdev.boxwallet.ui.theme.appLayout
+
+/** Clips like a rectangle, but leaves the page margins open so a row can [bleed] to the edge of the screen. */
+private data class MarginShape(val margin: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val extra = with(density) { margin.toPx() }
+        return Outline.Rectangle(Rect(-extra, 0f, size.width + extra, size.height))
+    }
+}
 
 /**
  * A pane. [contained] makes it the supporting pane of a two-pane layout (detail, filters): one step
@@ -44,7 +57,7 @@ import com.boxdev.boxwallet.ui.theme.appLayout
 fun AppPane(modifier: Modifier = Modifier, contained: Boolean = true, content: @Composable BoxScope.() -> Unit) {
     Surface(
         modifier = modifier,
-        shape = if (contained) MaterialTheme.shapes.extraLargeIncreased else RectangleShape,
+        shape = if (contained) MaterialTheme.shapes.extraLargeIncreased else MarginShape(BoxTheme.layout.margin),
         color = if (contained) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent,
     ) {
         val cardColor = if (contained) MaterialTheme.colorScheme.surfaceContainerHigh else LocalCardColor.current

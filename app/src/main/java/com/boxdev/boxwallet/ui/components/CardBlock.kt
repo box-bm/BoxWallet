@@ -2,6 +2,9 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.widthIn
 import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.foundation.layout.RowScope
@@ -14,13 +17,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,19 +55,30 @@ import java.util.Currency
 import java.util.Locale
 
 /** What is left to pay of [balance]'s statement; null without a statement (or before the first one) or when paid. */
-private fun toPayOf(balance: CardBalance): Money? =
+internal fun toPayOf(balance: CardBalance): Money? =
     balance.statement?.takeIf { !it.noStatementYet && it.toPayMinor > 0 }
         ?.let { Money(it.toPayMinor, balance.balance.currency) }
 
 /**
- * "This statement: Q1,980.00 · pay by Dec 5", or "Statement paid ✓" once nothing is left to pay; null
- * without a statement or before the first one.
+ * What one currency of a card asks for right now: [amount] is what is left of the statement (or what is used, when
+ * the card has no statement dates) and [status] replaces it when there is no amount to show. [detail] goes under
+ * either: when to pay by, or the credit balance.
  */
-fun statementLine(balance: CardBalance, formatter: CurrencyFormatter, resources: Resources): String? {
-    val statement = balance.statement?.takeIf { !it.noStatementYet } ?: return null
-    val toPay = toPayOf(balance) ?: return resources.getString(R.string.card_statement_paid)
-    val locale = resources.configuration.locales[0]
-    return resources.getString(R.string.card_statement_due, formatter.format(toPay), shortDate(statement.dueDate, locale))
+data class StatementSummary(val amount: Money?, val status: String?, val detail: String?)
+
+fun statementSummary(balance: CardBalance, formatter: CurrencyFormatter, resources: Resources): StatementSummary {
+    val credit = balance.balance.takeIf { it.minor > 0 }
+        ?.let { resources.getString(R.string.card_credit_amount, formatter.format(it)) }
+    val statement = balance.statement
+        ?: return StatementSummary(balance.usedMoney, null, credit ?: resources.getString(R.string.card_used))
+    val toPay = toPayOf(balance)
+    return when {
+        toPay != null -> StatementSummary(
+            toPay, null, resources.getString(R.string.card_pay_by, shortDate(statement.dueDate, resources.configuration.locales[0])),
+        )
+        statement.noStatementYet -> StatementSummary(null, resources.getString(R.string.card_no_statement_yet), credit)
+        else -> StatementSummary(null, resources.getString(R.string.card_statement_paid), credit)
+    }
 }
 
 /** Month and day in [locale]'s order ("Dec 5", "5 dic"), without the abbreviation's period. */
@@ -111,9 +121,8 @@ fun CardUsageBar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 4.
 }
 
 /**
- * A card's detail block in place of the balance hero: used, the limit bar and available, then each
- * currency's credit balance, statement line and Pay. Paying is the one action here; editing and adjusting
- * are in the screen's menu. [tags] fills the shared row.
+ * A card's detail block in place of the balance hero: used, the limit bar and available, then one [PayRow] per
+ * currency. Paying is the one action here; the rest are in the screen's floating menu. [tags] fills the shared row.
  * Without [onPay] (an archived card) there is no Pay button.
  */
 @Composable
@@ -165,9 +174,11 @@ fun CardBlock(
                 }
             }
             tags()
-            balances.forEach { balance ->
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
-                CurrencySection(balance, dual = balances.size > 1, formatter, onPay = onPay?.let { pay -> { pay(balance) } })
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                balances.forEach { balance ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHighest)
+                    PayRow(balance, formatter, onPay = onPay?.let { pay -> { pay(balance) } })
+                }
             }
         }
     }
@@ -175,47 +186,36 @@ fun CardBlock(
 
 private val CardBalance.usedMoney: Money get() = Money(usedMinor, balance.currency)
 
-/** One currency's statement, credit balance and its Pay button; [dual] heads it with the ISO code. */
+/** One currency in a line: its code, what to pay and by when, and Pay, so two currencies read as a table. */
 @Composable
-private fun CurrencySection(
-    balance: CardBalance,
-    dual: Boolean,
-    formatter: CurrencyFormatter,
-    onPay: (() -> Unit)?,
-) {
-    val resources = LocalContext.current.resources
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (dual) {
-            Text(
-                balance.balance.currency.currencyCode,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        if (balance.balance.minor > 0) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Label(stringResource(R.string.card_credit_balance), Modifier.weight(1f))
-                AmountText(amount = balance.balance, style = BoxTheme.moneyType.small, color = BoxTheme.money.income)
+private fun PayRow(balance: CardBalance, formatter: CurrencyFormatter, onPay: (() -> Unit)?) {
+    val summary = statementSummary(balance, formatter, LocalContext.current.resources)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            balance.balance.currency.currencyCode,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.widthIn(min = 36.dp),
+        )
+        Column(Modifier.weight(1f)) {
+            summary.amount?.let { AmountText(amount = it, autoSize = true) }
+            summary.status?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+            summary.detail?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        val line = statementLine(balance, formatter, resources)
-            ?: stringResource(R.string.card_no_statement_yet).takeIf { balance.statement?.noStatementYet == true }
-        line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         if (onPay != null) {
             val toPay = toPayOf(balance)
-            val content: @Composable RowScope.() -> Unit = {
-                Icon(Icons.Outlined.Payments, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(
-                    toPay?.let { stringResource(R.string.card_pay_amount, formatter.format(it)) } ?: stringResource(R.string.card_pay),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            val description = stringResource(
+                R.string.card_pay_amount, toPay?.let(formatter::format) ?: balance.balance.currency.currencyCode,
+            )
+            val modifier = Modifier.semantics { contentDescription = description }
+            val label: @Composable RowScope.() -> Unit = { Text(stringResource(R.string.card_pay)) }
             // Filled only while something is due, so the button that matters is the one that stands out.
             if (toPay != null) {
-                Button(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(), content = content)
+                Button(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = modifier, content = label)
             } else {
-                FilledTonalButton(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(), content = content)
+                FilledTonalButton(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = modifier, content = label)
             }
         }
     }
