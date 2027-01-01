@@ -103,6 +103,11 @@
     <string name="transactions_filter_title">Filtros</string>
     <string name="transactions_filter_type">Tipo</string>
     <string name="transactions_filters_title">Filtros</string>
+    <plurals name="transactions_filter_show">
+        <item quantity="one">Ver %1$d movimiento</item>
+        <item quantity="many">Ver %1$d movimientos</item>
+        <item quantity="other">Ver %1$d movimientos</item>
+    </plurals>
     <string name="transactions_upcoming">Próximos</string>
     <string name="transactions_until_today">Hasta hoy</string>
     <string name="transactions_filter_all">Todos</string>

@@ -416,6 +416,7 @@ Every new or changed screen is checked against these before its PR. Each rule co
 - **The Solid Bar Rule.** When a list scrolls behind a top bar (its height is the list's content padding), the bar is opaque: `solidTopBarColors()`. Transparent bars are only for content that is laid out below them.
 - **The Nothing Under The Button Rule.** A floating button hides on the way down and returns on the way up. No amount or action may be reachable only under it.
 - **The Reachable Options Rule.** A set of options that grows with the user's data (categories, accounts) scrolls. It goes in a bottom sheet, never in a fixed panel.
+- **The Way Out Rule.** A sheet that filters keeps its two buttons at the foot while the options scroll: "Clear", and the main one, which says how many results are waiting ("Show 179 movements").
 - **The Today First Rule.** "Recent" ends today. What comes later sits under "Upcoming".
 - **The Signed Debt Rule.** Money owed carries "−" wherever it sits beside money the user has.
 - **The Above The Keyboard Rule.** What the user has to choose every time is on screen while the keyboard is open. What usually comes right on its own (account, currency, date) goes below.
