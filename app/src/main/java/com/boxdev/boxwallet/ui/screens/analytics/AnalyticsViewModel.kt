@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.boxdev.boxwallet.R
 import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.data.repository.AccountRepository
+import com.boxdev.boxwallet.data.repository.BudgetRepository
 import com.boxdev.boxwallet.data.repository.CategoryRepository
 import com.boxdev.boxwallet.data.repository.InstallmentPlanRepository
 import com.boxdev.boxwallet.data.repository.LoanRepository
@@ -147,6 +148,7 @@ private const val MAX_CATEGORY_SLICES = 5
 class AnalyticsViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
+    private val budgetRepository: BudgetRepository,
     private val accountRepository: AccountRepository,
     private val loanRepository: LoanRepository,
     private val userPreferences: UserPreferences,
@@ -469,11 +471,21 @@ class AnalyticsViewModel @Inject constructor(
                     rate = context.getString(R.string.report_col_rate),
                     mainAmount = context.getString(R.string.report_col_main_amount),
                 )
+                val budgets = budgetRepository.progressBetween(YearMonth.from(startDate), YearMonth.from(endDate))
+                val budgetTitles = ExcelReportGenerator.BudgetTitles(
+                    sheet = context.getString(R.string.report_budget_sheet),
+                    month = context.getString(R.string.report_budget_month),
+                    name = context.getString(R.string.report_budget_name),
+                    limit = context.getString(R.string.report_budget_limit),
+                    spent = context.getString(R.string.report_budget_spent),
+                    committed = context.getString(R.string.report_budget_committed),
+                    remaining = context.getString(R.string.report_budget_remaining),
+                )
                 val file = withContext(Dispatchers.IO) {
                     val reportsDir = File(context.cacheDir, "reports").also { if (!it.exists()) it.mkdirs() }
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
                     val f = File(reportsDir, "BoxWallet_Report_$timestamp.xlsx")
-                    ExcelReportGenerator.create(f, transactionList, categories, accounts, startDate, endDate, mainCurrency, titles)
+                    ExcelReportGenerator.create(f, transactionList, categories, accounts, startDate, endDate, mainCurrency, titles, budgets, budgetTitles)
                 }
 
                 _exportState.value = ExportState(file = file)

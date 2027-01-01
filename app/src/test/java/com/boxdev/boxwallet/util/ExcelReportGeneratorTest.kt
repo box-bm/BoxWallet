@@ -1,5 +1,9 @@
 package com.boxdev.boxwallet.util
 
+import java.time.YearMonth
+import com.boxdev.boxwallet.domain.model.BudgetProgress
+import com.boxdev.boxwallet.domain.model.Budget
+import com.boxdev.boxwallet.domain.model.AccountColor
 import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.domain.model.Transaction
 import org.junit.Assert.assertEquals
@@ -244,5 +248,36 @@ class ExcelReportGeneratorTest {
         )
 
         assertTrue(sheetXml(file, "Movements").contains("<c r=\"L2\"><v>8.290928</v></c>"))
+    }
+
+    private fun budgetProgress(name: String, spent: Long) = BudgetProgress(
+        budget = Budget(
+            id = 1, name = name, icon = "Category", color = AccountColor.DEFAULT, isGlobal = false, notificationsEnabled = true,
+            startMonth = YearMonth.of(2027, 1), categoryIds = setOf(1),
+        ),
+        month = YearMonth.of(2027, 1), limitMinor = 100_000, spentMinor = spent, committedMinor = 5_000, isFrozen = false,
+    )
+
+    private fun withBudgets(budgets: List<BudgetProgress>) = ExcelReportGenerator.create(
+        tmp.newFile(), transactions.take(1), emptyMap(), emptyList(), LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31), gtq,
+        budgets = budgets,
+        budgetTitles = ExcelReportGenerator.BudgetTitles(sheet = "Presupuestos", remaining = "Restante"),
+    )
+
+    @Test
+    fun `budgets go in their own last sheet`() {
+        val file = withBudgets(listOf(budgetProgress("Comida", 10_000), budgetProgress("Salidas", 112_000)))
+
+        assertEquals("Presupuestos", sheetNames(file).last())
+        val xml = sheetXml(file, "Presupuestos")
+        listOf("Restante", "2027-01", "Comida").forEach { assertTrue(it, xml.contains(">$it</t>")) }
+        listOf("C2" to "1000.00", "D2" to "100.00", "E2" to "50.00", "F2" to "900.00", "F3" to "-120.00").forEach { (cell, value) ->
+            assertTrue("$cell in $xml", xml.contains("<c r=\"$cell\"><v>$value</v></c>"))
+        }
+    }
+
+    @Test
+    fun `without budgets there is no budgets sheet`() {
+        assertEquals(listOf("Movements", "Summary", "By Category"), sheetNames(withBudgets(emptyList())))
     }
 }

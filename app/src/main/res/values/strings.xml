@@ -558,6 +558,13 @@
     <string name="report_col_currency">Currency</string>
     <string name="report_col_rate">Rate</string>
     <string name="report_col_main_amount">Amount in main currency</string>
+    <string name="report_budget_sheet">Budgets</string>
+    <string name="report_budget_month">Month</string>
+    <string name="report_budget_name">Name</string>
+    <string name="report_budget_limit">Limit</string>
+    <string name="report_budget_spent">Spent</string>
+    <string name="report_budget_committed">Committed</string>
+    <string name="report_budget_remaining">Remaining</string>
     <string name="search_in_app">Search BoxWallet</string>
 
     <!-- Accounts -->

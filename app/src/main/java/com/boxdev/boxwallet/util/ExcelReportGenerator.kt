@@ -3,6 +3,7 @@ package com.boxdev.boxwallet.util
 import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.data.local.entity.isLoan
 import com.boxdev.boxwallet.domain.model.AccountWithBalance
+import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.domain.model.accountLabel
 import com.boxdev.boxwallet.domain.model.inReports
@@ -30,6 +31,17 @@ object ExcelReportGenerator {
         val mainAmount: String = "Amount in main currency",
     )
 
+    /** Localized texts of the budgets sheet; the caller resolves them from string resources. */
+    data class BudgetTitles(
+        val sheet: String = "Budgets",
+        val month: String = "Month",
+        val name: String = "Name",
+        val limit: String = "Limit",
+        val spent: String = "Spent",
+        val committed: String = "Committed",
+        val remaining: String = "Remaining",
+    )
+
     /**
      * Generates a multi-sheet Excel report and writes it to [file].
      *
@@ -39,6 +51,7 @@ object ExcelReportGenerator {
      *  3. By Category      — per-category income/expense breakdown
      *  4. Monthly Overview — month-by-month summary (skipped for single-month ranges)
      *  5. Accounts         — each account's balance (as the app shows it) in its own currency, from [accounts]
+     *  6. Budgets          — each budget's limit, spent, committed and remaining per month, from [budgets]
      */
     fun create(
         file: File,
@@ -49,6 +62,8 @@ object ExcelReportGenerator {
         endDate: LocalDate,
         mainCurrency: Currency,
         titles: CurrencyTitles = CurrencyTitles(),
+        budgets: List<BudgetProgress> = emptyList(),
+        budgetTitles: BudgetTitles = BudgetTitles(),
     ): File {
         val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
@@ -72,6 +87,9 @@ object ExcelReportGenerator {
         buildMonthlySheet(wb, reportable, startDate, endDate, monthFmt, headerStyle, boldStyle)
         if (accounts.isNotEmpty()) {
             buildAccountsSheet(wb, accounts, accountNames, headerStyle)
+        }
+        if (budgets.isNotEmpty()) {
+            buildBudgetsSheet(wb, budgets, mainCurrency, headerStyle, budgetTitles)
         }
 
         FileOutputStream(file).buffered().use { wb.write(it) }
@@ -150,6 +168,32 @@ object ExcelReportGenerator {
             row.createCell(2).setCellValue(balance.toMajor())
         }
         sheet.widths(24, 10, 18)
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // Sheet 6: Budgets
+    // ──────────────────────────────────────────────────────────────
+
+    /** One row per budget and month; what is over the limit shows as a negative remainder. */
+    private fun buildBudgetsSheet(
+        wb: XlsxWorkbook,
+        budgets: List<BudgetProgress>,
+        mainCurrency: Currency,
+        headerStyle: Style,
+        titles: BudgetTitles,
+    ) {
+        val sheet = wb.createSheet(titles.sheet)
+        sheet.header(listOf(titles.month, titles.name, titles.limit, titles.spent, titles.committed, titles.remaining), headerStyle)
+        budgets.forEachIndexed { idx, progress ->
+            val row = sheet.createRow(idx + 1)
+            row.createCell(0).setCellValue(progress.month.toString())
+            row.createCell(1).setCellValue(progress.budget.name)
+            progress.limitMinor?.let { row.createCell(2).setCellValue(Money(it, mainCurrency).toMajor()) }
+            row.createCell(3).setCellValue(Money(progress.spentMinor, mainCurrency).toMajor())
+            row.createCell(4).setCellValue(Money(progress.committedMinor, mainCurrency).toMajor())
+            progress.remainingMinor?.let { row.createCell(5).setCellValue(Money(it, mainCurrency).toMajor()) }
+        }
+        sheet.widths(10, 24, 16, 16, 16, 16)
     }
 
     // ──────────────────────────────────────────────────────────────
