@@ -457,7 +457,7 @@ fun CheckFilterChip(selected: Boolean, onClick: () -> Unit, label: String) {
 @Composable
 fun CategoryFilterChips(categories: List<Category>, selectedId: Long?, onSelect: (Long?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.transactions_filter_all))
+        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.filter_all_feminine))
         categories.forEach { cat ->
             CheckFilterChip(selectedId == cat.id, { onSelect(cat.id) }, cat.name)
         }
@@ -469,7 +469,7 @@ fun CategoryFilterChips(categories: List<Category>, selectedId: Long?, onSelect:
 @Composable
 fun AccountFilterChips(accounts: List<Account>, selectedId: Long?, onSelect: (Long?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.transactions_filter_all))
+        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.filter_all_feminine))
         accounts.forEach { account ->
             CheckFilterChip(selectedId == account.id, { onSelect(account.id) }, account.name)
         }

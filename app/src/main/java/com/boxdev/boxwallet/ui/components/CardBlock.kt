@@ -2,11 +2,11 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.FilledTonalButton
 import android.content.res.Configuration
 import android.content.res.Resources
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +51,6 @@ import com.boxdev.boxwallet.util.CurrencyFormatter
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 
@@ -73,7 +72,7 @@ fun statementLine(balance: CardBalance, formatter: CurrencyFormatter, resources:
 
 /** Month and day in [locale]'s order ("Dec 5", "5 dic"), without the abbreviation's period. */
 private fun shortDate(date: LocalDate, locale: Locale): String =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale).format(date).replace(".", "")
+    DateFormats.shortDay(withYear = false, locale = locale).format(date).replace(".", "")
 
 /**
  * A transfer from [payer] into [balance]'s account (the card or its second currency) that delivers what is

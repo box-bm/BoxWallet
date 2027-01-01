@@ -8,32 +8,32 @@
     <string name="nav_transactions">Movimientos</string>
 
     <!-- FAB Menu -->
-    <string name="fab_add_transaction">Agregar Movimiento</string>
-    <string name="fab_add_loan">Agregar Pr\u00e9stamo</string>
+    <string name="fab_add_transaction">Agregar movimiento</string>
+    <string name="fab_add_loan">Agregar pr\u00e9stamo</string>
     <string name="fab_add_transfer">Transferencia</string>
-    <string name="fab_receipt_icon">Icono de recibo</string>
-    <string name="fab_credit_card_icon">Icono de tarjeta</string>
+    <string name="fab_receipt_icon">Ícono de recibo</string>
+    <string name="fab_credit_card_icon">Ícono de tarjeta</string>
 
     <!-- Home Screen -->
     <string name="home_analytics">Reportes</string>
-    <string name="home_recent_transactions">Movimientos Recientes</string>
+    <string name="home_recent_transactions">Movimientos recientes</string>
     <string name="home_see_all">Ver todo</string>
     <string name="home_no_transactions">A\u00fan no hay movimientos</string>
-    <string name="home_active_loans">Pr\u00e9stamos Activos</string>
+    <string name="home_active_loans">Pr\u00e9stamos activos</string>
 
     <!-- Summary Card -->
-    <string name="summary_total_balance">Balance Total</string>
-    <string name="summary_income_icon">Icono de ingresos</string>
+    <string name="summary_total_balance">Saldo total</string>
+    <string name="summary_income_icon">Ícono de ingresos</string>
     <string name="summary_income">Ingresos</string>
-    <string name="summary_expense_icon">Icono de gastos</string>
+    <string name="summary_expense_icon">Ícono de gastos</string>
     <string name="summary_expense">Gastos</string>
 
     <!-- Transaction Item -->
     <string name="transaction_has_reminder">Tiene recordatorio</string>
 
     <!-- Transaction Form -->
-    <string name="transaction_edit_title">Editar Movimiento</string>
-    <string name="transaction_new_title">Nuevo Movimiento</string>
+    <string name="transaction_edit_title">Editar movimiento</string>
+    <string name="transaction_new_title">Nuevo movimiento</string>
     <string name="transaction_type_expense">Gasto</string>
     <string name="transaction_adjustment">Ajuste de saldo</string>
     <string name="loan_movement_lent_to">Préstamo a %s</string>
@@ -51,7 +51,7 @@
     <string name="transaction_date_label">Fecha</string>
     <string name="transaction_cleared">Liquidado</string>
     <string name="transaction_reminder">Recordatorio</string>
-    <string name="transaction_reminder_date">Fecha de Recordatorio</string>
+    <string name="transaction_reminder_date">Fecha de recordatorio</string>
     <string name="transaction_reminder_before">Recordar antes</string>
     <string name="transaction_reminder_select">Selecciona la duración</string>
     <string name="transaction_time_label">Hora</string>
@@ -60,19 +60,19 @@
     <string name="transaction_frequency_label">Frecuencia</string>
     <string name="transaction_frequency_placeholder">Seleccionar frecuencia</string>
     <string name="transaction_every_n_months">Cada N meses</string>
-    <string name="transaction_delete_title">Eliminar Movimiento</string>
+    <string name="transaction_delete_title">Eliminar movimiento</string>
     <string name="transaction_delete_message">\u00bfEst\u00e1s seguro? Esta acci\u00f3n no se puede deshacer.</string>
 
     <!-- Loan Form -->
-    <string name="loan_edit_title">Editar Pr\u00e9stamo</string>
-    <string name="loan_new_title">Nuevo Pr\u00e9stamo</string>
-    <string name="loan_name_label">Nombre del Pr\u00e9stamo *</string>
+    <string name="loan_edit_title">Editar pr\u00e9stamo</string>
+    <string name="loan_new_title">Nuevo pr\u00e9stamo</string>
+    <string name="loan_name_label">Nombre del pr\u00e9stamo *</string>
     <string name="loan_name_placeholder">ej. Pr\u00e9stamo de auto, Hipoteca</string>
-    <string name="loan_total_amount_label">Monto Total *</string>
+    <string name="loan_total_amount_label">Monto total *</string>
     <string name="loan_installments_label">Cuotas *</string>
     <string name="loan_each_installment">Cada cuota: %1$s (%2$s)</string>
-    <string name="loan_start_date">Fecha de Inicio</string>
-    <string name="loan_delete_title">Eliminar Pr\u00e9stamo</string>
+    <string name="loan_start_date">Fecha de inicio</string>
+    <string name="loan_delete_title">Eliminar pr\u00e9stamo</string>
     <string name="loan_delete_message">Esto también eliminará el desembolso del préstamo y todos sus pagos. Esta acción no se puede deshacer.</string>
     <string name="loan_currency_from_account">Moneda: %1$s, definida por la cuenta.</string>
     <string name="loan_plan_switch">Pagos en cuotas</string>
@@ -81,21 +81,21 @@
     <string name="loan_expected_date">Fecha esperada</string>
     <string name="loan_expected_date_none">Sin fecha</string>
     <string name="loan_expected_date_clear">Quitar fecha esperada</string>
-    <string name="loan_delete_button">Eliminar Pr\u00e9stamo</string>
+    <string name="loan_delete_button">Eliminar pr\u00e9stamo</string>
 
     <!-- Loan Card -->
 
     <!-- Loan Detail Screen -->
-    <string name="loan_detail_title">Detalle del Pr\u00e9stamo</string>
-    <string name="loan_detail_edit">Editar Pr\u00e9stamo</string>
+    <string name="loan_detail_title">Detalle del pr\u00e9stamo</string>
+    <string name="loan_detail_edit">Editar pr\u00e9stamo</string>
     <string name="loan_not_found">Pr\u00e9stamo no encontrado</string>
-    <string name="loan_total_amount">Monto Total</string>
-    <string name="loan_next_payment">Pr\u00f3ximo Pago</string>
-    <string name="loan_detail_start_date">Fecha de Inicio</string>
+    <string name="loan_total_amount">Monto total</string>
+    <string name="loan_next_payment">Pr\u00f3ximo pago</string>
+    <string name="loan_detail_start_date">Fecha de inicio</string>
     <string name="loan_installments_section">Cuotas</string>
     <string name="loan_installment_number">Cuota #%1$d</string>
     <string name="loan_mark_as_paid">Marcar como pagada</string>
-    <string name="loan_total_paid">Total Pagado</string>
+    <string name="loan_total_paid">Total pagado</string>
     <string name="loan_overdue">Vencida</string>
     <string name="loan_status_active">Activo</string>
     <string name="loan_status_paid">Pagado</string>
@@ -110,11 +110,12 @@
     <string name="transactions_upcoming">Próximos</string>
     <string name="transactions_until_today">Hasta hoy</string>
     <string name="transactions_filter_all">Todos</string>
+    <string name="filter_all_feminine">Todas</string>
     <string name="transactions_filter_sort">Ordenar</string>
     <string name="transactions_filter_latest">Recientes</string>
     <string name="transactions_filter_oldest">Antiguos</string>
     <string name="transactions_filter_highest">Mayor monto</string>
-    <string name="transactions_filter_recurring_only">Solo Recurrentes</string>
+    <string name="transactions_filter_recurring_only">Solo recurrentes</string>
 
     <!-- Loans Screen -->
     <string name="loans_no_loans">A\u00fan no hay pr\u00e9stamos</string>
@@ -123,66 +124,66 @@
 
     <!-- Reports Screen -->
     <string name="analytics_months">%1$d meses</string>
-    <string name="analytics_expenses_by_category">Gastos por Categor\u00eda</string>
+    <string name="analytics_expenses_by_category">Gastos por categor\u00eda</string>
     <string name="analytics_no_category_data">No hay datos de categor\u00edas disponibles</string>
-    <string name="analytics_period_summary">Resumen del Per\u00edodo</string>
-    <string name="analytics_total_income">Ingresos Totales</string>
-    <string name="analytics_total_expense">Gastos Totales</string>
-    <string name="analytics_avg_monthly_income">Ingreso Mensual Promedio</string>
-    <string name="analytics_avg_monthly_expense">Gasto Mensual Promedio</string>
-    <string name="analytics_net_savings">Ahorro Neto</string>
-    <string name="analytics_monthly_breakdown">Desglose Mensual</string>
-    <string name="analytics_expense_projection">Proyecci\u00f3n de Gastos</string>
+    <string name="analytics_period_summary">Resumen del per\u00edodo</string>
+    <string name="analytics_total_income">Ingresos totales</string>
+    <string name="analytics_total_expense">Gastos totales</string>
+    <string name="analytics_avg_monthly_income">Ingreso mensual promedio</string>
+    <string name="analytics_avg_monthly_expense">Gasto mensual promedio</string>
+    <string name="analytics_net_savings">Ahorro neto</string>
+    <string name="analytics_monthly_breakdown">Desglose mensual</string>
+    <string name="analytics_expense_projection">Proyecci\u00f3n de gastos</string>
     <string name="analytics_insufficient_data">Datos insuficientes para la proyecci\u00f3n</string>
-    <string name="analytics_balance_trend">Tendencia del Balance</string>
+    <string name="analytics_balance_trend">Tendencia del balance</string>
     <string name="analytics_balance_increasing">Balance en aumento</string>
     <string name="analytics_balance_decreasing">Balance en descenso</string>
     <string name="analytics_no_trend_data">No hay datos de tendencia disponibles</string>
-    <string name="analytics_financial_health">Salud Financiera</string>
-    <string name="analytics_savings_rate">Tasa de Ahorro</string>
-    <string name="analytics_daily_spending">Gasto Diario</string>
-    <string name="analytics_income_trend">Tendencia de Ingresos</string>
-    <string name="analytics_expense_trend">Tendencia de Gastos</string>
+    <string name="analytics_financial_health">Salud financiera</string>
+    <string name="analytics_savings_rate">Tasa de ahorro</string>
+    <string name="analytics_daily_spending">Gasto diario</string>
+    <string name="analytics_income_trend">Tendencia de ingresos</string>
+    <string name="analytics_expense_trend">Tendencia de gastos</string>
     <string name="analytics_net_label">Neto: %1$s</string>
     <string name="analytics_income_label">Ingresos</string>
     <string name="analytics_expense_label">Gastos</string>
     <string name="analytics_uncategorized">Sin categoría</string>
     <string name="analytics_export_error">Error al exportar: %1$s</string>
-    <string name="analytics_insight_excellent_savings_title">¡Excelente Ahorro!</string>
+    <string name="analytics_insight_excellent_savings_title">¡Excelente ahorro!</string>
     <string name="analytics_insight_excellent_savings_msg">Estás ahorrando %1$s%% de tus ingresos. ¡Sigue así!</string>
-    <string name="analytics_insight_good_savings_title">Buena Tasa de Ahorro</string>
+    <string name="analytics_insight_good_savings_title">Buena tasa de ahorro</string>
     <string name="analytics_insight_good_savings_msg">Estás ahorrando %1$s%% de tus ingresos. Considera aumentar al 20%%.</string>
-    <string name="analytics_insight_low_savings_title">Baja Tasa de Ahorro</string>
+    <string name="analytics_insight_low_savings_title">Baja tasa de ahorro</string>
     <string name="analytics_insight_low_savings_msg">Solo %1$s%% ahorrado. Intenta reducir gastos.</string>
-    <string name="analytics_insight_overspending_title">Gastas Más de lo que Ganas</string>
+    <string name="analytics_insight_overspending_title">Gastas más de lo que ganas</string>
     <string name="analytics_insight_overspending_msg">Estás gastando más de lo que ganas. Revisa tu presupuesto inmediatamente.</string>
-    <string name="analytics_insight_rising_expenses_title">Gastos en Aumento</string>
+    <string name="analytics_insight_rising_expenses_title">Gastos en aumento</string>
     <string name="analytics_insight_rising_expenses_msg">Tus gastos aumentaron %1$s%%. Monitorea tu gasto.</string>
-    <string name="analytics_insight_reduced_spending_title">Gasto Reducido</string>
+    <string name="analytics_insight_reduced_spending_title">Gasto reducido</string>
     <string name="analytics_insight_reduced_spending_msg">¡Buen trabajo! Los gastos disminuyeron %1$s%%.</string>
-    <string name="analytics_insight_income_growth_title">Crecimiento de Ingresos</string>
+    <string name="analytics_insight_income_growth_title">Crecimiento de ingresos</string>
     <string name="analytics_insight_income_growth_msg">¡Tus ingresos aumentaron %1$s%%!</string>
-    <string name="analytics_insight_declining_income_title">Ingresos en Descenso</string>
+    <string name="analytics_insight_declining_income_title">Ingresos en descenso</string>
     <string name="analytics_insight_declining_income_msg">Los ingresos disminuyeron %1$s%%. Considera nuevas fuentes de ingreso.</string>
-    <string name="analytics_insight_concentrated_title">Gasto Concentrado</string>
+    <string name="analytics_insight_concentrated_title">Gasto concentrado</string>
     <string name="analytics_insight_concentrated_msg">%1$s representa el %2$s%% de los gastos.</string>
-    <string name="analytics_insight_burn_rate_title">Alerta de Ritmo de Gasto</string>
+    <string name="analytics_insight_burn_rate_title">Alerta de ritmo de gasto</string>
     <string name="analytics_insight_burn_rate_msg">Al ritmo actual, los fondos se agotarán en %1$d días.</string>
     <string name="analytics_frequency_label">Frecuencia</string>
     <string name="analytics_frequency_daily">Diario</string>
     <string name="analytics_frequency_weekly">Semanal</string>
     <string name="analytics_frequency_monthly">Mensual</string>
     <string name="analytics_frequency_yearly">Anual</string>
-    <string name="analytics_select_month">Seleccionar Mes</string>
-    <string name="analytics_select_year">Seleccionar Año</string>
+    <string name="analytics_select_month">Seleccionar mes</string>
+    <string name="analytics_select_year">Seleccionar año</string>
     <string name="analytics_month">Mes</string>
     <string name="analytics_year">Año</string>
-    <string name="analytics_income_vs_expense">Ingresos vs Gastos</string>
-    <string name="analytics_monthly_trend">Tendencia Mensual</string>
+    <string name="analytics_income_vs_expense">Ingresos vs gastos</string>
+    <string name="analytics_monthly_trend">Tendencia mensual</string>
     <string name="analytics_no_data">Sin datos para este período</string>
     <string name="analytics_today">Hoy</string>
-    <string name="analytics_export_report">Exportar Reporte</string>
-    <string name="analytics_export_generate">Generar Reporte</string>
+    <string name="analytics_export_report">Exportar reporte</string>
+    <string name="analytics_export_generate">Generar reporte</string>
     <string name="analytics_export_share">Compartir reporte</string>
     <string name="analytics_export_quick_range">Rango rápido</string>
     <string name="analytics_export_preset_7d">7 días</string>
@@ -197,36 +198,36 @@
     <string name="settings_select_hint">Elige una sección</string>
     <string name="settings_preferences_section">Preferencias</string>
     <string name="settings_categories_section">Categor\u00edas</string>
-    <string name="settings_categories_title">Administrar Categor\u00edas</string>
+    <string name="settings_categories_title">Administrar categor\u00edas</string>
     <string name="settings_categories_subtitle">Organiza tus categor\u00edas de movimientos</string>
     <string name="settings_appearance_section">Apariencia</string>
-    <string name="settings_theme_title">Personalizaci\u00f3n del Tema</string>
+    <string name="settings_theme_title">Personalizaci\u00f3n del tema</string>
     <string name="settings_theme_subtitle">Cambiar colores y modo oscuro</string>
     <string name="settings_security_section">Seguridad</string>
-    <string name="settings_app_lock_title">Bloqueo de App</string>
+    <string name="settings_app_lock_title">Bloqueo de app</string>
     <string name="settings_app_lock_available">Requerir huella digital o credenciales del dispositivo al abrir</string>
     <string name="settings_app_lock_unavailable">No hay biom\u00e9tricos o bloqueo de pantalla configurado en este dispositivo</string>
     <string name="settings_data_section">Datos</string>
-    <string name="settings_backup_title">Respaldo y Restauraci\u00f3n</string>
+    <string name="settings_backup_title">Respaldo y restauraci\u00f3n</string>
     <string name="settings_backup_subtitle">Guardar y restaurar tus datos</string>
-    <string name="settings_data_management_section">Gesti\u00f3n de Datos</string>
-    <string name="settings_data_management_title">Gesti\u00f3n de Datos</string>
+    <string name="settings_data_management_section">Gesti\u00f3n de datos</string>
+    <string name="settings_data_management_title">Gesti\u00f3n de datos</string>
     <string name="settings_data_management_subtitle">Eliminar movimientos, categor\u00edas o todos los datos</string>
     <string name="settings_about_section">Acerca de</string>
-    <string name="settings_app_version_title">Versi\u00f3n de la App</string>
-    <string name="settings_github_title">Perfil del Desarrollador</string>
+    <string name="settings_app_version_title">Versi\u00f3n de la app</string>
+    <string name="settings_github_title">Perfil del desarrollador</string>
     <string name="settings_github_subtitle">Visitar el perfil de GitHub del desarrollador</string>
-    <string name="settings_privacy_policy_title">Pol\u00edtica de Privacidad</string>
+    <string name="settings_privacy_policy_title">Pol\u00edtica de privacidad</string>
     <string name="settings_privacy_policy_subtitle">Ver nuestra pol\u00edtica de privacidad</string>
     <string name="settings_support_section">Apoyo</string>
-    <string name="settings_buy_coffee">Inv\u00edtame un Caf\u00e9</string>
+    <string name="settings_buy_coffee">Inv\u00edtame un caf\u00e9</string>
     <string name="settings_buy_coffee_subtitle">\u00a1Apoya el desarrollo!</string>
 
     <!-- Categories Screen -->
     <string name="categories_title">Categor\u00edas</string>
     <string name="categories_no_categories">A\u00fan no hay categor\u00edas</string>
     <string name="categories_tap_to_create">Toca + para crear tu primera categor\u00eda</string>
-    <string name="categories_delete_title">Eliminar Categor\u00eda</string>
+    <string name="categories_delete_title">Eliminar categor\u00eda</string>
     <string name="categories_delete_message">\u00bfEst\u00e1s seguro de eliminar \"%1$s\"? Los movimientos con esta categor\u00eda no ser\u00e1n eliminados.</string>
     <string name="categories_edit_title">Editar categor\u00eda</string>
     <string name="categories_save_failed">No se pudo guardar la categor\u00eda</string>
@@ -234,7 +235,8 @@
     <string name="categories_default_failed">No se pudo cambiar la categor\u00eda principal</string>
     <string name="categories_default_change_description">Cambiar categor\u00eda principal</string>
     <string name="categories_name_label">Nombre</string>
-    <string name="categories_icon_label">Icono</string>
+    <string name="categories_name_missing">Escribe un nombre para la categoría</string>
+    <string name="categories_icon_label">Ícono</string>
     <string name="categories_new">Nueva categor\u00eda</string>
     <string name="categories_create">Crear</string>
     <string name="categories_color_label">Color</string>
@@ -251,18 +253,18 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_system">Sistema</string>
-    <string name="theme_dynamic_colors">Colores Din\u00e1micos</string>
+    <string name="theme_dynamic_colors">Colores din\u00e1micos</string>
     <string name="theme_dynamic_colors_description">Usar colores de tu fondo de pantalla (Android 12+)</string>
 
     <!-- Backup Screen -->
-    <string name="backup_title">Respaldo y Restauraci\u00f3n</string>
-    <string name="backup_restore_title">Restaurar Respaldo</string>
+    <string name="backup_title">Respaldo y restauraci\u00f3n</string>
+    <string name="backup_restore_title">Restaurar respaldo</string>
     <string name="backup_restore_message">Esto reemplazar\u00e1 todos los datos actuales con el respaldo. \u00bfEst\u00e1s seguro?</string>
     <string name="backup_restore_button">Restaurar</string>
-    <string name="backup_delete_title">Eliminar Respaldo</string>
+    <string name="backup_delete_title">Eliminar respaldo</string>
     <string name="backup_delete_message">\u00bfEst\u00e1s seguro de eliminar este respaldo de Google Drive?</string>
     <string name="backup_to_drive">Respaldar en Google Drive</string>
-    <string name="backup_available">Respaldos Disponibles</string>
+    <string name="backup_available">Respaldos disponibles</string>
     <string name="backup_no_backups">No se encontraron respaldos</string>
     <string name="backup_drive_title">Respaldo en Google Drive</string>
     <string name="backup_drive_description">Inicia sesión con tu cuenta de Google para respaldar en Google Drive tus cuentas, tarjetas, movimientos, categorías, préstamos y presupuestos.</string>
@@ -274,44 +276,44 @@
     <string name="backup_currency_keep_device">Conservar %1$s (este dispositivo)</string>
 
     <!-- Data Management Screen -->
-    <string name="data_management_title">Gesti\u00f3n de Datos</string>
+    <string name="data_management_title">Gesti\u00f3n de datos</string>
     <string name="data_management_caution">Precauci\u00f3n</string>
     <string name="data_management_caution_message">Borrar datos es permanente y no se puede deshacer. Aseg\u00farate de tener un respaldo antes de continuar.</string>
-    <string name="data_management_device_data">Datos del Dispositivo</string>
-    <string name="data_management_clear_all_title">Borrar Todos los Datos</string>
+    <string name="data_management_device_data">Datos del dispositivo</string>
+    <string name="data_management_clear_all_title">Borrar todos los datos</string>
     <string name="data_management_clear_all_description">Elimina todos los movimientos, préstamos, presupuestos y categorías. Tus cuentas y ajustes se conservan.</string>
-    <string name="data_management_clear_all_button">Borrar Todos los Datos</string>
-    <string name="data_management_clear_transactions_title">Borrar Movimientos</string>
+    <string name="data_management_clear_all_button">Borrar todos los datos</string>
+    <string name="data_management_clear_transactions_title">Borrar movimientos</string>
     <string name="data_management_clear_transactions_description">Eliminar todos los movimientos manteniendo categor\u00edas y configuraciones</string>
-    <string name="data_management_clear_transactions_button">Borrar Movimientos</string>
-    <string name="data_management_clear_categories_title">Borrar Categor\u00edas</string>
+    <string name="data_management_clear_transactions_button">Borrar movimientos</string>
+    <string name="data_management_clear_categories_title">Borrar categor\u00edas</string>
     <string name="data_management_clear_categories_description">Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán.</string>
-    <string name="data_management_clear_categories_button">Borrar Categor\u00edas</string>
-    <string name="data_management_backup_title">Respaldo y Restauraci\u00f3n</string>
+    <string name="data_management_clear_categories_button">Borrar categor\u00edas</string>
+    <string name="data_management_backup_title">Respaldo y restauraci\u00f3n</string>
     <string name="data_management_backup_description">Respalda tus datos en Google Drive antes de borrar</string>
-    <string name="data_management_go_to_backup">Ir a Respaldo y Restauraci\u00f3n</string>
-    <string name="data_management_confirm_all_title">\u00bfBorrar Todos los Datos?</string>
+    <string name="data_management_go_to_backup">Ir a respaldo y restauraci\u00f3n</string>
+    <string name="data_management_confirm_all_title">\u00bfBorrar todos los datos?</string>
     <string name="data_management_confirm_all_message">Se eliminarán para siempre TODOS tus movimientos, préstamos, presupuestos y categorías de este dispositivo. Tus cuentas se conservan, con saldo en cero, igual que tus ajustes. Esta acción no se puede deshacer.</string>
-    <string name="data_management_confirm_transactions_title">\u00bfBorrar Todos los Movimientos?</string>
+    <string name="data_management_confirm_transactions_title">\u00bfBorrar todos los movimientos?</string>
     <string name="data_management_confirm_transactions_message">Esto eliminar\u00e1 permanentemente TODOS los movimientos de este dispositivo. Las categor\u00edas y configuraciones se conservar\u00e1n. Esta acci\u00f3n no se puede deshacer.</string>
-    <string name="data_management_confirm_categories_title">\u00bfBorrar Todas las Categor\u00edas?</string>
+    <string name="data_management_confirm_categories_title">\u00bfBorrar todas las categor\u00edas?</string>
     <string name="data_management_confirm_categories_message">Se eliminarán para siempre TODAS tus categorías. Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán. Esta acción no se puede deshacer.</string>
-    <string name="data_management_clear_data">Borrar Datos</string>
+    <string name="data_management_clear_data">Borrar datos</string>
 
     <!-- Export Screen -->
 
     <!-- Onboarding Screen -->
     <string name="onboarding_welcome_title">Tu dinero, claro y solo en tu teléfono</string>
     <string name="onboarding_welcome_description">BoxWallet te muestra lo que tienes, lo que debes y lo que gastas</string>
-    <string name="onboarding_track_title">Registra y Administra</string>
+    <string name="onboarding_track_title">Registra y administra</string>
     <string name="onboarding_track_description">Movimientos, presupuestos, tarjetas y préstamos, en las monedas que usas</string>
     <string name="onboarding_get_started_title">Comenzar</string>
     <string name="onboarding_get_started_description">Comienza desde cero o restaura tus datos desde un respaldo anterior</string>
     <string name="onboarding_get_started_button">Comenzar</string>
-    <string name="onboarding_restore_from_backup">Restaurar desde Respaldo</string>
+    <string name="onboarding_restore_from_backup">Restaurar desde respaldo</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_skip">Omitir</string>
-    <string name="onboarding_restore_title">Restaurar desde Respaldo</string>
+    <string name="onboarding_restore_title">Restaurar desde respaldo</string>
     <string name="onboarding_restoring">Restaurando tus datos\u2026</string>
     <string name="onboarding_sign_in_message">Inicia sesi\u00f3n con Google para acceder a tus respaldos en Google Drive.</string>
     <string name="onboarding_no_backups">No se encontraron respaldos en tu Google Drive.</string>
@@ -330,10 +332,10 @@
     <string name="biometric_failed">Autenticaci\u00f3n fallida. Int\u00e9ntalo de nuevo.</string>
 
     <!-- Reminder Worker -->
-    <string name="reminder_upcoming_payment">Pago Pr\u00f3ximo</string>
-    <string name="reminder_expected_income">Ingreso Esperado</string>
+    <string name="reminder_upcoming_payment">Pago pr\u00f3ximo</string>
+    <string name="reminder_expected_income">Ingreso esperado</string>
     <string name="reminder_installment_suffix"> (cuota %1$d)</string>
-    <string name="reminder_channel_name">Recordatorios de Pago</string>
+    <string name="reminder_channel_name">Recordatorios de pago</string>
     <string name="reminder_channel_description">Notificaciones para pagos e ingresos pr\u00f3ximos</string>
 
     <!-- Recurrence Frequency -->
@@ -357,9 +359,9 @@
     <string name="action_save">Guardar</string>
     <string name="action_edit">Editar</string>
     <string name="action_clear">Limpiar</string>
-    <string name="action_clear_all">Limpiar Todo</string>
+    <string name="action_clear_all">Limpiar todo</string>
     <string name="action_filter">Filtrar</string>
-    <string name="description_optional">Descripci\u00f3n (Opcional)</string>
+    <string name="description_optional">Descripci\u00f3n (opcional)</string>
     <string name="nav_analytics">Reportes</string>
 
     <!-- Expressive redesign -->
@@ -420,14 +422,14 @@
     <string name="analytics_avg_per_day">Prom. diario</string>
     <string name="analytics_scheduled">Programado, fuera de estos totales</string>
     <string name="analytics_movements">Movimientos</string>
-    <string name="analytics_empty_period_title">Nada registrado en este periodo</string>
+    <string name="analytics_empty_period_title">Nada registrado en este período</string>
     <string name="analytics_empty_period_msg">Los movimientos que registres aparecerán aquí como gráficas e ideas.</string>
     <string name="analytics_savings_rate_caption">Parte de tus ingresos que conservaste · últimos 12 meses</string>
     <string name="analytics_net_label_short">Neto</string>
     <string name="analytics_verdict_kept">Conservaste el %1$s%% de lo que ingresó</string>
     <string name="analytics_verdict_over">Gastaste %1$s más de lo que ingresó</string>
-    <string name="analytics_verdict_no_income">Aún no hay ingresos en este periodo</string>
-    <string name="analytics_twelve_month_caption">No depende del periodo que elijas arriba</string>
+    <string name="analytics_verdict_no_income">Aún no hay ingresos en este período</string>
+    <string name="analytics_twelve_month_caption">No depende del período que elijas arriba</string>
     <string name="analytics_not_enough_history">Historial insuficiente</string>
     <string name="chart_a11y_previous">Anterior</string>
     <string name="chart_a11y_next">Siguiente</string>
@@ -442,7 +444,7 @@
     <string name="analytics_vs_same_point_year">%1$s vs misma fecha del año pasado</string>
     <string name="loan_left_to_pay">Por pagar</string>
     <string name="loan_left_to_collect">Por cobrar</string>
-    <string name="loan_total_collected">Total Cobrado</string>
+    <string name="loan_total_collected">Total cobrado</string>
     <string name="loan_row_next">%1$s · próxima %2$s</string>
     <string name="loan_row_overdue">%1$s · vencida desde %2$s</string>
     <string name="loan_installment_overdue_since">Vencida desde %1$s</string>
@@ -477,8 +479,8 @@
     <string name="transaction_error_delete">No se pudo eliminar el movimiento. Inténtalo de nuevo.</string>
 
     <!-- Transfer form -->
-    <string name="transfer_new_title">Nueva Transferencia</string>
-    <string name="transfer_edit_title">Editar Transferencia</string>
+    <string name="transfer_new_title">Nueva transferencia</string>
+    <string name="transfer_edit_title">Editar transferencia</string>
     <string name="transfer_from">Desde</string>
     <string name="transfer_to">Hacia</string>
     <string name="transfer_swap">Intercambiar cuentas</string>
@@ -746,7 +748,7 @@
     <string name="budget_categories_label">Categorías</string>
     <string name="budget_category_taken">%1$s · en %2$s</string>
     <string name="budget_no_categories">Primero crea una categoría en Ajustes.</string>
-    <string name="budget_look_label">Icono y color</string>
+    <string name="budget_look_label">Ícono y color</string>
     <string name="budget_look_change">Cambiar</string>
     <string name="budget_notifications">Avisarme</string>
     <string name="budget_notifications_supporting">Al 80% y al 100% del límite, una vez al mes</string>

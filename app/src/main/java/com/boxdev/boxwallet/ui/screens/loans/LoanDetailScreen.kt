@@ -2,6 +2,9 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
+import androidx.compose.material3.ExtendedFloatingActionButton
 import com.boxdev.boxwallet.ui.components.NextPaymentChip
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.animation.scaleOut
@@ -41,21 +44,17 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -86,7 +85,6 @@ import com.boxdev.boxwallet.domain.model.ScheduledInstallment
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.ui.components.AmountKind
 import com.boxdev.boxwallet.ui.components.AmountText
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.CategoryBadge
 import com.boxdev.boxwallet.ui.components.ConfirmDeleteDialog
 import com.boxdev.boxwallet.ui.components.EmptyState
@@ -119,7 +117,7 @@ fun LoanDetailScreen(
 ) {
     LaunchedEffect(loanId) { loanId?.let(viewModel::bind) }
     val uiState by viewModel.uiState.collectAsState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberPageScroll()
     val fabScroll = rememberHideOnScroll()
     val snackbar = remember { SnackbarHostState() }
     var menuOpen by remember { mutableStateOf(false) }
@@ -147,7 +145,7 @@ fun LoanDetailScreen(
                 enter = scaleIn() + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
-                MediumExtendedFloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = viewModel::openNewPayment,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.loan_record_payment)) },
@@ -155,23 +153,11 @@ fun LoanDetailScreen(
             }
         },
         topBar = {
-            LargeFlexibleTopAppBar(
+            PageTopBar(
+                title = uiState.loan?.name ?: stringResource(R.string.loan_detail_title),
+                subtitle = uiState.loan?.description,
+                onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-                title = {
-                    Text(
-                        uiState.loan?.name ?: stringResource(R.string.loan_detail_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                subtitle = uiState.loan?.description?.takeIf { it.isNotBlank() }?.let { d ->
-                    { Text(d, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                },
-                navigationIcon = { if (onNavigateBack != null) BackButton(onNavigateBack) },
                 actions = {
                     uiState.loan?.let { loan ->
                         Box {

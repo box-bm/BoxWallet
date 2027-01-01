@@ -2,7 +2,9 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
-import com.boxdev.boxwallet.ui.components.solidTopBarColors
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,20 +25,16 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.boxdev.boxwallet.R
 import com.boxdev.boxwallet.domain.model.Loan
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.EmptyState
 import com.boxdev.boxwallet.ui.components.LoanCard
 import com.boxdev.boxwallet.ui.components.SectionHeader
@@ -56,15 +54,13 @@ fun LoansScreen(
     val groups = uiState.groups
     val margin = BoxTheme.layout.margin
 
+    val pageScroll = rememberPageScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(pageScroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.nav_loans)) },
-                navigationIcon = { BackButton(onNavigateBack) },
-                colors = solidTopBarColors(),
-            )
+            PageTopBar(stringResource(R.string.nav_loans), onNavigateBack, pageScroll)
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {

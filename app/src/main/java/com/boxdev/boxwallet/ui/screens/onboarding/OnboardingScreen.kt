@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.onboarding
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.screens.settings.CurrencyMismatchDialog
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.verticalScroll
@@ -100,9 +101,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.boxdev.boxwallet.R
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Currency
-import java.util.Date
 import java.util.Locale
 
 private data class OnboardingPage(
@@ -464,7 +463,6 @@ private fun RestoreFromBackupDialog(
                         text = stringResource(R.string.onboarding_select_backup),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()) }
                     LazyColumn(
                         modifier = Modifier.height(240.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -478,7 +476,7 @@ private fun RestoreFromBackupDialog(
                                     modifier = Modifier.padding(12.dp)
                                 ) {
                                     Text(
-                                        text = dateFormat.format(Date(file.createdTime)),
+                                        text = DateFormats.moment(file.createdTime),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium
                                     )

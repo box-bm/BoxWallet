@@ -2,7 +2,9 @@
 
 package com.boxdev.boxwallet.ui.screens.budgets
 
-import com.boxdev.boxwallet.ui.components.solidTopBarColors
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,8 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.boxdev.boxwallet.R
@@ -60,7 +59,6 @@ import com.boxdev.boxwallet.domain.model.Budget
 import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.ui.components.AmountText
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.BudgetBadge
 import com.boxdev.boxwallet.ui.components.BudgetLimitBar
 import com.boxdev.boxwallet.ui.components.BudgetStatusText
@@ -109,15 +107,17 @@ fun BudgetDetailScreen(
         }
     }
 
+    val pageScroll = rememberPageScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(pageScroll.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = { Text(budget?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onNavigateBack) },
-                colors = solidTopBarColors(),
+            PageTopBar(
+                title = budget?.name.orEmpty(),
+                onNavigateBack = onNavigateBack,
+                scrollBehavior = pageScroll,
                 actions = {
                     if (budget != null) {
                         Box {

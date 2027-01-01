@@ -66,7 +66,7 @@ fun BudgetHistoryChart(data: List<BudgetProgress>, modifier: Modifier = Modifier
     val nextLabel = stringResource(R.string.chart_a11y_next)
 
     val point = data[selected]
-    val monthName = point.month.format(DateFormats.monthYear).replaceFirstChar { it.titlecase() }
+    val monthName = DateFormats.monthLabel(point.month)
     val limitText = point.limitMinor?.let { stringResource(R.string.budget_history_limit, formatter.formatMain(it)) }
         ?: stringResource(R.string.budget_history_no_limit)
     val max = data.maxOf { maxOf(it.spentMinor, it.limitMinor ?: 0L) }.coerceAtLeast(1L)

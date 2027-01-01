@@ -2,6 +2,11 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.scaleIn
@@ -171,11 +176,26 @@ private fun CategoryFormContent(
     modifier: Modifier = Modifier,
 ) {
     val (toneContainer, toneContent) = form.previewTone()
+    // The button always answers: with something missing it says so at the field, scrolled back into view.
+    var showMissing by rememberSaveable { mutableStateOf(false) }
+    val nameMissing = showMissing && !form.canSave
+    val scroll = rememberScrollState()
+    val nameFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val submit: () -> Unit = {
+        if (form.canSave) {
+            onSave()
+        } else {
+            showMissing = true
+            scope.launch { scroll.animateScrollTo(0) }
+            nameFocus.requestFocus()
+        }
+    }
     Column(modifier) {
         Column(
             Modifier
                 .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -198,10 +218,14 @@ private fun CategoryFormContent(
                 value = form.name,
                 onValueChange = { onChange(form.copy(name = it)) },
                 label = { Text(stringResource(R.string.categories_name_label)) },
+                isError = nameMissing,
+                supportingText = if (nameMissing) {
+                    { Text(stringResource(R.string.categories_name_missing), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                } else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
             )
             OutlinedTextField(
                 value = form.description,
@@ -253,8 +277,7 @@ private fun CategoryFormContent(
         }
 
         Button(
-            onClick = onSave,
-            enabled = form.canSave,
+            onClick = submit,
             shapes = ButtonDefaults.shapes(),
             contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
             modifier = Modifier
