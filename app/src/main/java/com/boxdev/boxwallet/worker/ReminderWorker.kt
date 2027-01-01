@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.worker
 
+import com.boxdev.boxwallet.util.DateFormats
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -28,8 +29,6 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Currency
 import java.util.concurrent.TimeUnit
 
@@ -120,7 +119,7 @@ class ReminderWorker @AssistedInject constructor(
         val statement = cardReminderStatement(summary, today, notified) ?: return
         val message = context.getString(
             R.string.card_reminder_text, summary.card.name, cardAmountsToPay(summary, formatter),
-            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(statement.dueDate),
+            statement.dueDate.format(DateFormats.mediumDate),
         )
         showNotification(
             id = (Int.MAX_VALUE - summary.card.id).toInt(),
