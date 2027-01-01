@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * The top bar of every page opened from another one: a large title that collapses as the page scrolls. Full-screen
+ * The top bar of every page opened from another one: a large title that wraps to two lines and collapses as the page scrolls. Full-screen
  * forms (`FullScreenForm`) and screens that host two panes keep a small bar instead.
  *
  * Without [onNavigateBack] the page sits in a pane and the bar takes the pane's tone. Pass [rememberPageScroll]'s
@@ -31,15 +31,14 @@ fun PageTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    titleMaxLines: Int = 1,
     /** False hides the back arrow, for steps the user must not leave. */
     showBack: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val container = if (onNavigateBack == null) Color.Transparent else MaterialTheme.colorScheme.surface
     LargeFlexibleTopAppBar(
-        title = { Text(title, maxLines = titleMaxLines, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 16.dp)) },
-        subtitle = subtitle?.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 16.dp)) },
+        subtitle = subtitle?.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         navigationIcon = { if (showBack && onNavigateBack != null) BackButton(onNavigateBack) },
         actions = actions,
         scrollBehavior = scrollBehavior,

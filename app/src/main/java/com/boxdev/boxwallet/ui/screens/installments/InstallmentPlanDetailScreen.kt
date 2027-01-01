@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.installments
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
 import android.content.res.Configuration
@@ -261,7 +262,7 @@ private fun PlanHero(plan: InstallmentPlan, category: Category?) {
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                 amplitude = { p -> if (plan.charged == plan.installments) 0f else WavyProgressIndicatorDefaults.indicatorAmplitude(p) },
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

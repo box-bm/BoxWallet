@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.budgets
 
+import com.boxdev.boxwallet.ui.components.nameRes
+import com.boxdev.boxwallet.ui.components.iconName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -214,7 +216,7 @@ private fun CategoryChips(formState: BudgetFormState, onToggle: (Long) -> Unit) 
                     label = {
                         Text(
                             if (owner != null) stringResource(R.string.budget_category_taken, category.name, owner) else category.name,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     },
@@ -247,12 +249,12 @@ private fun LookSheet(
             BudgetBadge(formState.shownIcon, formState.shownColor, Modifier.align(Alignment.CenterHorizontally), size = 72.dp)
             LabeledBlock(stringResource(R.string.categories_color_label)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AccountColor.entries.forEachIndexed { index, color ->
+                    AccountColor.entries.forEach { color ->
                         val selected = color == formState.shownColor
                         ChoiceToken(
                             selected = selected,
                             container = color.container(),
-                            description = stringResource(R.string.account_color_option, index + 1),
+                            description = stringResource(color.nameRes),
                             onClick = { onColor(color) },
                         ) { if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = color.onContainer()) }
                     }
@@ -265,7 +267,7 @@ private fun LookSheet(
                         ChoiceToken(
                             selected = selected,
                             container = if (selected) formState.shownColor.container() else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            description = key,
+                            description = stringResource(iconName(key)),
                             onClick = { onIcon(key) },
                         ) {
                             Icon(

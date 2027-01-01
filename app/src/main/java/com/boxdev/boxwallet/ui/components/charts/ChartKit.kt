@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.ui.theme.quietestMix
+import com.boxdev.boxwallet.ui.theme.mutedOn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -57,18 +59,18 @@ internal fun rankedSliceColors(count: Int, otherIndex: Int? = null): List<Color>
     val ranked = (count - if (otherIndex != null) 1 else 0).coerceAtLeast(1)
     return List(count) { i ->
         if (i == otherIndex) neutral
-        // Capped at 45% toward the surface so the lowest rank still stands off the pill track in dark theme.
-        else lerp(primary, surface, if (ranked == 1) 0f else 0.45f * i / (ranked - 1))
+        // The lowest rank stops where it would stop standing off the card.
+        else lerp(primary, surface, if (ranked == 1) 0f else primary.quietestMix(surface) * i / (ranked - 1))
     }
 }
 
 /**
  * A de-emphasised series colour for the cards charts sit on: mixed toward the card surface rather
  * than made transparent, so red and green stay recognisable hues in dark theme instead of going
- * brown and olive.
+ * brown and olive. It never drops under the contrast a graphic needs.
  */
 @Composable
-internal fun mutedOnCard(color: Color): Color = lerp(color, BoxTheme.cardColor, 0.45f)
+internal fun mutedOnCard(color: Color): Color = color.mutedOn(BoxTheme.cardColor)
 
 /** A bar with rounded top corners and a flat base sitting on [bottom]. */
 internal fun DrawScope.drawTopRoundedBar(

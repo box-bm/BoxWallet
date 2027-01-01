@@ -76,11 +76,9 @@ fun SettingsScaffold(
         containerColor = if (inPane) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
-            // Long titles ("Respaldo y restauración") wrap to a second line instead of running into the edge.
             PageTopBar(
                 title = title,
                 subtitle = subtitle,
-                titleMaxLines = 2,
                 onNavigateBack = onNavigateBack,
                 showBack = showBack,
                 actions = actions,

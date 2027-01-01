@@ -458,14 +458,14 @@ internal fun AccountPickerSheet(
                             Text(
                                 accountLabel(account, account.parentAccountId?.let(byId::get)),
                                 style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 "${account.currency.currencyCode} · ${CurrencyCatalog.displayName(account.currency, locale)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }

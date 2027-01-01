@@ -300,7 +300,7 @@ private fun AccountRow(
             }
         },
     ) {
-        Text(account.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(account.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -331,7 +331,7 @@ internal fun AccountTags(account: Account, isDefault: Boolean, compact: Boolean 
     }
     if (tags.isEmpty()) return
     if (compact) {
-        Text(tags.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(tags.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
         return
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

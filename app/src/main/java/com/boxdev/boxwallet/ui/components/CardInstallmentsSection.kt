@@ -125,7 +125,7 @@ private fun InstallmentPlanRow(
     ) {
         Text(
             plan.description.ifBlank { category?.name ?: stringResource(R.string.installment_plan_title) },
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

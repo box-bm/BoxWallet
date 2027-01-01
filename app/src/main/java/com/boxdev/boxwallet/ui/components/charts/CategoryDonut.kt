@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
@@ -250,7 +251,7 @@ private fun LegendRow(
                 Text(
                     item.categoryName,
                     style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -262,7 +263,7 @@ private fun LegendRow(
                         .weight(1f)
                         .height(8.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor))
                 ) {
                     Box(
                         Modifier

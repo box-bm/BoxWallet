@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -310,7 +311,7 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                         progress = { progress },
                         modifier = Modifier.size(132.dp),
                         color = status.accent(),
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                         stroke = stroke,
                         trackStroke = stroke,
                         amplitude = { p -> if (status == LoanStatus.PAID) 0f else WavyProgressIndicatorDefaults.indicatorAmplitude(p) * 0.6f },
@@ -504,6 +505,6 @@ private fun PaymentRow(
         },
         modifier = Modifier.padding(bottom = ListItemDefaults.SegmentedGap),
     ) {
-        Text(stringResource(label.title, loan.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(label.title, loan.name), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
