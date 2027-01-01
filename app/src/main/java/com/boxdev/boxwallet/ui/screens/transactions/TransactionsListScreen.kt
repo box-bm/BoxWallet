@@ -7,6 +7,10 @@
 
 package com.boxdev.boxwallet.ui.screens.transactions
 
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.boxdev.boxwallet.ui.components.rememberSettle
 import com.boxdev.boxwallet.domain.model.AccountType
 import com.boxdev.boxwallet.domain.model.isPendingSettlement
@@ -224,17 +228,11 @@ fun TransactionsListScreen(
                     },
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CheckFilterChip(
-                    selected = filter.showOnlyRecurrent,
-                    onClick = { viewModel.updateRecurrentFilter(!filter.showOnlyRecurrent) },
-                    label = stringResource(R.string.transactions_filter_recurring_only),
-                )
-                Spacer(Modifier.weight(1f))
-                OutlinedButton(onClick = viewModel::clearFilters, enabled = activeFilters > 0) {
-                    Text(stringResource(R.string.action_clear_all))
-                }
-            }
+            CheckFilterChip(
+                selected = filter.showOnlyRecurrent,
+                onClick = { viewModel.updateRecurrentFilter(!filter.showOnlyRecurrent) },
+                label = stringResource(R.string.transactions_filter_recurring_only),
+            )
         }
     }
 
@@ -346,14 +344,22 @@ fun TransactionsListScreen(
     }
 
     if (showFilters) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val scope = rememberCoroutineScope()
         // A sheet scrolls and covers the floating button, so every option is reachable however many there are.
         ModalBottomSheet(
             onDismissRequest = { showFilters = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = sheetState,
         ) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                 SheetHeader(title = stringResource(R.string.transactions_filters_title))
                 filterPanel(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()))
+                FilterSheetActions(
+                    results = uiState.filteredTransactions.size,
+                    canClear = activeFilters > 0,
+                    onClear = viewModel::clearFilters,
+                    onShow = { scope.launch { sheetState.hide() }.invokeOnCompletion { showFilters = false } },
+                )
             }
         }
     }
@@ -371,6 +377,23 @@ fun TransactionsListScreen(
                 TextButton(onClick = { pendingId = null }) { Text(stringResource(R.string.form_keep_editing)) }
             },
         )
+    }
+}
+
+/** Always at the foot of the filters, however many there are: how many movements they leave, and the way out. */
+@Composable
+private fun FilterSheetActions(results: Int, canClear: Boolean, onClear: () -> Unit, onShow: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(onClick = onClear, enabled = canClear, modifier = Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.action_clear))
+        }
+        Button(onClick = onShow, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+            Text(pluralStringResource(R.plurals.transactions_filter_show, results, results), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
