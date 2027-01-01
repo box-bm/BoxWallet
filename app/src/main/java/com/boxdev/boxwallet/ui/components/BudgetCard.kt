@@ -2,6 +2,15 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +31,6 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -80,21 +88,38 @@ fun BudgetBadge(
     modifier = modifier,
 )
 
-/** How much of the limit is spent; full from 100% on. Silent for screen readers, which get the amounts. */
+/**
+ * How much of the limit is spent, then, lighter, how much is committed; full from 100% on. Silent for screen
+ * readers, which get the amounts.
+ */
 @Composable
 fun BudgetLimitBar(progress: BudgetProgress, modifier: Modifier = Modifier) {
-    val share by animateFloatAsState(
+    val spent by animateFloatAsState(
         targetValue = progress.usedShare.coerceIn(0f, 1f),
         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
         label = "budgetShare",
     )
-    LinearProgressIndicator(
-        progress = { share.coerceIn(0f, 1f) },
-        color = progress.state.accent(),
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        drawStopIndicator = {},
-        modifier = modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {},
+    val committed by animateFloatAsState(
+        targetValue = progress.committedShare,
+        animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+        label = "budgetCommitted",
     )
+    val accent = progress.state.accent()
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Canvas(modifier.fillMaxWidth().height(8.dp).clip(CircleShape).clearAndSetSemantics {}) {
+        fun segment(from: Float, to: Float, color: Color) {
+            val start = from.coerceIn(0f, 1f) * size.width
+            val width = to.coerceIn(0f, 1f) * size.width - start
+            if (width <= 0f) return
+            val x = if (rtl) size.width - start - width else start
+            drawRoundRect(color, Offset(x, 0f), Size(width, size.height), CornerRadius(size.height / 2))
+        }
+        drawRect(track)
+        val gap = if (spent > 0f) 2.dp.toPx() / size.width else 0f
+        if (committed > 0f) segment(spent + gap, spent + committed, lerp(accent, track, 0.5f))
+        segment(0f, spent, accent)
+    }
 }
 
 /** "Q800 left" or "Q120 over", with an icon once it needs attention so color is never the only sign. */

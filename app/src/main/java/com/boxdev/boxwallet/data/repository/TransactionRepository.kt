@@ -10,6 +10,7 @@ import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.data.local.entity.isTransfer
 import com.boxdev.boxwallet.data.rates.MovementWriteGuard
 import com.boxdev.boxwallet.domain.model.FinancialSummary
+import com.boxdev.boxwallet.domain.model.ScheduledTotals
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.domain.model.toDomain
 import com.boxdev.boxwallet.domain.model.toEntity
@@ -151,6 +152,26 @@ class TransactionRepository @Inject constructor(
             transactionDao.getTransactionsBetweenDates(startMillis, endMillis, endOfToday(it)).toDomain()
         }
     }
+
+    /** The movements of these days that the balances already count: the only ones reports add up. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getCountedBetweenDates(startDate: LocalDate, endDate: LocalDate): Flow<List<Transaction>> =
+        currentDay.days.flatMapLatest {
+            transactionDao.getCountedBetweenDates(startOf(startDate), endOfToday(endDate), endOfToday(it)).toDomain()
+        }
+
+    /** What these days still have to count, in minor units of the main currency. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getScheduledTotals(startDate: LocalDate, endDate: LocalDate): Flow<ScheduledTotals> =
+        currentDay.days.flatMapLatest { today ->
+            fun total(type: TransactionType) =
+                transactionDao.getScheduledTotal(type.name, startOf(startDate), endOfToday(endDate), endOfToday(today))
+            combine(total(TransactionType.INCOME), total(TransactionType.EXPENSE)) { income, expense ->
+                ScheduledTotals(income ?: 0L, expense ?: 0L)
+            }
+        }
+
+    private fun startOf(day: LocalDate): Long = day.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
 
     /**
      * Income and expense, all-time and for the current month. Counts what balances count: cleared

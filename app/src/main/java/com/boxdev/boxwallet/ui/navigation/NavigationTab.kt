@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.navigation
 
+import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -160,6 +162,7 @@ fun NavigationTab(
     }
 
     LaunchedEffect(currentRoute) { fabExpanded = false }
+    val fabScroll = rememberHideOnScroll(currentRoute)
 
     val content: @Composable (Modifier) -> Unit = { contentModifier ->
         CompositionLocalProvider(LocalTabReselect provides tabReselect) { NavGraph(
@@ -330,7 +333,7 @@ fun NavigationTab(
             floatingActionButton = {
                 if (!rail) {
                     AnimatedVisibility(
-                        visible = showFab,
+                        visible = showFab && (fabScroll.visible || fabExpanded),
                         enter = scaleIn() + fadeIn(),
                         exit = scaleOut() + fadeOut(),
                     ) {
@@ -377,7 +380,7 @@ fun NavigationTab(
                 }
             },
         ) { padding ->
-            Box(Modifier.padding(padding).then(railInsets).then(navBarInsets)) {
+            Box(Modifier.padding(padding).then(railInsets).then(navBarInsets).nestedScroll(fabScroll)) {
                 content(Modifier)
                 if (fabExpanded && !rail) {
                     // Tap outside the open FAB menu to close it.

@@ -64,6 +64,8 @@ object ExcelReportGenerator {
         titles: CurrencyTitles = CurrencyTitles(),
         budgets: List<BudgetProgress> = emptyList(),
         budgetTitles: BudgetTitles = BudgetTitles(),
+        /** The [transactions] the balances count; the only ones the totals add up. */
+        counted: List<Transaction> = transactions,
     ): File {
         val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
@@ -80,8 +82,8 @@ object ExcelReportGenerator {
             account.id to accountLabel(account, account.parentAccountId?.let(byId::get))
         }
         buildTransactionsSheet(wb, transactions.filterNot { it.type.isLoan }, categories, accountNames, dateFmt, timeFmt, headerStyle, titles)
-        // Balance adjustments are listed on the Movements sheet only; every total and breakdown skips them.
-        val reportable = transactions.inReports()
+        // Adjustments and what isn't counted yet are on the Movements sheet only; every total and breakdown skips them.
+        val reportable = counted.inReports()
         buildSummarySheet(wb, reportable, categories, startDate, endDate, dateFmt, boldStyle, titleStyle)
         buildCategorySheet(wb, reportable, categories, headerStyle, boldStyle)
         buildMonthlySheet(wb, reportable, startDate, endDate, monthFmt, headerStyle, boldStyle)

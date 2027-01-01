@@ -2,6 +2,14 @@
 
 package com.boxdev.boxwallet.ui.screens.budgets
 
+import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import com.boxdev.boxwallet.ui.components.solidTopBarColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,19 +76,25 @@ fun BudgetsScreen(
     val margin = BoxTheme.layout.margin
     val fullRow: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
+    val fabScroll = rememberHideOnScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fabScroll),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.budgets_title)) },
                 navigationIcon = { BackButton(onNavigateBack) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
+                colors = solidTopBarColors(),
             )
         },
         floatingActionButton = {
             // The empty state has its own button for it.
-            if (!uiState.isLoading && !uiState.isEmpty) {
+            AnimatedVisibility(
+                visible = !uiState.isLoading && !uiState.isEmpty && fabScroll.visible,
+                enter = scaleIn() + fadeIn(),
+                exit = scaleOut() + fadeOut(),
+            ) {
                 ExtendedFloatingActionButton(
                     onClick = onNewBudget,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },

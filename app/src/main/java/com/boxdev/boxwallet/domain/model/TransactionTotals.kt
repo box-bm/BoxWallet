@@ -15,6 +15,14 @@ fun List<Transaction>.inReports(): List<Transaction> = filter { it.type.countsIn
 fun List<Transaction>.net(): Long =
     inReports().sumOf { if (it.type == TransactionType.INCOME) it.amount.minor else -it.amount.minor }
 
+/**
+ * Income and expense of a period that no balance counts yet (scheduled, pending, or still to be charged), in
+ * minor units of the main currency. Shown beside a total, never added to it.
+ */
+data class ScheduledTotals(val income: Long = 0, val expense: Long = 0) {
+    val isEmpty: Boolean get() = income == 0L && expense == 0L
+}
+
 /** Every month from [start] to [end], inclusive. */
 fun monthsBetween(start: YearMonth, end: YearMonth): List<YearMonth> =
     generateSequence(start) { it.plusMonths(1) }.takeWhile { !it.isAfter(end) }.toList()

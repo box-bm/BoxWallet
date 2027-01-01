@@ -125,15 +125,23 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE accountId = :accountId AND (installmentPlanId IS NULL OR date < :endOfToday) ORDER BY date DESC")
     fun observeByAccount(accountId: Long, endOfToday: Long): Flow<List<TransactionEntity>>
 
-    /** Newest movements for Home; a transfer counts once, by its TRANSFER_OUT row. */
-    @Query("SELECT * FROM transactions WHERE type != 'TRANSFER_IN' AND (installmentPlanId IS NULL OR date < :endOfToday) ORDER BY date DESC LIMIT :limit")
+    /** Newest movements for Home, up to today: what is scheduled hasn't happened yet. A transfer counts once, by its TRANSFER_OUT row. */
+    @Query("SELECT * FROM transactions WHERE type != 'TRANSFER_IN' AND date < :endOfToday ORDER BY date DESC LIMIT :limit")
     fun getLatestTransactions(limit: Int, endOfToday: Long): Flow<List<TransactionEntity>>
 
-    @Query("SELECT * FROM transactions WHERE date BETWEEN :startDate AND :endDate AND (installmentPlanId IS NULL OR date < :endOfToday) ORDER BY date DESC")
+    @Query("SELECT * FROM transactions WHERE date >= :startDate AND date < :endDate AND (installmentPlanId IS NULL OR date < :endOfToday) ORDER BY date DESC")
     fun getTransactionsBetweenDates(startDate: Long, endDate: Long, endOfToday: Long): Flow<List<TransactionEntity>>
 
     // Income and expense totals count what the balances count (AccountDao's COUNTED): cleared movements,
     // plus every card movement dated before :endOfToday, cleared or not.
+
+    /** The movements the balances count, dated in [startDate, endDate), newest first. Reports total these. */
+    @Query("SELECT t.* FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE $COUNTED AND t.date >= :startDate AND t.date < :endDate ORDER BY t.date DESC")
+    fun getCountedBetweenDates(startDate: Long, endDate: Long, endOfToday: Long): Flow<List<TransactionEntity>>
+
+    /** The rest of [type] in [startDate, endDate): scheduled, pending, or installments still to be charged. */
+    @Query("SELECT SUM(t.amountMinor) FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE t.type = :type AND NOT $COUNTED AND t.date >= :startDate AND t.date < :endDate")
+    fun getScheduledTotal(type: String, startDate: Long, endDate: Long, endOfToday: Long): Flow<Long?>
 
     @Query("SELECT SUM(t.amountMinor) FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE t.type = 'INCOME' AND $COUNTED")
     fun getTotalIncome(endOfToday: Long): Flow<Long?>
@@ -145,10 +153,10 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE loanId IS NOT NULL AND date BETWEEN :startDate AND :endDate ORDER BY date ASC, id ASC")
     fun getLoanMovementsBetweenDates(startDate: Long, endDate: Long): Flow<List<TransactionEntity>>
 
-    @Query("SELECT SUM(t.amountMinor) FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE t.type = 'INCOME' AND $COUNTED AND t.date BETWEEN :startDate AND :endDate")
+    @Query("SELECT SUM(t.amountMinor) FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE t.type = 'INCOME' AND $COUNTED AND t.date >= :startDate AND t.date < :endDate")
     fun getTotalIncomeBetweenDates(startDate: Long, endDate: Long, endOfToday: Long): Flow<Long?>
 
-    @Query("SELECT SUM(t.amountMinor) FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE t.type = 'EXPENSE' AND $COUNTED AND t.date BETWEEN :startDate AND :endDate")
+    @Query("SELECT SUM(t.amountMinor) FROM transactions t JOIN accounts a ON a.id = t.accountId WHERE t.type = 'EXPENSE' AND $COUNTED AND t.date >= :startDate AND t.date < :endDate")
     fun getTotalExpenseBetweenDates(startDate: Long, endDate: Long, endOfToday: Long): Flow<Long?>
 
     @Query("SELECT * FROM transactions WHERE hasReminder = 1 AND reminderDate > :currentTime ORDER BY reminderDate ASC")

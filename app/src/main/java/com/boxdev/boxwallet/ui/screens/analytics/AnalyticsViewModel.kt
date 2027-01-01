@@ -16,6 +16,7 @@ import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.util.ExcelReportGenerator
 import com.boxdev.boxwallet.domain.model.Category
 import com.boxdev.boxwallet.domain.model.Transaction
+import com.boxdev.boxwallet.domain.model.ScheduledTotals
 import com.boxdev.boxwallet.domain.model.inReports
 import com.boxdev.boxwallet.domain.model.monthsBetween
 import com.boxdev.boxwallet.domain.model.total
@@ -117,7 +118,10 @@ data class AnalyticsUiState(
     val previousExpense: Long = 0,
     /** True while the period is in progress: the previous totals then cover the same elapsed days only. */
     val comparisonToDate: Boolean = false,
+    /** The movements the totals above add up. */
     val transactionCount: Int = 0,
+    /** What the period still has to count; kept apart from the totals. */
+    val scheduled: ScheduledTotals = ScheduledTotals(),
     /** Expense per day across the period (weekly and monthly views only). */
     val dailySpending: List<DailySpend> = emptyList(),
     /** Expense divided by the days of the period that have already happened. */
@@ -193,15 +197,23 @@ class AnalyticsViewModel @Inject constructor(
                 flows.takeIf { movements.isNotEmpty() || loans.any { !it.isSettled } }
             }
 
-            combine(
+            // Every total counts what the balances count, so Reports agrees with Home and Budgets.
+            val periodFlow = combine(
                 transactionRepository.getTransactionsBetweenDates(startDate, endDate),
-                transactionRepository.getTransactionsBetweenDates(prevStart, prevEnd),
-                transactionRepository.getTransactionsBetweenDates(trendStart, trendEnd),
+                transactionRepository.getCountedBetweenDates(startDate, endDate),
+                transactionRepository.getScheduledTotals(startDate, endDate),
+                ::Triple,
+            )
+
+            combine(
+                periodFlow,
+                transactionRepository.getCountedBetweenDates(prevStart, prevEnd),
+                transactionRepository.getCountedBetweenDates(trendStart, trendEnd),
                 categoriesFlow,
                 loansFlow,
-            ) { allPeriodTx, allPreviousTx, allTrendTx, categories, loans ->
+            ) { (listedTx, countedTx, scheduled), allPreviousTx, allTrendTx, categories, loans ->
                 // Balance adjustments never count as income or expense in any report.
-                val periodTx = allPeriodTx.inReports()
+                val periodTx = countedTx.inReports()
                 val previousTx = allPreviousTx.inReports()
                 val trendTx = allTrendTx.inReports()
                 val categoryMap = categories.associateBy { it.id }
@@ -237,10 +249,11 @@ class AnalyticsViewModel @Inject constructor(
                     comparisonToDate = inProgress,
                     previousExpense = previousTx.total(TransactionType.EXPENSE),
                     transactionCount = periodTx.size,
+                    scheduled = scheduled,
                     dailySpending = dailySpending,
                     avgDailyExpense = if (startDate.isAfter(today)) 0L else periodExpense / elapsedDays,
                     topExpenses = expenses.sortedByDescending { it.amount.minor }.take(5),
-                    dayMovements = if (filter.frequency == AnalyticsFrequency.DAILY) periodTx.sortedByDescending { it.date } else emptyList(),
+                    dayMovements = if (filter.frequency == AnalyticsFrequency.DAILY) listedTx.inReports().sortedByDescending { it.date } else emptyList(),
                     categories = categoryMap,
                     loans = loans,
                     categoryExpenses = categoryExpenses,
@@ -457,10 +470,11 @@ class AnalyticsViewModel @Inject constructor(
         viewModelScope.launch {
             _exportState.value = ExportState(isExporting = true)
             try {
-                val (transactionList, categories) = coroutineScope {
+                val (transactionList, counted, categories) = coroutineScope {
                     val tx = async { transactionRepository.getTransactionsBetweenDates(startDate, endDate).first() }
+                    val inTotals = async { transactionRepository.getCountedBetweenDates(startDate, endDate).first() }
                     val cats = async { categoryRepository.getAllCategories().first().associate { it.id to it.name } }
-                    tx.await() to cats.await()
+                    Triple(tx.await(), inTotals.await(), cats.await())
                 }
                 val accounts = accountRepository.observeAccountsWithBalance().first()
 
@@ -485,7 +499,7 @@ class AnalyticsViewModel @Inject constructor(
                     val reportsDir = File(context.cacheDir, "reports").also { if (!it.exists()) it.mkdirs() }
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
                     val f = File(reportsDir, "BoxWallet_Report_$timestamp.xlsx")
-                    ExcelReportGenerator.create(f, transactionList, categories, accounts, startDate, endDate, mainCurrency, titles, budgets, budgetTitles)
+                    ExcelReportGenerator.create(f, transactionList, categories, accounts, startDate, endDate, mainCurrency, titles, budgets, budgetTitles, counted)
                 }
 
                 _exportState.value = ExportState(file = file)

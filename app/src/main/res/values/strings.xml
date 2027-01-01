@@ -106,6 +106,9 @@
     <string name="transactions_no_results">No movements found</string>
     <string name="transactions_filter_title">Filters</string>
     <string name="transactions_filter_type">Type</string>
+    <string name="transactions_filters_title">Filters</string>
+    <string name="transactions_upcoming">Upcoming</string>
+    <string name="transactions_until_today">Until today</string>
     <string name="transactions_filter_all">All</string>
     <string name="transactions_filter_sort">Sort</string>
     <string name="transactions_filter_latest">Latest</string>
@@ -267,7 +270,7 @@
     <string name="backup_available">Available Backups</string>
     <string name="backup_no_backups">No backups found</string>
     <string name="backup_drive_title">Google Drive Backup</string>
-    <string name="backup_drive_description">Sign in with your Google account to back up your movements, categories, and loans to Google Drive.</string>
+    <string name="backup_drive_description">Sign in with your Google account to back up your accounts, cards, movements, categories, loans and budgets to Google Drive.</string>
     <string name="backup_sign_in">Sign in with Google</string>
     <string name="backup_sign_out">Sign out</string>
     <string name="backup_currency_mismatch_title">Different main currency</string>
@@ -281,32 +284,32 @@
     <string name="data_management_caution_message">Clearing data is permanent and cannot be undone. Make sure you have a backup before proceeding.</string>
     <string name="data_management_device_data">Device Data</string>
     <string name="data_management_clear_all_title">Clear All Device Data</string>
-    <string name="data_management_clear_all_description">Delete all movements, categories, and settings from this device</string>
+    <string name="data_management_clear_all_description">Delete every movement, loan, budget and category. Your accounts and settings stay.</string>
     <string name="data_management_clear_all_button">Clear All Data</string>
     <string name="data_management_clear_transactions_title">Clear Movements</string>
     <string name="data_management_clear_transactions_description">Delete all movements while keeping categories and settings</string>
     <string name="data_management_clear_transactions_button">Clear Movements</string>
     <string name="data_management_clear_categories_title">Clear Categories</string>
-    <string name="data_management_clear_categories_description">Delete all categories. Movements will keep their category references.</string>
+    <string name="data_management_clear_categories_description">Your movements are left without a category and your category budgets are archived.</string>
     <string name="data_management_clear_categories_button">Clear Categories</string>
     <string name="data_management_backup_title">Backup &amp; Restore</string>
     <string name="data_management_backup_description">Back up your data to Google Drive before clearing</string>
     <string name="data_management_go_to_backup">Go to Backup &amp; Restore</string>
     <string name="data_management_confirm_all_title">Clear All Device Data?</string>
-    <string name="data_management_confirm_all_message">This will permanently delete ALL movements, categories, and settings from this device. This action cannot be undone.</string>
+    <string name="data_management_confirm_all_message">This permanently deletes ALL your movements, loans, budgets and categories from this device. Your accounts stay, with their balance at zero, and so do your settings. This can\'t be undone.</string>
     <string name="data_management_confirm_transactions_title">Clear All Movements?</string>
     <string name="data_management_confirm_transactions_message">This will permanently delete ALL movements from this device. Categories and settings will be preserved. This action cannot be undone.</string>
     <string name="data_management_confirm_categories_title">Clear All Categories?</string>
-    <string name="data_management_confirm_categories_message">This will permanently delete ALL categories from this device. Movements will keep their category references but won\'t show category names. This action cannot be undone.</string>
+    <string name="data_management_confirm_categories_message">This permanently deletes ALL your categories. Your movements are left without a category and your category budgets are archived. This can\'t be undone.</string>
     <string name="data_management_clear_data">Clear Data</string>
 
     <!-- Export Screen -->
 
     <!-- Onboarding Screen -->
-    <string name="onboarding_welcome_title">Welcome to BoxWallet</string>
-    <string name="onboarding_welcome_description">Your personal finance manager</string>
+    <string name="onboarding_welcome_title">Your money, clear and only on your phone</string>
+    <string name="onboarding_welcome_description">BoxWallet shows what you have, what you owe and what you spend</string>
     <string name="onboarding_track_title">Track &amp; Manage</string>
-    <string name="onboarding_track_description">Log movements, manage loans with installments and payment schedules</string>
+    <string name="onboarding_track_description">Movements, budgets, cards and loans, in the currencies you use</string>
     <string name="onboarding_get_started_title">Get Started</string>
     <string name="onboarding_get_started_description">Start fresh or restore your data from a previous backup</string>
     <string name="onboarding_get_started_button">Get Started</string>
@@ -417,6 +420,7 @@
     <string name="analytics_total_spent">Spent</string>
     <string name="analytics_other">Other</string>
     <string name="analytics_avg_per_day">Avg. per day</string>
+    <string name="analytics_scheduled">Scheduled, not in these totals</string>
     <string name="analytics_movements">Movements</string>
     <string name="analytics_empty_period_title">Nothing recorded in this period</string>
     <string name="analytics_empty_period_msg">Movements you log will show up here as charts and insights.</string>
@@ -654,7 +658,7 @@
     <string name="transaction_installments_preview">%1$s per statement · first on %2$s</string>
     <string name="transaction_installment_count">Number of installments</string>
     <string name="card_installments_title">Installment purchases</string>
-    <string name="card_installments_pending">%1$s still to be charged</string>
+    <string name="card_installments_pending">Pending installments %1$s</string>
     <string name="installment_progress">%1$d/%2$d · %3$s per statement · %4$s left</string>
     <string name="installment_row_title">%1$s · installment %2$d/%3$d</string>
     <string name="installments_show_finished">Show finished</string>

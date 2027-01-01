@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.analytics
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.boxdev.boxwallet.ui.components.LocalDateDialog
 import com.boxdev.boxwallet.ui.components.selectableDates
 import com.boxdev.boxwallet.ui.components.amountKind
@@ -200,7 +202,8 @@ fun AnalyticsScreen(
             return@Scaffold
         }
 
-        val periodEmpty = uiState.transactionCount == 0
+        // A period with only scheduled movements has something to say: its summary shows them.
+        val periodEmpty = uiState.transactionCount == 0 && uiState.scheduled.isEmpty
         // A single day is too small for shares, rankings or day-over-day swings: it lists its movements instead.
         val daily = uiState.frequency == AnalyticsFrequency.DAILY
         val insightOf = { kind: InsightKind -> uiState.insights.firstOrNull { it.kind == kind } }
@@ -465,6 +468,20 @@ private fun PeriodSummary(state: AnalyticsUiState) {
                 SummaryStat(stringResource(R.string.analytics_movements), state.transactionCount.toString())
                 if (state.frequency != AnalyticsFrequency.DAILY) {
                     SummaryStat(stringResource(R.string.analytics_avg_per_day), formatter.formatMain(state.avgDailyExpense))
+                }
+            }
+            if (!state.scheduled.isEmpty) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.analytics_scheduled),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = onContainer,
+                )
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    val scheduled = state.scheduled
+                    if (scheduled.income > 0) AmountText(mainMoney(scheduled.income), kind = AmountKind.Income, style = BoxTheme.moneyType.small, color = onContainer)
+                    if (scheduled.expense > 0) AmountText(mainMoney(scheduled.expense), kind = AmountKind.Expense, style = BoxTheme.moneyType.small, color = onContainer)
                 }
             }
         }
