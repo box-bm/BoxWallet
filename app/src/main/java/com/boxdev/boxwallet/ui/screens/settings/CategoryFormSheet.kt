@@ -2,6 +2,13 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import com.boxdev.boxwallet.ui.components.nameRes
+import com.boxdev.boxwallet.ui.components.iconName
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.scaleIn
@@ -171,11 +178,26 @@ private fun CategoryFormContent(
     modifier: Modifier = Modifier,
 ) {
     val (toneContainer, toneContent) = form.previewTone()
+    // The button always answers: with something missing it says so at the field, scrolled back into view.
+    var showMissing by rememberSaveable { mutableStateOf(false) }
+    val nameMissing = showMissing && !form.canSave
+    val scroll = rememberScrollState()
+    val nameFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val submit: () -> Unit = {
+        if (form.canSave) {
+            onSave()
+        } else {
+            showMissing = true
+            scope.launch { scroll.animateScrollTo(0) }
+            nameFocus.requestFocus()
+        }
+    }
     Column(modifier) {
         Column(
             Modifier
                 .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -198,10 +220,14 @@ private fun CategoryFormContent(
                 value = form.name,
                 onValueChange = { onChange(form.copy(name = it)) },
                 label = { Text(stringResource(R.string.categories_name_label)) },
+                isError = nameMissing,
+                supportingText = if (nameMissing) {
+                    { Text(stringResource(R.string.categories_name_missing), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                } else null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
             )
             OutlinedTextField(
                 value = form.description,
@@ -217,14 +243,14 @@ private fun CategoryFormContent(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // DEFAULT shows the tone the category gets on its own (neutral while new), so it reads as "automatic".
                     val (autoContainer, autoContent) = form.copy(color = AccountColor.DEFAULT).previewTone()
-                    AccountColor.entries.forEachIndexed { index, color ->
+                    AccountColor.entries.forEach { color ->
                         val selected = color == form.color
                         val isAuto = color == AccountColor.DEFAULT
                         ChoiceToken(
                             selected = selected,
                             container = if (isAuto) autoContainer else color.container(),
                             description = if (isAuto) stringResource(R.string.categories_color_automatic)
-                            else stringResource(R.string.account_color_option, index + 1),
+                            else stringResource(color.nameRes),
                             onClick = { onChange(form.copy(color = color)) },
                         ) {
                             if (selected) {
@@ -242,7 +268,7 @@ private fun CategoryFormContent(
                         ChoiceToken(
                             selected = selected,
                             container = if (selected) toneContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            description = key,
+                            description = stringResource(iconName(key)),
                             onClick = { onChange(form.copy(icon = key)) },
                         ) {
                             Icon(icon, contentDescription = null, tint = if (selected) toneContent else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -253,8 +279,7 @@ private fun CategoryFormContent(
         }
 
         Button(
-            onClick = onSave,
-            enabled = form.canSave,
+            onClick = submit,
             shapes = ButtonDefaults.shapes(),
             contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
             modifier = Modifier
@@ -320,7 +345,7 @@ private fun BadgePreview(form: CategoryFormState) {
             style = MaterialTheme.typography.titleLarge,
             color = if (named) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

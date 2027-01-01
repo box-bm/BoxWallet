@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.ui.components.chartColor
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
@@ -70,8 +72,8 @@ import kotlin.math.hypot
 import kotlin.math.min
 
 /**
- * Spending by category: a donut ranked in one hue (largest slice darkest) with the period total
- * in its hole, above a ranked legend. Category identity stays with the shape badge and name;
+ * Spending by category: a donut from the largest slice to the smallest, each in its category's color, with the
+ * period total in its hole, above a ranked legend. The badge and the name say which is which without the color;
  * tapping a slice or a legend row focuses that category.
  */
 @Composable
@@ -82,7 +84,11 @@ fun CategoryDonut(
 ) {
     if (data.isEmpty()) return
     val total = data.sumOf { it.amount }
-    val colors = rankedSliceColors(data.size, data.indexOfFirst { it.isOther }.takeIf { it >= 0 })
+    // Each category in its own color; what has no category of its own is neutral.
+    val colors = data.map { item ->
+        item.category?.chartColor()
+            ?: if (item.isOther) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurfaceVariant
+    }
     var selected by remember(data) { mutableStateOf<Int?>(null) }
     val reveal = rememberChartReveal(data)
     val dimmed = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -250,7 +256,7 @@ private fun LegendRow(
                 Text(
                     item.categoryName,
                     style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -262,7 +268,7 @@ private fun LegendRow(
                         .weight(1f)
                         .height(8.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor))
                 ) {
                     Box(
                         Modifier

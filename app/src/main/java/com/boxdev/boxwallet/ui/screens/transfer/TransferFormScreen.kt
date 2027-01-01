@@ -234,7 +234,7 @@ private fun AccountSlot(label: String, item: AccountWithBalance?, accounts: List
                         accountLabel(a, accounts.firstOrNull { it.account.id == a.parentAccountId }?.account)
                     } ?: stringResource(R.string.transaction_account_label),
                     style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

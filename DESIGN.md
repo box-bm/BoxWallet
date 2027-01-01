@@ -158,34 +158,6 @@ components:
     textColor: "{colors.on-surface}"
     rounded: "{rounded.extra-large-increased}"
     height: "56px"
-  status-chip-active:
-    backgroundColor: "{colors.tertiary-container}"
-    textColor: "{colors.on-tertiary-container}"
-    typography: "{typography.label-large}"
-    rounded: "{rounded.full}"
-    padding: "0 12px 0 8px"
-    height: "28px"
-  status-chip-paid:
-    backgroundColor: "{colors.income-container}"
-    textColor: "{colors.on-income-container}"
-    typography: "{typography.label-large}"
-    rounded: "{rounded.full}"
-    padding: "0 12px 0 8px"
-    height: "28px"
-  status-chip-overdue:
-    backgroundColor: "{colors.error-container}"
-    textColor: "{colors.on-error-container}"
-    typography: "{typography.label-large}"
-    rounded: "{rounded.full}"
-    padding: "0 12px 0 8px"
-    height: "28px"
-  info-chip:
-    backgroundColor: "{colors.surface-container-highest}"
-    textColor: "{colors.on-surface-variant}"
-    typography: "{typography.label-large}"
-    rounded: "{rounded.full}"
-    padding: "5px 12px"
-    height: "28px"
   settings-row:
     backgroundColor: "{colors.surface-container}"
     textColor: "{colors.on-surface}"
@@ -194,9 +166,9 @@ components:
   form-save-button:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.label-large}"
+    typography: "{typography.title-medium}"
     rounded: "{rounded.full}"
-    height: "40px"
+    height: "56px"
   section-header:
     textColor: "{colors.on-surface}"
     typography: "{typography.title-large}"
@@ -229,23 +201,23 @@ The brand palette is the default look. Material You dynamic color is an opt-in t
 An añil-indigo shell with a marigold attention color, indigo-tinted neutrals, and two money roles that sit outside Material's scheme. Values below are the light standard-contrast scheme; dark and contrast variants are generated from the same HCT seeds (see the sidecar).
 
 ### Primary
-- **Añil Indigo** (primary): the shell and selection color. Fills the balance panel slab, the form Save button, category-breakdown bars, active loan progress, the selected category ring, the text cursor, settings group titles and selected menu values.
+- **Añil Indigo** (primary): the shell and selection color. Fills the balance panel slab, the form Save button, active loan progress, the selected category ring, the text cursor, settings group titles and selected menu values.
 - **Periwinkle Wash** (primary-container): FAB container, one of the four category tones.
 
 ### Secondary
 - **Lilac Mist** (secondary-container): selection backgrounds (selected loan card, active navigation indicator), settings icon circles, empty-state polygons, one category tone.
 
 ### Tertiary
-- **Marigold** (tertiary-container): attention without alarm. The "Active" loan status chip, the next unpaid installment row in loan detail, one category tone. Never a money direction.
+- **Marigold** (tertiary-container): attention without alarm. The "Next payment" label in loan detail, one category tone. Never a money direction.
 
 ### Money roles
-- **Jade** (income / income-container): income amounts, the income share of the balance proportion bar, the "Paid" status chip, paid loan progress, the income line in the monthly trend chart.
+- **Jade** (income / income-container): income amounts, the income share of the balance proportion bar, the "Paid" status label, paid loan progress, the income line in the monthly trend chart.
 - **Cochineal** (expense / expense-container): expense amounts, the expense share of the proportion bar, the expense line in the monthly trend chart.
 
 ### Neutral
 - **Lavender Paper** (surface): the body of every screen, in every window size: tabs, secondary pages, full-screen forms and sheets. Navigation (bar and rail) sits one step up on surface-container, the same on phone and tablet.
 - **Ink Plum** (on-surface): primary text and neutral amounts. **Slate Plum** (on-surface-variant) carries secondary text, labels and unfilled placeholder amounts.
-- **Surface container family** (surface-container-low through -highest): the depth system. Low for a contained pane (the detail or editor pane beside a list in two-pane layouts); base for the navigation bar and rail and for cards, list rows and groups on the body (`BoxTheme.cardColor`); high for form rows, the amount field, the search field and for cards inside a contained pane; highest for progress tracks, info chips and the neutral category tone. Surface-container-lowest is not used.
+- **Surface container family** (surface-container-low through -highest): the depth system. Low for a contained pane (the detail or editor pane beside a list in two-pane layouts); base for the navigation bar and rail and for cards, list rows and groups on the body (`BoxTheme.cardColor`); high for form rows, the amount field, the search field and for cards inside a contained pane; highest for progress tracks and the neutral category tone. Surface-container-lowest is not used.
 - **Outline Variant**: chart grid lines only.
 
 ### Named Rules
@@ -283,23 +255,23 @@ An añil-indigo shell with a marigold attention color, indigo-tinted neutrals, a
 Layout is driven by the window size, not the device or its orientation: there is no orientation lock. Three width classes, from the M3 breakpoints: Compact (under 600dp), Medium (600 to 839dp), Expanded (840dp and up). Phones in portrait and folded foldables are Compact. A phone in landscape rotates into the rail and panes rather than stretching the portrait layout: small phones land in Medium, Pixel-class phones are wide enough for Expanded and get two panes. Unfolded foldables and tablets are Expanded. Under 480dp of height (phone landscape) nothing may depend on a tall window: the collapsed rail drops its labels (the icons keep the names for accessibility), takes a small FAB and scrolls only if its destinations still don't fit.
 
 - **Window and panes:** the whole window is surface; the navigation bar and rail are surface-container. Content is laid out in panes (`PaneRow`) that blend into the body: they set margins and widths but paint nothing. Margins are 16px on Compact and 24px on Medium and wider, applied once, with a 24px spacer between two panes. A fixed pane is 360dp beside a flexible one; otherwise two panes split 50/50. In two-pane layouts only the supporting pane is contained (`AppPane`: surface-container-low, 32px corners): the editor in Movements and the page in Settings. Home's two columns and Reports stay uncontained. Back only appears in single-pane layouts; selection is only shown in two-pane layouts, and an empty detail pane shows a placeholder.
-- **Compact:** one pane, a ShortNavigationBar, and a FloatingActionButtonMenu at bottom-end whose action is contextual (Movements adds a movement, Home asks); its menu keeps "Add Loan" ("Agregar Préstamo") next to movement and transfer. Lists end with a 96px spacer to clear the FAB, which hides while scrolling down (`rememberHideOnScroll`).
+- **Compact:** one pane, a ShortNavigationBar, and a FloatingActionButtonMenu at bottom-end whose action is contextual (Movements adds a movement, Loans a loan, Home asks between movement, transfer and loan). Lists end with a 96px spacer to clear the FAB, which hides while scrolling down (`rememberHideOnScroll`).
 - **Medium:** one pane beside a collapsed WideNavigationRail with the FAB in its header.
 - **Expanded:** the rail plus two panes where the screen has them; the rail is expanded (labels beside icons, extended FAB) at 1200dp and above.
-- **Secondary destinations** (Settings and its pages, Search, a loan opened on its own, currency detail, the movement and loan forms) hide the navigation: the rail on wide windows and the bottom bar on compact, with a back button in their place. The FAB shows only on Home and Movements, in the bar layout and in the rail header alike. Wherever no bottom bar sits under them (rail layouts, secondary destinations), content ends above the system navigation bar.
+- **Secondary destinations** (Settings and its pages, Search, a loan opened on its own, currency detail, the movement and loan forms) hide the navigation: the rail on wide windows and the bottom bar on compact, with a back button in their place. The navigation's FAB shows only on Home, Movements and Loans, in the bar layout and in the rail header alike; a page that creates something or has a main action brings its own, in the same corner. Wherever no bottom bar sits under them (rail layouts, secondary destinations), content ends above the system navigation bar.
 
 | Screen | Compact | Medium | Expanded |
 |---|---|---|---|
-| Home | 1 pane: balance, budgets, recent movements, loans | 1 pane | 2 panes 50/50: balance, budgets and loans \| recent movements |
+| Home | 1 pane: balance, accounts, budgets, three recent movements | 1 pane | 2 panes 50/50: balance, accounts and budgets \| recent movements |
 | Movements | 1 pane, filters in a bottom sheet behind Tune; a tapped movement opens the full-screen form | same | list 360dp \| editor pane for the selected movement, placeholder with no selection, selected row highlighted; filters in the same sheet |
-| Loans (opened from Home) | list; a card opens the loan on its own (`loan_detail`) | same | same: one pane, no list-detail and no selection |
+| Loans | open totals by direction, then the list; a card opens the loan on its own (`loan_detail`) | same | same: one pane, no list-detail and no selection |
 | Budgets (opened from Home) | list of cards | same | the cards in as many columns as fit; the global budget and the archived ones take the full width |
 | Budget detail | 1 pane: progress, chart, movements | 1 pane | 2 panes 50/50: progress and chart \| movements |
 | Reports | 1 pane | 1 pane | 1 pane with its two inner columns |
 | Settings | list, then the page with back | same | list-detail: sections 360dp \| page (Currencies, Categories, Theme, Backup, Data) |
 | Search | full screen | same | same, results up to 720dp |
 
-A loan opened from Home, an account, the loans list, Search or Reports is its own destination (`loan_detail`) and back returns to where it came from. Currency detail and changing the main currency stay full destinations over Settings. Folding, unfolding or rotating keeps the selection (detail in one pane if something was selected, the list if not) and the scroll position.
+A loan opened from Loans, Home, an account, Search or Reports is its own destination (`loan_detail`) and back returns to where it came from. Currency detail and changing the main currency stay full destinations over Settings. Folding, unfolding or rotating keeps the selection (detail in one pane if something was selected, the list if not) and the scroll position.
 
 - **Readable measure:** settings pages and similar single-column content cap at 720dp and center.
 - **Rhythm:** a 4px base with 8, 12, 16, 20, 24 and 32 as the working steps. 16px is the default gap between content blocks and the window margin on compact; 24px separates settings groups and panes and is the margin on wider windows; 20px is card padding.
@@ -308,7 +280,7 @@ A loan opened from Home, an account, the loans list, Search or Reports is its ow
 
 The system is flat and tonal. No component declares a shadow; depth comes from the surface-container stack and from the single primary slab. A contained pane is set apart from the surface body by tone, not by a shadow. The only shadows are the stock Material elevations on FABs, menus and bottom sheets.
 
-**The Tonal Stack Rule.** The stack is surface (body), surface-container-low (contained pane), surface-container (cards, rows, navigation), surface-container-high (fields, cards inside a contained pane), surface-container-highest (tracks, chips). To raise something, step it one level up; never add a shadow or a border to lift it. Cards read their tone from `BoxTheme.cardColor`, which steps up by itself inside a contained pane.
+**The Tonal Stack Rule.** The stack is surface (body), surface-container-low (contained pane), surface-container (cards, rows, navigation), surface-container-high (fields, cards inside a contained pane), surface-container-highest (chips, neutral badges). To raise something, step it one level up; never add a shadow or a border to lift it. Cards read their tone from `BoxTheme.cardColor`, which steps up by itself inside a contained pane.
 
 ## Shapes
 
@@ -336,44 +308,48 @@ A 44px polygon (40px in charts) clipped from the category's MaterialShapes silho
 - **Form rows:** 64px minimum rows on surface-container-high using the 28/4 group shape.
 
 ### Cards
-- **Loan card:** the card tone (surface-container), 28px corners, 20px padding, 14px internal rhythm. Badge, title and status chip; remaining amount in Money Large; a LinearWavyProgressIndicator colored by status (primary active, jade paid, error overdue) on a surface-container-highest track, whose wave flattens when paid; next due date (error when overdue) and "n/m paid". Selected cards turn secondary-container.
+- **Loan card:** the card tone (surface-container), 28px corners, 20px padding, 14px internal rhythm. Badge, title and, only when overdue or paid, the status label; remaining amount in Money Large; a LinearWavyProgressIndicator colored by status (primary active, jade paid, error overdue) on the `progressTrack` tone, whose wave flattens when paid; next due date (error when overdue) and "n/m paid". Selected cards turn secondary-container.
 
 ### Chips
-- **Status chip:** a 28px pill with a 16px icon and label-large text. Active is marigold, Paid is jade container, Overdue is error container. Icon plus label always, never color alone.
-- **Info chip:** neutral pill on surface-container-highest for a category or loan direction.
+- **Status label:** an 18px icon and label-large text in the state's color, with no container (`LoanStatusLabel`): overdue in error, paid in jade, next payment in tertiary. A loan on time shows none. It informs and can't be tapped, so it never looks like a chip.
+- **Filter chip:** `CheckFilterChip`; one for a category or an account keeps its icon beside the label and shows the check at the end when selected.
 
 ### Inputs / Fields
-- **Amount field:** the amount is the point of the form. Its header row carries the label at the start and, at the end, the currency as a quiet menu button (code plus a drop-down arrow on surface-container-highest) that opens the currency sheet; the amount stands alone below it. Surface-container-high, 32px corners, typed at Money Hero size and centered, currency symbol in Money Large before it; the ink animates from on-surface-variant (empty, "0.00") to the direction's money color. Error adds a 2px error border and error label.
+- **Amount field:** the amount is the point of the form. Nothing shares its box but the label: the account and the currency are form rows right under it (`AccountAndCurrencyRows`), each with its icon, its value and a picker arrow; a currency set by the account is the same row without the arrow. Surface-container-high, 32px corners, typed at Money Hero size and centered, currency symbol in Money Large before it; the ink animates from on-surface-variant (empty, "0.00") to the direction's money color. Error adds a 2px error border and error label.
 - **Top search bar:** each tab opens with a collapsed M3 SearchBar on the surface body, above the content, in place of a top app bar and its search action: a 56px pill on surface-container-high, a leading search icon, the placeholder "Search BoxWallet" and one trailing action per screen. Home: Settings (the only way into Settings). Movements: Tune with a badge counting the active filters. Reports: Export. Search is global, so the bar belongs to the window: it spans the full content width in every tab, across both panes. It does not collapse on scroll; tapping it opens Global search. The tabs have no titles; "BoxWallet" lives only in the placeholder, and the Movements count ("N movements") is a line at the top of its list.
 - **Global search:** one search for the whole app, opened from the top search bar. A full screen with a 56px pill TextField on surface-container-high (no indicator line), All / Movements / Loans scope chips, and results grouped into Loans and Movements. Matching ignores case and accents and also covers category names and amounts.
 - **Choice rows:** connected ToggleButton groups (the Expressive replacement for segmented buttons); unselected on surface-container-highest. The income/expense choice in forms takes the money container colors.
 - **Category picker:** a horizontal row of category badges; the chosen one morphs to a circle and gets a 2px primary ring.
 
 ### Buttons
-- **Form Save:** a filled button with Expressive morphing shapes at the end of the form's top bar, and the only action there. It is never disabled: saving an incomplete form reports what is missing in line.
-- **Destructive:** delete is not a top-bar action. In a form it is a text button in the error color with a delete icon, centered at the foot of the fields ("Delete Movement" / "Delete Loan"); confirm-delete dialogs use a filled error button.
-- **FAB:** ToggleFloatingActionButton opening a FloatingActionButtonMenu (add movement, add loan); in the rail it is a FAB or extended FAB with a dropdown menu.
+- **Form Save:** a full-width filled button with Expressive morphing shapes pinned at the bottom of the form. It is never disabled: saving an incomplete form reports what is missing in line.
+- **Destructive:** in a detail, delete is the last icon of the top bar. In a form it is a text button in the error color with a delete icon, centered at the foot of the fields. Both ask first; confirm-delete dialogs use a filled error button.
+- **FAB:** `ActionFabMenu`, a ToggleFloatingActionButton opening a FloatingActionButtonMenu with the most used action nearest the button (Home and an account: movement, transfer, loan; a card: new installment purchase, transfer). On short windows and in the rail it opens a dropdown menu instead. A page with one action uses an extended FAB (Accounts: new account; Budgets: new budget; a loan: record payment).
 
 ### Navigation and Chrome
-ShortNavigationBar (compact) and WideNavigationRail (wide) with filled icons on the active destination and outlined icons otherwise. Destinations are Home, Movements (receipt) and Reports (insights); loans live inside accounts and Home. Tapping a tab always switches to it, even from a secondary destination; tapping the selected tab returns to its root and then scrolls it to the top. The product calls every income or expense a **movement / movimiento**; never "transaction" or "record" in UI copy. Tabs start with the top search bar instead of an app bar; settings pages and a standalone loan detail use large flexible app bars that collapse on scroll. Section headers are title-large with a text-button action at 48px height. Loading uses the Expressive LoadingIndicator.
+ShortNavigationBar (compact) and WideNavigationRail (wide) with filled icons on the active destination and outlined icons otherwise. Destinations are Home, Movements (receipt), Loans (handshake) and Reports (insights). Tapping a tab always switches to it, even from a secondary destination; tapping the selected tab returns to its root and then scrolls it to the top. The product calls every income or expense a **movement / movimiento**; never "transaction" or "record" in UI copy. Tabs start with the top search bar instead of an app bar; settings pages and a standalone loan detail use large flexible app bars that collapse on scroll. Section headers are title-large with a text-button action at 48px height. Loading uses the Expressive LoadingIndicator.
 
 ### Forms
 Creating or editing a movement or a loan is a full-screen form (M3 full-screen dialog pattern) on its own navigation destination (`transaction_form?id=`, `loan_form?id=`), opened from the FAB or rail header, from any movement row (Home, Movements, Search, Reports) and from a loan's edit action (in the Loans pane or on its own). It hides the navigation like any secondary destination.
-- **Top bar:** ✕ (labelled "Close") at the start, the title ("New Movement" / "Edit Movement", "New Loan" / "Edit Loan") and a filled Save at the end, always enabled. When editing, delete sits at the foot of the form as an error text button.
-- **In a pane:** on two-pane windows the Movements tab shows the same movement form as its editor pane (`embedded`): transparent on the contained pane, no ✕ (the list selection closes it), Save in its header. Choosing another row with unsaved edits asks "Discard changes?" first; saving or deleting returns the pane to its placeholder; folding carries the movement on in the full-screen form.
-- **Body:** the form's fields in a scrolling column on surface (Lavender Paper), capped at 640dp and centered on wide windows, with the window margin at the sides. The form pads itself above the keyboard (the activity resizes rather than pans), so the focused field scrolls into view and the top bar with Save stays on screen. A failed save is reported in error text above the fields, announced politely, and the form scrolls back to it.
+- **Top bar:** ✕ (labelled "Close") at the start, and the title ("New movement" / "Edit movement", "New loan" / "Edit loan").
+- **Save:** a full-width 56px filled button pinned at the bottom, right above the keyboard while typing, always enabled. On a short window (phone landscape) it goes to the top bar, because there it would leave no room for the fields. When editing, delete sits at the foot of the form as an error text button.
+- **In a pane:** on two-pane windows the Movements tab shows the same movement form as its editor pane (`embedded`): transparent on the contained pane, no ✕ (the list selection closes it). Choosing another row with unsaved edits asks "Discard changes?" first; saving or deleting returns the pane to its placeholder; folding carries the movement on in the full-screen form.
+- **Body:** the form's fields in a scrolling column on surface (Lavender Paper), capped at 640dp and centered on wide windows, with the window margin at the sides. The form pads itself above the keyboard (the activity resizes rather than pans), so the focused field scrolls into view and Save stays on screen. A failed save is reported in error text above the fields, announced politely, and the form scrolls back to it.
 - **Leaving:** Save and a confirmed delete return to where the form was opened, once. ✕ and system back close straight away when nothing changed (back then uses the predictive-back animation); after an edit they ask "Discard changes?" (Keep editing / Discard).
 - **Motion:** the form enters by rising an eighth of its height while fading in, and leaves the same way.
 
 ### Categories
 The Categories settings page opens with the **default category card**: a Panel (card tone, 28px corners, 20px padding) with the default's 56px badge (a circle with the category icon when there is none), a label-large "Default category" caption over its name in title-large ("None" in on-surface-variant), a tonal "Change" button and one line saying it is selected automatically on every new movement. "Change" opens a picker sheet: "None" and every category as a segmented group, the current one checked and its badge morphed to a circle; a tap picks and closes. Below the card, the categories as a segmented group (badge, name, description); a tap opens the category sheet. The page's own FAB is a standard FloatingActionButton with "+" only (labelled "New category"), with no extended text and no hide-on-scroll; the list ends with a spacer that clears it.
-- **Category sheet:** creating and editing a category is a ModalBottomSheet that opens fully expanded, not a full-screen form. Header: headline-small "New category" / "Edit category", and when editing a delete icon button that asks with the usual confirm-delete dialog. A centered 72px live badge with the name under it (the "Name" placeholder in on-surface-variant) springs in on the fast spatial spring and fades on the default effects spec whenever the icon or color changes, never while typing. A new category previews as a circle (it has no silhouette until saved), in the neutral fallback tone (surface-container-highest / on-surface-variant) on the automatic color or in its chosen color's pair; an edit shows its own silhouette and tone. Then the name (required) and description (optional) fields at 28px corners, a "Color" grid of the twelve 48px color tokens (the selected one checked and ringed; Default shows the tone the category would get on its own, neutral while it is new, so it reads as automatic) and an "Icon" grid whose selected token takes the category's tone. A full-width 56px "Create" / "Save" is pinned at the bottom above the keyboard while the fields scroll; it is disabled until there is a name. Swiping the sheet away discards the edits.
+- **Category sheet:** creating and editing a category is a ModalBottomSheet that opens fully expanded, not a full-screen form. Header: headline-small "New category" / "Edit category", and when editing a delete icon button that asks with the usual confirm-delete dialog. A centered 72px live badge with the name under it (the "Name" placeholder in on-surface-variant) springs in on the fast spatial spring and fades on the default effects spec whenever the icon or color changes, never while typing. A new category previews as a circle (it has no silhouette until saved), in the neutral fallback tone (surface-container-highest / on-surface-variant) on the automatic color or in its chosen color's pair; an edit shows its own silhouette and tone. Then the name (required) and description (optional) fields at 28px corners, a "Color" grid of the twelve 48px color tokens (the selected one checked and ringed; Default shows the tone the category would get on its own, neutral while it is new, so it reads as automatic) and an "Icon" grid whose selected token takes the category's tone. A full-width 56px "Create" / "Save" is pinned at the bottom above the keyboard while the fields scroll; without a name it marks the field and says what is missing. Swiping the sheet away discards the edits.
+
+### Card detail
+Under the used amount and the limit bar, one line per currency: its code, what is left of the statement with "Pay by" under it, and Pay (filled while something is due, tonal otherwise). Then three movements, the installment purchases, and the options at the foot (edit, use as default, archive, delete).
 
 ### Loans
-A loan's direction is always said in words, never as "expense" or "income": "I owe" / "Owed to me" on the form, "Left to pay" / "Left to collect" on cards, rows and detail, "Total Paid" / "Total Collected" in detail. The loans list opens with what is outstanding by direction ("You owe" / "Owed to you", never netted), as two connected tiles in the card tone with the amounts in Money Large. Progress shows what has been settled, so it stays primary and never turns red; overdue is carried by the status chip and the due-date line. Installments in detail use the same paid / open / overdue rule as Reports (`installmentState`): overdue rows sit on the error container with "Overdue since", and "Next payment" marks the first installment still ahead. Home lists loans as one-line rows (`LoanRow`); full cards live on the loans list, where paid-off loans fold into "Completed (n)".
+A loan's direction is always said in words, never as "expense" or "income": "I owe" / "Owed to me" on the form, "Left to pay" / "Left to collect" on cards, rows and detail, "Total Paid" / "Total Collected" in detail. The loans list opens with what is outstanding by direction ("You owe" / "Owed to you", never netted), as two connected tiles in the card tone with the amounts in Money Large. Progress shows what has been settled, so it stays primary and never turns red; overdue is carried by the status label and the due-date line. Installments in detail use the same paid / open / overdue rule as Reports (`installmentState`): overdue rows sit on the error container with "Overdue since", and "Next payment" marks the first installment still ahead. An account lists its loans as one-line rows (`LoanRow`); full cards live on the Loans tab, and Home has none, where paid-off loans fold into "Completed (n)".
 
 ### Budgets
-A budget's state is said by words and color together: under 80% of the limit it is primary with "left"; from 80% tertiary with a warning icon; from 100% the expense role with an alert icon and "over", never `error`. The bar (`BudgetLimitBar`) is flat, full from 100% on. What is scheduled ("committed") is a separate figure and a second, lighter segment after the spent one, never added to it; the month-end projection is the current pace plus what is committed. A budget's badge is always a circle in its chosen color, because the other silhouettes belong to categories. Home shows the three closest to their limit as a connected group, or one card inviting to create the first. The detail's chart draws spent as bars with a line at each month's own limit. In the movement form the budget of the chosen category is one line of text under the picker; it never blocks the save.
+A budget's state is said by words and color together: under 80% of the limit it is primary with "left"; from 80% tertiary with a warning icon; from 100% the expense role with an alert icon and "over", never `error`. The bar (`BudgetLimitBar`) is flat, full from 100% on. What is scheduled ("committed") is a separate figure and a second, hollow segment after the spent one, never added to it; the month-end projection is the current pace plus what is committed. A budget's badge is always a circle in its chosen color, because the other silhouettes belong to categories. Home shows the three closest to their limit as a connected group, or one card inviting to create the first. The detail's chart draws spent as bars with a line at each month's own limit. In the movement form the budget of the chosen category is one line of text under the picker; it never blocks the save.
 
 ### Reports
 The period selector is a connected toggle group where only the selected period is filled with primary; the period navigator under it is quiet (a surface-container-high pill for the date, plain icon buttons for previous and next). Two time scopes, never mixed: everything above the "Last 12 months" divider follows the period selector (summary with a one-line verdict, categories, spending pattern, largest expenses, installments due); everything below it always covers the last 12 months (cash flow, savings-rate ring, income/expense trend). Insights sit as one-line notes inside the section they explain, not in a card of their own. A trend with an empty half-window reads "Not enough history", never 0.0%. While the selected period is still in progress, "vs previous" compares the same number of elapsed days of the previous period and says so ("vs same point last month"); a partial period is never set against a full one. On wide layouts the period sections are split between two columns by measured height, so the columns end level. The Daily view drops shares, rankings and day-over-day changes and lists the day's movements instead. Yearly shows net per month as diverging bars (saved above the line, overspent below), so it never repeats the 12-month cash flow. The summary label carries the direction ("Net Savings" or "Overspent"). Installments never add money the user owes to money owed to them: "To pay" and "To collect" stay separate, and progress is a count of installments, one pill each, coloured by its own state (paid, open, overdue). Unpaid installments are listed once per loan ("3 open · 2 overdue since Oct 1"). A focused category offers "See <category> movements", which opens the Movements tab filtered to that category and the period on screen. The savings ring is captioned with what it measures, and the trend values say what they compare. Inside a section, stats are plain label/value pairs, not nested tiles.
@@ -382,9 +358,9 @@ The period selector is a connected toggle group where only the selected period i
 De-emphasised series (unselected months or days) are mixed toward the card surface, never made transparent, so income and expense keep their hue in dark theme.
 
 Charts grow in on the slow spatial spring (or appear at once when animations are off), and you tap or drag them to inspect a value; the readout above the plot shows the value being inspected.
-- **Cash flow:** paired round-topped income/expense bars per month in their money roles, on a compact-labelled axis (`$2.5k`) with a solid baseline and dashed outline-variant guides. The inspected month sits on a surface-container-highest column, and the other months drop to 42% strength.
-- **Spending pattern:** expense per day as round-topped cochineal bars with a dashed daily-average line and its value in a pill. Days that have not happened yet show as 3px stubs.
-- **Expenses by category:** a donut ranked in a single primary hue (largest slice darkest, stepping toward the surface; "Other" in outline) with the total in its hole. Below it, a ranked legend where each category keeps its shape badge and name, so hue never carries identity alone. The top five categories show and the rest fold into "Other".
+- **Cash flow:** paired round-topped income/expense bars per month in their money roles, on a compact-labelled axis (`$2.5k`) with a solid baseline and dashed outline-variant guides. The inspected month sits on a surface-container-highest column, and the other months take the `mutedOn` tone.
+- **Spending pattern:** expense per day as round-topped cochineal bars with a dashed daily-average line and its value in a pill. Days that have not happened yet show as 3px stubs. One or two days far above the rest (`chartCap`) are cut by a slanted gap with their amount on top, so the other days keep their shape.
+- **Expenses by category:** a donut from the largest slice to the smallest, each in its category's own color (`Category.chartColor()`: the hue of its badge at 3:1 with the card; "Other" in outline) with the total in its hole. Below it, a ranked legend in the same colors where each category keeps its shape badge and name, so hue never carries identity alone. Any other chart by category uses the same colors. The top seven categories show and the rest fold into "Other".
 
 ### Motion
 MaterialExpressiveTheme with the expressive motion scheme. Fast spatial springs for touch feedback (badge morph), slow spatial for data (proportion bar, loan progress, category bars), default effects for color changes, fast effects for exits. Lock and onboarding screens check Remove-animations and drop their decorative motion.
@@ -411,6 +387,23 @@ MaterialExpressiveTheme with the expressive motion scheme. Fast spatial springs 
 - **Don't** hard-code hex colors in screens or view models; all color lives in the theme.
 - **Don't** set money in Roboto body or title styles, or let amounts clip at large font scales; auto-size them.
 
+## New Screen Recipe
+
+Start here for any new screen, then go through the Review Checklist. Pick the kind of screen and use its pieces; if none fits, extend a shared component instead of drawing a new one.
+
+| Kind | Top | Content, in this order | Bottom |
+|---|---|---|---|
+| Tab | `AppSearchBar` with one trailing action | summary, then the list | navigation bar and its floating button |
+| List page | `PageTopBar` with back | summary, active items, archived ones folded | one extended floating button to create |
+| Detail | `PageTopBar`; `EditAction`, `PageAction`, `DeleteAction` | the number, three latest movements, what hangs from it, its options | floating button: one action extended, several in `ActionFabMenu` with `createActions` |
+| Form | `FullScreenForm`: ✕ and the title | the amount alone in its box, then account and currency as rows, then the rest | Save, above the keyboard |
+| Quick choice or small edit | `ModalBottomSheet` with `SheetHeader` | the options or fields | its button |
+
+Before drawing it, answer three questions:
+1. **What does the user come here to do?** That is the one main action and it goes at the bottom. The rest goes in the top bar or at the foot of the content.
+2. **Does another screen already do this?** Then it has the same name, icon, order and place here.
+3. **Can it be tapped?** If so it looks like a button, a row with an arrow or a chip. If not, it is plain text with its icon or label.
+
 ## Review Checklist
 
 Every new or changed screen is checked against these before its PR. Each rule comes from a defect that shipped once.
@@ -425,3 +418,42 @@ Every new or changed screen is checked against these before its PR. Each rule co
 - **The Signed Debt Rule.** Money owed carries "−" wherever it sits beside money the user has.
 - **The Likely Choice Rule.** Pickers of the user's own items start with the ones used last, and the current choice is in view when they open.
 - **The Point Of View Rule.** Copy takes the user's side: a card's installments are "pending", never "to collect".
+- **The Thumb Rule.** What the user comes to do is at the bottom of the screen: Save, the floating button, the navigation. The top bar is for what is done now and then.
+- **The No Hidden Menu Rule.** Edit, adjust, archive and delete are direct icon buttons in the detail's top bar (`EditAction`, `PageAction`, `DeleteAction`, in that order, delete last and always confirmed), never behind "⋮". A card's adjust button opens one sheet with a field per currency. A screen with more actions than that puts them in one floating menu (`ActionFabMenu`), the most used nearest the button, without repeating a button already on screen such as Pay.
+- **The Same Place Rule.** Creating something always starts from the floating button, never from a button among the content, and its menu comes from `createActions`: same names, icons and order on every screen (movement, transfer, loan). `DesignRulesTest` fails on a "⋮" menu or on a floating menu built by hand. The exceptions are an empty state, which may offer its first step, and the accounts list beside an open account, whose pane already has the floating button.
+- **The Chips Are For Tapping Rule.** A chip filters, picks or removes. A state or a fact (overdue, default, the account of a loan) is an icon with text or a label with its value, with no container behind it. A control that opens a picker looks like a row with its value and an arrow.
+
+### Visual Hierarchy
+- **The One Main Action Rule.** A screen has one main action, the thing done most often (pay a card, transfer, save), and it is the one that stands out. Two different actions that look equal side by side mean neither was chosen.
+- **The Quiet Attention Rule.** Marigold marks a state on its label, never on a whole row: a row that shouts hides the amounts next to it.
+- **The Content First Rule.** A summary tile is as tall as its text. On a phone, Home's first screen shows the balance, the accounts and the start of the next section.
+- **The Named Majority Rule.** "Other" must not be the largest slice by design: show enough categories for it to be a remainder.
+- **The Short Preview Rule.** Home and an account's detail show three movements (`RECENT_MOVEMENTS`) and a link to the rest. A detail goes: the number, its latest movements, what hangs from it (loans, installments), its options.
+- **The Edge To Edge Rule.** A row that scrolls sideways runs over the page margin (`Modifier.bleed`), with the margin as its content padding, so nothing is cut in mid-air.
+- **The Readable Scale Rule.** One outlier never flattens a chart. Cut the bar, mark the cut and write its value.
+
+### Consistency
+
+**The One Date Rule.** Every date and time on screen comes from `DateFormats`, which keeps the order of the user's language ("30 dic", "Dec 30"). Never write a pattern in a screen. `DesignRulesTest` fails when one appears.
+
+**The Sentence Case Rule.** Titles, buttons and labels capitalize only the first word and proper names, in every language. A new proper name goes in the list in `DesignRulesTest`. Labels agree in gender with what they name ("Todas" for categories and accounts).
+
+**The One Title Rule.** A page opened from another one uses `PageTopBar`: a large title that collapses on scroll. Only full-screen forms and screens that host two panes use a small bar.
+
+**The Shared Control Rule.** The same job uses the same component: `PeriodSwitcher` or `MonthSwitcher` to move through time, `ExtendedFloatingActionButton` in its default size for a page's labelled action. If a shared component falls short, extend it instead of drawing a second one.
+
+**The Category Icon Rule.** A category always comes with its icon: in lists, pickers, filters and legends. In a filter chip the icon stays beside the name and the check goes at the end.
+
+**The Answering Button Rule.** A form's save button is never disabled. Pressing it with something missing marks the field, says what it needs and brings it into view.
+
+### Accessibility
+
+**The Measured Contrast Rule.** Text needs 4.5:1 with its background and a graphic that carries meaning needs 3:1, in the six schemes. `ContrastTest` measures every pair: a new pair goes in the test before it goes on a screen. Never soften text with alpha; use `on-surface-variant`. Soften a chart color with `mutedOn`, which stops where it would stop being visible.
+
+**The Shape Before Shade Rule.** Two states of the same thing differ by shape, sign, icon or text, not only by tone: committed spending is hollow, spent is solid. A progress track is quiet on purpose, so a dot marks its end and the value is written beside it.
+
+**The Named Choice Rule.** Every icon and color a user can pick has a name in each language that says what it shows ("Carrito", "Rojo"), never an internal key or a number. `ChoiceNamesTest` fails when one is missing or repeated.
+
+**The Large Font Rule.** At 130% font size no name, time or amount is cut. Names the user wrote get two lines, a pair that doesn't fit side by side wraps (`FlowRow`), and a fixed height scales with the font. Check the screen at 130% before opening the PR.
+
+**The 48dp Rule.** Everything that can be tapped measures at least 48 by 48dp, including small icons and chips.

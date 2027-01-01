@@ -2,6 +2,11 @@
 
 package com.boxdev.boxwallet.ui.screens.transaction
 
+import java.util.Currency
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.UnfoldMore
+import com.boxdev.boxwallet.ui.components.ValueRow
+import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,24 +77,16 @@ import com.boxdev.boxwallet.ui.components.groupShape
 import com.boxdev.boxwallet.ui.components.rememberDateTimePickerState
 import com.boxdev.boxwallet.ui.components.trendIcon
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -151,7 +148,7 @@ fun TransactionFormScreen(
             Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
             return@FullScreenForm
         }
-        // Above the fields so a failed save from the top bar is reported where the eye already is.
+        // Above the fields so a failed save is reported at the top, where the form scrolls back to.
         formState.error?.let { TransactionFormErrorText(it) }
         TransactionFormFields(viewModel)
     }
@@ -207,17 +204,14 @@ private fun TransactionFormFields(
             kind = amountKind(formState.type == TransactionType.INCOME),
             isError = formState.error != null && formState.amount.isEmpty(),
             autoFocus = !formState.isEditing,
-            currencyCode = formState.currency.currencyCode,
-            onCurrencyClick = { showCurrencyPicker = true },
-            // With a single account the form stays as it was before accounts: no chip.
-            accountChip = if (formState.accounts.size > 1) {
-                {
-                    AccountChip(
-                        formState.accounts.firstOrNull { it.id == formState.accountId },
-                        formState.accounts,
-                    ) { showAccountPicker = true }
-                }
-            } else null,
+        )
+
+        AccountAndCurrencyRows(
+            account = formState.accounts.firstOrNull { it.id == formState.accountId },
+            accounts = formState.accounts,
+            currency = formState.currency,
+            onPickAccount = { showAccountPicker = true },
+            onPickCurrency = { showCurrencyPicker = true },
         )
 
         val accountCurrency = formState.accountCurrency
@@ -308,8 +302,7 @@ private fun TransactionFormFields(
                         stringResource(
                             R.string.transaction_installments_preview,
                             currencyFormatter.format(it.perClosing),
-                            remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
-                                .format(it.firstClosing),
+                            it.firstClosing.format(DateFormats.mediumDate),
                         )
                     },
                 )
@@ -397,28 +390,39 @@ private fun BudgetHint(progress: BudgetProgress) {
     )
 }
 
-/** The movement's account as a quiet button beside the currency: its icon and [accountLabel]. */
+/**
+ * Where the money moves and in which currency, as rows under the amount. With a single account there is nothing to
+ * choose, so only the currency shows; without [onPickCurrency] the currency comes from the account and is read-only.
+ */
 @Composable
-internal fun AccountChip(account: Account?, accounts: List<Account>, onClick: () -> Unit) {
-    val name = account?.let { a -> accountLabel(a, accounts.firstOrNull { it.id == a.parentAccountId }) }
-        ?: stringResource(R.string.transaction_account_label)
-    val description = stringResource(R.string.transaction_account_chip_description, name)
-    FilledTonalButton(
-        onClick = onClick,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
-        modifier = Modifier.semantics { contentDescription = description },
-    ) {
-        Icon(
-            account?.let { accountIcon(it.icon) } ?: Icons.Outlined.AccountBalanceWallet,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
+internal fun AccountAndCurrencyRows(
+    account: Account?,
+    accounts: List<Account>,
+    currency: Currency,
+    onPickAccount: () -> Unit,
+    onPickCurrency: (() -> Unit)?,
+) {
+    val choosesAccount = accounts.size > 1
+    val count = if (choosesAccount) 2 else 1
+    OptionGroup {
+        if (choosesAccount) {
+            ValueRow(
+                shape = groupShape(0, count),
+                icon = account?.let { accountIcon(it.icon) } ?: Icons.Outlined.AccountBalanceWallet,
+                label = stringResource(R.string.transaction_account_label),
+                value = account?.let { a -> accountLabel(a, accounts.firstOrNull { it.id == a.parentAccountId }) }.orEmpty(),
+                onClick = onPickAccount,
+                trailingIcon = Icons.Outlined.UnfoldMore,
+            )
+        }
+        ValueRow(
+            shape = groupShape(count - 1, count),
+            icon = Icons.Outlined.Payments,
+            label = stringResource(R.string.account_currency_label),
+            value = currency.currencyCode,
+            onClick = onPickCurrency,
+            trailingIcon = Icons.Outlined.UnfoldMore.takeIf { onPickCurrency != null },
         )
-        Spacer(Modifier.width(8.dp))
-        Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
     }
 }
 
@@ -460,14 +464,14 @@ internal fun AccountPickerSheet(
                             Text(
                                 accountLabel(account, account.parentAccountId?.let(byId::get)),
                                 style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 "${account.currency.currencyCode} · ${CurrencyCatalog.displayName(account.currency, locale)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }

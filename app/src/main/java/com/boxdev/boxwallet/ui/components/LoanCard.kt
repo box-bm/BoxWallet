@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,6 @@ import com.boxdev.boxwallet.domain.model.Loan
 import com.boxdev.boxwallet.domain.model.LoanType
 import com.boxdev.boxwallet.ui.theme.BoxTheme
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
-import java.time.format.DateTimeFormatter
 
 /**
  * A loan at a glance: who/what, what is left, a wavy progress line that settles flat when paid off,
@@ -93,12 +93,12 @@ fun LoanCard(
                             text = loan.description,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
-                LoanStatusChip(status = status)
+                LoanStatusLabel(status)
             }
 
             Row(verticalAlignment = Alignment.Bottom) {
@@ -126,7 +126,7 @@ fun LoanCard(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth(),
                 color = status.accent(),
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                 amplitude = { p -> if (status == LoanStatus.PAID) 0f else WavyProgressIndicatorDefaults.indicatorAmplitude(p) },
             )
 
@@ -159,8 +159,8 @@ fun LoanRow(
     selected: Boolean = false,
     onClick: () -> Unit = {},
 ) {
-    // Short "Oct 1" dates, as in Reports, so the line fits beside the amount.
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM d", java.util.Locale.getDefault()) }
+    // Short dates so the line fits beside the amount.
+    val dateFormatter = DateFormats.shortDay(withYear = false)
     val status = loan.status(LocalDate.now())
     val isIncome = loan.loanType == LoanType.INCOME
     val (badgeContainer, badgeContent) = directionColors(isIncome)
@@ -202,7 +202,7 @@ fun LoanRow(
             Text(
                 line,
                 color = if (status == LoanStatus.OVERDUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         },
@@ -226,6 +226,6 @@ fun LoanRow(
             }
         },
     ) {
-        Text(loan.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(loan.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

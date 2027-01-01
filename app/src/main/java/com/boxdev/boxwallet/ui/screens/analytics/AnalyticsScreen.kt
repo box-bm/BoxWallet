@@ -2,6 +2,9 @@
 
 package com.boxdev.boxwallet.ui.screens.analytics
 
+import com.boxdev.boxwallet.ui.theme.progressTrack
+import com.boxdev.boxwallet.util.DateFormats
+import com.boxdev.boxwallet.ui.components.PeriodSwitcher
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.boxdev.boxwallet.ui.components.LocalDateDialog
@@ -133,7 +136,6 @@ import com.boxdev.boxwallet.util.rememberCurrencyFormatter
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -224,14 +226,19 @@ fun AnalyticsScreen(
                         }
                     },
                 )
-                PeriodNavigator(
+                PeriodSwitcher(
                     label = uiState.periodLabel,
-                    canGoForward = uiState.periodOffset < 0,
-                    showToday = uiState.periodOffset != 0,
-                    onBack = { viewModel.navigatePeriod(-1) },
-                    onForward = { viewModel.navigatePeriod(1) },
-                    onToday = { viewModel.setPeriodOffset(0) },
+                    onPrevious = { viewModel.navigatePeriod(-1) },
+                    onNext = { viewModel.navigatePeriod(1) },
+                    hasNext = uiState.periodOffset < 0,
                     onLabelClick = { showPicker = true },
+                    extra = {
+                        if (uiState.periodOffset != 0) {
+                            IconButton(onClick = { viewModel.setPeriodOffset(0) }, modifier = Modifier.size(56.dp)) {
+                                Icon(Icons.Outlined.Today, contentDescription = stringResource(R.string.analytics_today))
+                            }
+                        }
+                    },
                 )
             }
         }
@@ -491,7 +498,7 @@ private fun PeriodSummary(state: AnalyticsUiState) {
 @Composable
 private fun SummaryStat(label: String, value: String) {
     Column {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Text(value, style = BoxTheme.moneyType.small, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
@@ -521,7 +528,7 @@ private fun FlowAmount(
                 Text(
                     stringResource(R.string.analytics_no_previous),
                     style = MaterialTheme.typography.labelSmall,
-                    color = content.copy(alpha = 0.75f),
+                    color = content,
                 )
             } else {
                 // Wraps instead of truncating at large font scales.
@@ -684,7 +691,7 @@ private fun HealthSection(
                         progress = { progress },
                         modifier = Modifier.size(96.dp),
                         color = ringColor,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                     )
                     Text(
                         "%.0f%%".format(rate),
@@ -745,7 +752,7 @@ private fun ExportRangeSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val today = LocalDate.now()
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM d, yyyy") }
+    val dateFormatter = remember { DateFormats.mediumDate }
 
     var startDate by remember { mutableStateOf(today.minusMonths(1)) }
     var endDate by remember { mutableStateOf(today) }
@@ -1020,48 +1027,6 @@ private fun YearPickerDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
-}
-
-@Composable
-private fun PeriodNavigator(
-    label: String,
-    canGoForward: Boolean,
-    showToday: Boolean,
-    onBack: () -> Unit,
-    onForward: () -> Unit,
-    onToday: () -> Unit,
-    onLabelClick: () -> Unit = {}
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Quiet controls: only the selected period above carries a primary fill.
-        IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
-            Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.analytics_previous_period))
-        }
-        FilledTonalButton(
-            onClick = onLabelClick,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            modifier = Modifier.weight(1f).height(56.dp),
-        ) {
-            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (showToday) {
-            IconButton(onClick = onToday, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Outlined.Today, contentDescription = stringResource(R.string.analytics_today))
-            }
-        }
-        IconButton(onClick = onForward, enabled = canGoForward, modifier = Modifier.size(56.dp)) {
-            Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.analytics_next_period))
-        }
-    }
 }
 
 @Composable

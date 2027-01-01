@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.util.DateFormats
+import com.boxdev.boxwallet.ui.screens.analytics.chartCap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -38,13 +40,13 @@ import com.boxdev.boxwallet.ui.components.AmountText
 import com.boxdev.boxwallet.ui.screens.analytics.DailySpend
 import com.boxdev.boxwallet.ui.theme.BoxTheme
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
 /**
  * Expense per day across the period as round-topped bars, with a dashed line at the daily
- * average. Days that have not happened yet show as empty stubs. Tap or drag to inspect a day.
+ * average. Days that have not happened yet show as empty stubs. One or two days far above the rest are cut by a gap
+ * with their amount on top, so the others keep their shape. Tap or drag to inspect a day.
  */
 @Composable
 fun SpendingPatternChart(
@@ -59,6 +61,7 @@ fun SpendingPatternChart(
     val expense = BoxTheme.money.expense
     val expenseMuted = mutedOnCard(expense)
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val breakColor = BoxTheme.cardColor
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val avgColor = MaterialTheme.colorScheme.onSurfaceVariant
     val pillColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -69,13 +72,12 @@ fun SpendingPatternChart(
     val nextLabel = stringResource(R.string.chart_a11y_next)
     val formatter = rememberCurrencyFormatter()
     val reveal = rememberChartReveal(data)
-    val dayFormatter = remember { DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault()) }
     val point = data[selected]
-    val dayLabel = point.date.format(dayFormatter).replaceFirstChar { it.titlecase() }
+    val dayLabel = DateFormats.dayLabel(point.date)
     val avgText = stringResource(R.string.analytics_average_short, formatter.formatMainCompact(average))
     val weekly = data.size <= 7
 
-    val axisMax = niceCeiling(formatter.plotValue(maxOf(data.maxOf { it.amount }, average)))
+    val axisMax = niceCeiling(formatter.plotValue(maxOf(chartCap(data.map { it.amount }) ?: data.maxOf { it.amount }, average)))
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -115,6 +117,7 @@ fun SpendingPatternChart(
 
             drawLine(gridColor, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
 
+            var labelEnd = 0f
             data.forEachIndexed { i, d ->
                 val x = slot * i + (slot - barW) / 2f
                 val isSelected = i == selected
@@ -127,7 +130,21 @@ fun SpendingPatternChart(
                     )
                 } else {
                     val color = if (isSelected) expense else expenseMuted
-                    drawTopRoundedBar(color, x, baseline, barW, (h(formatter.plotValue(d.amount)) * reveal()).coerceAtLeast(stub))
+                    val value = formatter.plotValue(d.amount)
+                    val cutBar = value > axisMax
+                    drawTopRoundedBar(color, x, baseline, barW, (h(minOf(value, axisMax)) * reveal()).coerceAtLeast(stub))
+                    if (cutBar) {
+                        // Two slanted strokes of the card's color read as a break in the bar.
+                        val gapY = topPad + plotH * 0.18f
+                        drawLine(breakColor, Offset(x - 2f, gapY + 4.dp.toPx()), Offset(x + barW + 2f, gapY - 4.dp.toPx()), strokeWidth = 4.dp.toPx())
+                        val label = measurer.measure(formatter.formatMainCompact(d.amount), selectedAxisStyle)
+                        val lx = (x + barW / 2f - label.size.width / 2f).coerceIn(0f, size.width - label.size.width)
+                        // Two cut days side by side: only the first label that fits is drawn.
+                        if (lx >= labelEnd) {
+                            drawText(label, topLeft = Offset(lx, topPad - label.size.height - 2.dp.toPx()))
+                            labelEnd = lx + label.size.width + 4.dp.toPx()
+                        }
+                    }
                 }
             }
 

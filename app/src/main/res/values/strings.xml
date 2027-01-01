@@ -8,21 +8,20 @@
     <string name="nav_transactions">Movements</string>
 
     <!-- FAB Menu -->
-    <string name="fab_add_transaction">Add Movement</string>
-    <string name="fab_add_loan">Add Loan</string>
+    <string name="fab_add_transaction">New movement</string>
+    <string name="fab_add_loan">New loan</string>
     <string name="fab_add_transfer">Transfer</string>
     <string name="fab_receipt_icon">Receipt icon</string>
-    <string name="fab_credit_card_icon">Credit Card icon</string>
+    <string name="fab_credit_card_icon">Credit card icon</string>
 
     <!-- Home Screen -->
     <string name="home_analytics">Reports</string>
-    <string name="home_recent_transactions">Recent Movements</string>
+    <string name="home_recent_transactions">Recent movements</string>
     <string name="home_see_all">See all</string>
     <string name="home_no_transactions">No movements yet</string>
-    <string name="home_active_loans">Active Loans</string>
 
     <!-- Summary Card -->
-    <string name="summary_total_balance">Total Balance</string>
+    <string name="summary_total_balance">Total balance</string>
     <string name="summary_income_icon">Income icon</string>
     <string name="summary_income">Income</string>
     <string name="summary_expense_icon">Expense icon</string>
@@ -32,8 +31,8 @@
     <string name="transaction_has_reminder">Has reminder</string>
 
     <!-- Transaction Form -->
-    <string name="transaction_edit_title">Edit Movement</string>
-    <string name="transaction_new_title">New Movement</string>
+    <string name="transaction_edit_title">Edit movement</string>
+    <string name="transaction_new_title">New movement</string>
     <string name="transaction_type_expense">Expense</string>
     <string name="transaction_adjustment">Balance adjustment</string>
     <string name="loan_movement_lent_to">Loan to %s</string>
@@ -51,53 +50,52 @@
     <string name="transaction_date_label">Date</string>
     <string name="transaction_cleared">Cleared</string>
     <string name="transaction_reminder">Reminder</string>
-    <string name="transaction_reminder_date">Reminder Date</string>
+    <string name="transaction_reminder_date">Reminder date</string>
     <string name="transaction_reminder_before">Remind before</string>
     <string name="transaction_reminder_select">Select duration</string>
     <string name="transaction_time_label">Time</string>
-    <string name="transaction_select_time">Select Time</string>
+    <string name="transaction_select_time">Select time</string>
     <string name="transaction_recurring">Recurring</string>
     <string name="transaction_frequency_label">Frequency</string>
     <string name="transaction_frequency_placeholder">Select frequency</string>
     <string name="transaction_every_n_months">Every N months</string>
-    <string name="transaction_delete_title">Delete Movement</string>
+    <string name="transaction_delete_title">Delete movement</string>
     <string name="transaction_delete_message">Are you sure? This cannot be undone.</string>
 
     <!-- Loan Form -->
-    <string name="loan_edit_title">Edit Loan</string>
-    <string name="loan_new_title">New Loan</string>
-    <string name="loan_name_label">Loan Name *</string>
+    <string name="loan_edit_title">Edit loan</string>
+    <string name="loan_new_title">New loan</string>
+    <string name="loan_name_label">Loan name *</string>
     <string name="loan_name_placeholder">e.g. Car loan, Mortgage</string>
-    <string name="loan_total_amount_label">Total Amount *</string>
+    <string name="loan_total_amount_label">Total amount *</string>
     <string name="loan_installments_label">Installments *</string>
     <string name="loan_each_installment">Each installment: %1$s (%2$s)</string>
-    <string name="loan_start_date">Start Date</string>
-    <string name="loan_delete_title">Delete Loan</string>
+    <string name="loan_start_date">Start date</string>
+    <string name="loan_delete_title">Delete loan</string>
     <string name="loan_delete_message">This will also delete the loan\'s disbursement and all its payments. This cannot be undone.</string>
-    <string name="loan_currency_from_account">Currency: %1$s, set by the account.</string>
     <string name="loan_plan_switch">Pay in installments</string>
     <string name="loan_plan_switch_supporting">Split it into scheduled installments</string>
     <string name="loan_first_due">First installment</string>
     <string name="loan_expected_date">Expected date</string>
     <string name="loan_expected_date_none">None</string>
     <string name="loan_expected_date_clear">Clear expected date</string>
-    <string name="loan_delete_button">Delete Loan</string>
+    <string name="loan_delete_button">Delete loan</string>
 
     <!-- Loan Card -->
 
     <!-- Loan Detail Screen -->
-    <string name="loan_detail_title">Loan Detail</string>
-    <string name="loan_detail_edit">Edit Loan</string>
+    <string name="loan_detail_title">Loan detail</string>
+    <string name="loan_detail_edit">Edit loan</string>
     <string name="loan_not_found">Loan not found</string>
-    <string name="loan_total_amount">Total Amount</string>
-    <string name="loan_next_payment">Next Payment</string>
-    <string name="loan_detail_start_date">Start Date</string>
+    <string name="loan_total_amount">Total amount</string>
+    <string name="loan_next_payment">Next payment</string>
+    <string name="loan_detail_start_date">Start date</string>
+    <string name="loan_direction">Direction</string>
     <string name="loan_installments_section">Installments</string>
     <string name="loan_installment_number">Installment #%1$d</string>
     <string name="loan_mark_as_paid">Mark as paid</string>
-    <string name="loan_total_paid">Total Paid</string>
+    <string name="loan_total_paid">Total paid</string>
     <string name="loan_overdue">Overdue</string>
-    <string name="loan_status_active">Active</string>
     <string name="loan_status_paid">Paid</string>
 
     <!-- Transactions List Screen -->
@@ -110,11 +108,12 @@
     <string name="transactions_upcoming">Upcoming</string>
     <string name="transactions_until_today">Until today</string>
     <string name="transactions_filter_all">All</string>
+    <string name="filter_all_feminine">All</string>
     <string name="transactions_filter_sort">Sort</string>
     <string name="transactions_filter_latest">Latest</string>
     <string name="transactions_filter_oldest">Oldest</string>
     <string name="transactions_filter_highest">Highest</string>
-    <string name="transactions_filter_recurring_only">Recurring Only</string>
+    <string name="transactions_filter_recurring_only">Recurring only</string>
 
     <!-- Loans Screen -->
     <string name="loans_no_loans">No loans yet</string>
@@ -123,66 +122,66 @@
 
     <!-- Reports Screen -->
     <string name="analytics_months">%1$d months</string>
-    <string name="analytics_expenses_by_category">Expenses by Category</string>
+    <string name="analytics_expenses_by_category">Expenses by category</string>
     <string name="analytics_no_category_data">No category data available</string>
-    <string name="analytics_period_summary">Period Summary</string>
-    <string name="analytics_total_income">Total Income</string>
-    <string name="analytics_total_expense">Total Expense</string>
-    <string name="analytics_avg_monthly_income">Avg. Monthly Income</string>
-    <string name="analytics_avg_monthly_expense">Avg. Monthly Expense</string>
-    <string name="analytics_net_savings">Net Savings</string>
-    <string name="analytics_monthly_breakdown">Monthly Breakdown</string>
-    <string name="analytics_expense_projection">Expense Projection</string>
+    <string name="analytics_period_summary">Period summary</string>
+    <string name="analytics_total_income">Total income</string>
+    <string name="analytics_total_expense">Total expense</string>
+    <string name="analytics_avg_monthly_income">Avg. monthly income</string>
+    <string name="analytics_avg_monthly_expense">Avg. monthly expense</string>
+    <string name="analytics_net_savings">Net savings</string>
+    <string name="analytics_monthly_breakdown">Monthly breakdown</string>
+    <string name="analytics_expense_projection">Expense projection</string>
     <string name="analytics_insufficient_data">Insufficient data for projection</string>
-    <string name="analytics_balance_trend">Balance Trend</string>
+    <string name="analytics_balance_trend">Balance trend</string>
     <string name="analytics_balance_increasing">Balance increasing</string>
     <string name="analytics_balance_decreasing">Balance decreasing</string>
     <string name="analytics_no_trend_data">No trend data available</string>
-    <string name="analytics_financial_health">Financial Health</string>
-    <string name="analytics_savings_rate">Savings Rate</string>
-    <string name="analytics_daily_spending">Daily Spending</string>
-    <string name="analytics_income_trend">Income Trend</string>
-    <string name="analytics_expense_trend">Expense Trend</string>
+    <string name="analytics_financial_health">Financial health</string>
+    <string name="analytics_savings_rate">Savings rate</string>
+    <string name="analytics_daily_spending">Daily spending</string>
+    <string name="analytics_income_trend">Income trend</string>
+    <string name="analytics_expense_trend">Expense trend</string>
     <string name="analytics_net_label">Net: %1$s</string>
     <string name="analytics_income_label">Income</string>
     <string name="analytics_expense_label">Expense</string>
     <string name="analytics_uncategorized">Uncategorized</string>
     <string name="analytics_export_error">Error exporting: %1$s</string>
-    <string name="analytics_insight_excellent_savings_title">Excellent Savings!</string>
+    <string name="analytics_insight_excellent_savings_title">Excellent savings!</string>
     <string name="analytics_insight_excellent_savings_msg">You\'re saving %1$s%% of your income. Keep it up!</string>
-    <string name="analytics_insight_good_savings_title">Good Savings Rate</string>
+    <string name="analytics_insight_good_savings_title">Good savings rate</string>
     <string name="analytics_insight_good_savings_msg">You\'re saving %1$s%% of your income. Consider increasing to 20%%.</string>
-    <string name="analytics_insight_low_savings_title">Low Savings Rate</string>
+    <string name="analytics_insight_low_savings_title">Low savings rate</string>
     <string name="analytics_insight_low_savings_msg">Only %1$s%% saved. Try to reduce expenses.</string>
-    <string name="analytics_insight_overspending_title">Spending More Than Earning</string>
+    <string name="analytics_insight_overspending_title">Spending more than earning</string>
     <string name="analytics_insight_overspending_msg">You\'re spending more than you earn. Review your budget immediately.</string>
-    <string name="analytics_insight_rising_expenses_title">Rising Expenses</string>
+    <string name="analytics_insight_rising_expenses_title">Rising expenses</string>
     <string name="analytics_insight_rising_expenses_msg">Your expenses increased by %1$s%%. Monitor your spending.</string>
-    <string name="analytics_insight_reduced_spending_title">Reduced Spending</string>
+    <string name="analytics_insight_reduced_spending_title">Reduced spending</string>
     <string name="analytics_insight_reduced_spending_msg">Great job! Expenses decreased by %1$s%%.</string>
-    <string name="analytics_insight_income_growth_title">Income Growth</string>
+    <string name="analytics_insight_income_growth_title">Income growth</string>
     <string name="analytics_insight_income_growth_msg">Your income increased by %1$s%%!</string>
-    <string name="analytics_insight_declining_income_title">Declining Income</string>
+    <string name="analytics_insight_declining_income_title">Declining income</string>
     <string name="analytics_insight_declining_income_msg">Income decreased by %1$s%%. Consider new income sources.</string>
-    <string name="analytics_insight_concentrated_title">Concentrated Spending</string>
+    <string name="analytics_insight_concentrated_title">Concentrated spending</string>
     <string name="analytics_insight_concentrated_msg">%1$s accounts for %2$s%% of expenses.</string>
-    <string name="analytics_insight_burn_rate_title">Burn Rate Alert</string>
+    <string name="analytics_insight_burn_rate_title">Burn rate alert</string>
     <string name="analytics_insight_burn_rate_msg">At current rate, funds depleted in %1$d days.</string>
     <string name="analytics_frequency_label">Frequency</string>
     <string name="analytics_frequency_daily">Daily</string>
     <string name="analytics_frequency_weekly">Weekly</string>
     <string name="analytics_frequency_monthly">Monthly</string>
     <string name="analytics_frequency_yearly">Yearly</string>
-    <string name="analytics_select_month">Select Month</string>
-    <string name="analytics_select_year">Select Year</string>
+    <string name="analytics_select_month">Select month</string>
+    <string name="analytics_select_year">Select year</string>
     <string name="analytics_month">Month</string>
     <string name="analytics_year">Year</string>
-    <string name="analytics_income_vs_expense">Income vs Expense</string>
-    <string name="analytics_monthly_trend">Monthly Trend</string>
+    <string name="analytics_income_vs_expense">Income vs expense</string>
+    <string name="analytics_monthly_trend">Monthly trend</string>
     <string name="analytics_no_data">No data for this period</string>
     <string name="analytics_today">Today</string>
-    <string name="analytics_export_report">Export Report</string>
-    <string name="analytics_export_generate">Generate Report</string>
+    <string name="analytics_export_report">Export report</string>
+    <string name="analytics_export_generate">Generate report</string>
     <string name="analytics_export_share">Share report</string>
     <string name="analytics_export_quick_range">Quick range</string>
     <string name="analytics_export_preset_7d">7 days</string>
@@ -197,41 +196,41 @@
     <string name="settings_select_hint">Choose a section</string>
     <string name="settings_preferences_section">Preferences</string>
     <string name="settings_categories_section">Categories</string>
-    <string name="settings_categories_title">Manage Categories</string>
+    <string name="settings_categories_title">Manage categories</string>
     <string name="settings_categories_subtitle">Organize your movement categories</string>
     <string name="settings_appearance_section">Appearance</string>
-    <string name="settings_theme_title">Theme Customization</string>
+    <string name="settings_theme_title">Theme customization</string>
     <string name="settings_theme_subtitle">Change app colors and dark mode</string>
     <string name="settings_security_section">Security</string>
-    <string name="settings_app_lock_title">App Lock</string>
+    <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_available">Require fingerprint or device credentials on open</string>
     <string name="settings_app_lock_unavailable">No biometric or screen lock configured on this device</string>
     <string name="settings_data_section">Data</string>
-    <string name="settings_backup_title">Backup &amp; Restore</string>
+    <string name="settings_backup_title">Backup &amp; restore</string>
     <string name="settings_backup_subtitle">Save and restore your data</string>
-    <string name="settings_data_management_section">Data Management</string>
-    <string name="settings_data_management_title">Data Management</string>
+    <string name="settings_data_management_section">Data management</string>
+    <string name="settings_data_management_title">Data management</string>
     <string name="settings_data_management_subtitle">Delete movements, categories, or all data</string>
     <string name="settings_about_section">About</string>
-    <string name="settings_app_version_title">App Version</string>
-    <string name="settings_github_title">Developer Profile</string>
+    <string name="settings_app_version_title">App version</string>
+    <string name="settings_github_title">Developer profile</string>
     <string name="settings_github_subtitle">Visit the developer\'s GitHub profile</string>
-    <string name="settings_privacy_policy_title">Privacy Policy</string>
+    <string name="settings_privacy_policy_title">Privacy policy</string>
     <string name="settings_privacy_policy_subtitle">View our privacy policy</string>
     <string name="settings_notifications_disabled_title">Notifications are disabled</string>
     <string name="settings_notifications_disabled_subtitle">Enable notifications to receive movement reminders. Tap to open settings.</string>
     <string name="settings_privacy_section">Privacy</string>
-    <string name="settings_analytics_title">Usage Analytics</string>
+    <string name="settings_analytics_title">Usage analytics</string>
     <string name="settings_analytics_subtitle">Help improve BoxWallet by sharing anonymous usage data</string>
     <string name="settings_support_section">Support</string>
-    <string name="settings_buy_coffee">Buy Me a Coffee</string>
+    <string name="settings_buy_coffee">Buy me a coffee</string>
     <string name="settings_buy_coffee_subtitle">Support the development!</string>
 
     <!-- Categories Screen -->
     <string name="categories_title">Categories</string>
     <string name="categories_no_categories">No categories yet</string>
     <string name="categories_tap_to_create">Tap + to create your first category</string>
-    <string name="categories_delete_title">Delete Category</string>
+    <string name="categories_delete_title">Delete category</string>
     <string name="categories_delete_message">Are you sure you want to delete \"%1$s\"? Movements with this category will not be deleted.</string>
     <string name="categories_edit_title">Edit category</string>
     <string name="categories_save_failed">Couldn\'t save the category</string>
@@ -239,6 +238,7 @@
     <string name="categories_default_failed">Couldn\'t change the default category</string>
     <string name="categories_default_change_description">Change default category</string>
     <string name="categories_name_label">Name</string>
+    <string name="categories_name_missing">Give the category a name</string>
     <string name="categories_icon_label">Icon</string>
     <string name="categories_new">New category</string>
     <string name="categories_create">Create</string>
@@ -256,20 +256,20 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System</string>
-    <string name="theme_dynamic_colors">Dynamic Colors</string>
+    <string name="theme_dynamic_colors">Dynamic colors</string>
     <string name="theme_dynamic_colors_description">Use colors from your wallpaper (Android 12+)</string>
 
     <!-- Backup Screen -->
-    <string name="backup_title">Backup &amp; Restore</string>
-    <string name="backup_restore_title">Restore Backup</string>
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="backup_restore_title">Restore backup</string>
     <string name="backup_restore_message">This will replace all current data with the backup. Are you sure?</string>
     <string name="backup_restore_button">Restore</string>
-    <string name="backup_delete_title">Delete Backup</string>
+    <string name="backup_delete_title">Delete backup</string>
     <string name="backup_delete_message">Are you sure you want to delete this backup from Google Drive?</string>
     <string name="backup_to_drive">Backup to Google Drive</string>
-    <string name="backup_available">Available Backups</string>
+    <string name="backup_available">Available backups</string>
     <string name="backup_no_backups">No backups found</string>
-    <string name="backup_drive_title">Google Drive Backup</string>
+    <string name="backup_drive_title">Google Drive backup</string>
     <string name="backup_drive_description">Sign in with your Google account to back up your accounts, cards, movements, categories, loans and budgets to Google Drive.</string>
     <string name="backup_sign_in">Sign in with Google</string>
     <string name="backup_sign_out">Sign out</string>
@@ -279,49 +279,49 @@
     <string name="backup_currency_keep_device">Keep %1$s (this device)</string>
 
     <!-- Data Management Screen -->
-    <string name="data_management_title">Data Management</string>
+    <string name="data_management_title">Data management</string>
     <string name="data_management_caution">Caution</string>
     <string name="data_management_caution_message">Clearing data is permanent and cannot be undone. Make sure you have a backup before proceeding.</string>
-    <string name="data_management_device_data">Device Data</string>
-    <string name="data_management_clear_all_title">Clear All Device Data</string>
+    <string name="data_management_device_data">Device data</string>
+    <string name="data_management_clear_all_title">Clear all device data</string>
     <string name="data_management_clear_all_description">Delete every movement, loan, budget and category. Your accounts and settings stay.</string>
-    <string name="data_management_clear_all_button">Clear All Data</string>
-    <string name="data_management_clear_transactions_title">Clear Movements</string>
+    <string name="data_management_clear_all_button">Clear all data</string>
+    <string name="data_management_clear_transactions_title">Clear movements</string>
     <string name="data_management_clear_transactions_description">Delete all movements while keeping categories and settings</string>
-    <string name="data_management_clear_transactions_button">Clear Movements</string>
-    <string name="data_management_clear_categories_title">Clear Categories</string>
+    <string name="data_management_clear_transactions_button">Clear movements</string>
+    <string name="data_management_clear_categories_title">Clear categories</string>
     <string name="data_management_clear_categories_description">Your movements are left without a category and your category budgets are archived.</string>
-    <string name="data_management_clear_categories_button">Clear Categories</string>
-    <string name="data_management_backup_title">Backup &amp; Restore</string>
+    <string name="data_management_clear_categories_button">Clear categories</string>
+    <string name="data_management_backup_title">Backup &amp; restore</string>
     <string name="data_management_backup_description">Back up your data to Google Drive before clearing</string>
-    <string name="data_management_go_to_backup">Go to Backup &amp; Restore</string>
-    <string name="data_management_confirm_all_title">Clear All Device Data?</string>
+    <string name="data_management_go_to_backup">Go to backup &amp; restore</string>
+    <string name="data_management_confirm_all_title">Clear all device data?</string>
     <string name="data_management_confirm_all_message">This permanently deletes ALL your movements, loans, budgets and categories from this device. Your accounts stay, with their balance at zero, and so do your settings. This can\'t be undone.</string>
-    <string name="data_management_confirm_transactions_title">Clear All Movements?</string>
+    <string name="data_management_confirm_transactions_title">Clear all movements?</string>
     <string name="data_management_confirm_transactions_message">This will permanently delete ALL movements from this device. Categories and settings will be preserved. This action cannot be undone.</string>
-    <string name="data_management_confirm_categories_title">Clear All Categories?</string>
+    <string name="data_management_confirm_categories_title">Clear all categories?</string>
     <string name="data_management_confirm_categories_message">This permanently deletes ALL your categories. Your movements are left without a category and your category budgets are archived. This can\'t be undone.</string>
-    <string name="data_management_clear_data">Clear Data</string>
+    <string name="data_management_clear_data">Clear data</string>
 
     <!-- Export Screen -->
 
     <!-- Onboarding Screen -->
     <string name="onboarding_welcome_title">Your money, clear and only on your phone</string>
     <string name="onboarding_welcome_description">BoxWallet shows what you have, what you owe and what you spend</string>
-    <string name="onboarding_track_title">Track &amp; Manage</string>
+    <string name="onboarding_track_title">Track &amp; manage</string>
     <string name="onboarding_track_description">Movements, budgets, cards and loans, in the currencies you use</string>
-    <string name="onboarding_get_started_title">Get Started</string>
+    <string name="onboarding_get_started_title">Get started</string>
     <string name="onboarding_get_started_description">Start fresh or restore your data from a previous backup</string>
-    <string name="onboarding_get_started_button">Get Started</string>
-    <string name="onboarding_restore_from_backup">Restore from Backup</string>
+    <string name="onboarding_get_started_button">Get started</string>
+    <string name="onboarding_restore_from_backup">Restore from backup</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_restore_title">Restore from Backup</string>
+    <string name="onboarding_restore_title">Restore from backup</string>
     <string name="onboarding_restoring">Restoring your data\u2026</string>
     <string name="onboarding_sign_in_message">Sign in with Google to access your backups on Google Drive.</string>
     <string name="onboarding_no_backups">No backups found on your Google Drive.</string>
     <string name="onboarding_select_backup">Select a backup to restore:</string>
-    <string name="onboarding_privacy_title">Privacy &amp; Analytics</string>
+    <string name="onboarding_privacy_title">Privacy &amp; analytics</string>
     <string name="onboarding_privacy_description">Help improve BoxWallet by sharing anonymous usage data. No personal or financial information is ever collected.</string>
     <string name="onboarding_analytics_toggle">Enable usage analytics</string>
 
@@ -335,10 +335,10 @@
     <string name="biometric_failed">Authentication failed. Try again.</string>
 
     <!-- Reminder Worker -->
-    <string name="reminder_upcoming_payment">Upcoming Payment</string>
-    <string name="reminder_expected_income">Expected Income</string>
+    <string name="reminder_upcoming_payment">Upcoming payment</string>
+    <string name="reminder_expected_income">Expected income</string>
     <string name="reminder_installment_suffix"> (installment %1$d)</string>
-    <string name="reminder_channel_name">Payment Reminders</string>
+    <string name="reminder_channel_name">Payment reminders</string>
     <string name="reminder_channel_description">Notifications for upcoming payments and incomes</string>
 
     <!-- Recurrence Frequency -->
@@ -362,9 +362,9 @@
     <string name="action_save">Save</string>
     <string name="action_edit">Edit</string>
     <string name="action_clear">Clear</string>
-    <string name="action_clear_all">Clear All</string>
+    <string name="action_clear_all">Clear all</string>
     <string name="action_filter">Filter</string>
-    <string name="description_optional">Description (Optional)</string>
+    <string name="description_optional">Description (optional)</string>
     <string name="nav_analytics">Reports</string>
 
     <!-- Expressive redesign -->
@@ -444,7 +444,7 @@
     <string name="analytics_vs_same_point_year">%1$s vs same point last year</string>
     <string name="loan_left_to_pay">Left to pay</string>
     <string name="loan_left_to_collect">Left to collect</string>
-    <string name="loan_total_collected">Total Collected</string>
+    <string name="loan_total_collected">Total collected</string>
     <string name="loan_row_next">%1$s · next %2$s</string>
     <string name="loan_row_overdue">%1$s · overdue since %2$s</string>
     <string name="loan_installment_overdue_since">Overdue since %1$s</string>
@@ -456,7 +456,6 @@
     <string name="currency_picker_recent">Recently used</string>
     <string name="currency_picker_all">All currencies</string>
     <string name="currency_picker_empty">No currencies found</string>
-    <string name="currency_chip_description">Currency: %1$s. Tap to change</string>
     <string name="conversion_rate_summary">1 %1$s = %2$s %3$s · %4$s</string>
     <string name="conversion_rate_label">Exchange rate</string>
     <string name="conversion_equivalent_label">Equivalent in %1$s</string>
@@ -474,8 +473,8 @@
     <string name="transaction_error_delete">Couldn\'t delete the movement. Try again.</string>
 
     <!-- Transfer form -->
-    <string name="transfer_new_title">New Transfer</string>
-    <string name="transfer_edit_title">Edit Transfer</string>
+    <string name="transfer_new_title">New transfer</string>
+    <string name="transfer_edit_title">Edit transfer</string>
     <string name="transfer_from">From</string>
     <string name="transfer_to">To</string>
     <string name="transfer_swap">Swap accounts</string>
@@ -594,13 +593,12 @@
     <string name="account_balance_invalid">Enter a valid amount for this currency</string>
     <string name="account_icon_label">Icon</string>
     <string name="account_color_label">Color</string>
-    <string name="account_color_option">Color %1$d</string>
     <string name="account_include_in_total">Add to total balance</string>
     <string name="account_include_in_total_help">Counts toward the total balance on Home</string>
     <string name="account_adjust_balance">Adjust balance</string>
+    <string name="account_balance_in">Balance in %1$s</string>
     <string name="account_adjust_help">Enter the real balance. An adjustment for the difference is added; it doesn\'t count as income or expense.</string>
     <string name="account_edit">Edit</string>
-    <string name="account_action_transfer">Transfer</string>
     <string name="account_set_default">Use as default</string>
     <string name="account_set_default_help">New movements start in this account</string>
     <string name="account_archive">Archive</string>
@@ -640,19 +638,19 @@
     <string name="account_error_limit">Enter a limit above zero</string>
     <string name="home_see_accounts">See accounts</string>
     <string name="transaction_account_label">Account</string>
-    <string name="transaction_account_chip_description">Account: %1$s. Tap to change</string>
     <string name="transactions_filter_account">Account</string>
     <string name="transactions_filter_account_remove">Remove the %1$s account filter</string>
     <string name="account_see_in_movements">See in Movements</string>
     <string name="card_reminder_text">%1$s: pay %2$s by %3$s</string>
-    <string name="card_statement_due">This statement: %1$s · pay by %2$s</string>
     <string name="card_statement_paid">Statement paid ✓</string>
     <string name="card_no_statement_yet">No statement yet</string>
     <string name="card_used">Used</string>
     <string name="card_available">Available</string>
-    <string name="card_credit_balance">Credit balance</string>
     <string name="card_pay_amount">Pay %1$s</string>
-    <string name="card_pay">Pay card</string>
+    <string name="card_pay">Pay</string>
+    <string name="card_new_installments">New installment purchase</string>
+    <string name="card_credit_amount">Credit balance %1$s</string>
+    <string name="card_pay_by">Pay by %1$s</string>
     <string name="backup_error_incompatible">This backup is from an older version of BoxWallet and can\'t be restored</string>
     <string name="transaction_in_installments">In installments</string>
     <string name="transaction_installments_preview">%1$s per statement · first on %2$s</string>
@@ -678,7 +676,7 @@
     <string name="loans_group_owed_to_me">Owed to me</string>
     <string name="loans_group_i_owe">I owe</string>
     <string name="loans_group_settled">Settled</string>
-    <string name="loans_add_from_account">Add a loan from an account or the + button</string>
+    <string name="loans_add_from_account">Tap + to add money you lent or borrowed.</string>
     <string name="loan_payment_new_title">Record payment</string>
     <string name="loan_payment_edit_title">Edit payment</string>
     <string name="loan_payment_amount_label">Amount</string>
@@ -697,10 +695,8 @@
     <string name="loan_payments_empty">No payments yet</string>
     <string name="loan_installment_covered">%1$s of %2$s covered</string>
     <string name="loan_installment_paid_label">Paid</string>
-    <string name="action_more">More options</string>
     <string name="loan_of_total">of %1$s</string>
     <string name="account_loans_title">Loans</string>
-    <string name="account_loans_new">New loan</string>
     <string name="account_loans_show_settled">Show settled (%1$d)</string>
     <string name="account_loans_hide_settled">Hide settled</string>
     <string name="analytics_loans_title">Loans</string>
@@ -721,6 +717,7 @@
     <string name="budget_alert_reached_text">You\'ve spent all of your %1$s limit.</string>
     <string name="budget_new">New budget</string>
     <string name="budget_edit_title">Edit budget</string>
+    <string name="budget_delete">Delete budget</string>
     <string name="budget_create">Create budget</string>
     <string name="budget_empty_title">No budgets yet</string>
     <string name="budget_empty_message">Set a monthly limit and see how much you have left.</string>
@@ -773,4 +770,97 @@
     <string name="budget_action_failed">That didn\'t work. Try again.</string>
     <string name="budget_form_left">You have %1$s left in %2$s</string>
     <string name="budget_form_over">You\'re %1$s over in %2$s</string>
+
+    <!-- What screen readers say for each choice in the icon and color pickers -->
+    <string name="icon_category">Shapes</string>
+    <string name="icon_shopping_cart">Shopping cart</string>
+    <string name="icon_restaurant">Cutlery</string>
+    <string name="icon_directions_car">Car</string>
+    <string name="icon_home">House</string>
+    <string name="icon_local_hospital">Hospital</string>
+    <string name="icon_school">Graduation cap</string>
+    <string name="icon_work">Briefcase</string>
+    <string name="icon_sports_esports">Game controller</string>
+    <string name="icon_flight">Plane</string>
+    <string name="icon_savings">Piggy bank</string>
+    <string name="icon_account_balance">Bank</string>
+    <string name="icon_payments">Banknotes</string>
+    <string name="icon_local_grocery_store">Grocery cart</string>
+    <string name="icon_checkroom">Clothes hanger</string>
+    <string name="icon_wifi">Wi-Fi</string>
+    <string name="icon_bolt">Lightning bolt</string>
+    <string name="icon_pets">Paw print</string>
+    <string name="icon_fitness_center">Dumbbell</string>
+    <string name="icon_movie">Clapperboard</string>
+    <string name="icon_music_note">Musical note</string>
+    <string name="icon_videocam">Video camera</string>
+    <string name="icon_headphones">Headphones</string>
+    <string name="icon_sports_basketball">Basketball</string>
+    <string name="icon_theater_comedy">Theater masks</string>
+    <string name="icon_casino">Die</string>
+    <string name="icon_local_cafe">Coffee cup</string>
+    <string name="icon_local_bar">Cocktail glass</string>
+    <string name="icon_cake">Cake</string>
+    <string name="icon_local_pizza">Pizza</string>
+    <string name="icon_fastfood">Fast food</string>
+    <string name="icon_directions_bus">Bus</string>
+    <string name="icon_train">Train</string>
+    <string name="icon_directions_bike">Bicycle</string>
+    <string name="icon_local_taxi">Taxi</string>
+    <string name="icon_local_gas_station">Gas pump</string>
+    <string name="icon_two_wheeler">Motorcycle</string>
+    <string name="icon_local_mall">Shopping bag</string>
+    <string name="icon_local_florist">Flower</string>
+    <string name="icon_watch">Watch</string>
+    <string name="icon_diamond">Diamond</string>
+    <string name="icon_shopping_bag">Paper bag</string>
+    <string name="icon_spa">Lotus flower</string>
+    <string name="icon_self_improvement">Person meditating</string>
+    <string name="icon_monitor_heart">Heart monitor</string>
+    <string name="icon_medical_services">First aid kit</string>
+    <string name="icon_smartphone">Smartphone</string>
+    <string name="icon_computer">Laptop</string>
+    <string name="icon_tv">Television</string>
+    <string name="icon_phone_android">Mobile phone</string>
+    <string name="icon_devices">Devices</string>
+    <string name="icon_cloud">Cloud</string>
+    <string name="icon_water_drop">Water drop</string>
+    <string name="icon_local_laundry_service">Washing machine</string>
+    <string name="icon_whatshot">Flame</string>
+    <string name="icon_ac_unit">Snowflake</string>
+    <string name="icon_credit_card">Credit card</string>
+    <string name="icon_attach_money">Dollar sign</string>
+    <string name="icon_trending_up">Rising line</string>
+    <string name="icon_account_balance_wallet">Wallet</string>
+    <string name="icon_monetization_on">Coin</string>
+    <string name="icon_menu_book">Open book</string>
+    <string name="icon_auto_stories">Storybook</string>
+    <string name="icon_backpack">Backpack</string>
+    <string name="icon_card_giftcard">Gift card</string>
+    <string name="icon_child_care">Baby face</string>
+    <string name="icon_elderly">Person with a cane</string>
+    <string name="icon_apartment">Apartment building</string>
+    <string name="icon_cottage">Cottage</string>
+    <string name="icon_park">Trees</string>
+    <string name="icon_celebration">Confetti</string>
+    <string name="icon_redeem">Gift box</string>
+    <string name="icon_notifications">Bell</string>
+    <string name="icon_star">Star</string>
+    <string name="icon_wallet">Open wallet</string>
+    <string name="icon_local_atm">Banknote</string>
+    <string name="icon_euro">Euro sign</string>
+    <string name="icon_currency_exchange">Currency exchange</string>
+    <string name="icon_store">Shop</string>
+    <string name="color_default">Theme color</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_lime">Lime</string>
+    <string name="color_green">Green</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_pink">Pink</string>
 </resources>

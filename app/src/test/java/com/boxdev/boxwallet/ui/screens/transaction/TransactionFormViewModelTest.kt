@@ -140,6 +140,29 @@ class TransactionFormViewModelTest {
     }
 
     @Test
+    fun anInstallmentPurchaseOpenedFromACardStartsOnThatCard() = runTest {
+        val card = Account(
+            id = 5, name = "Visa", type = AccountType.CREDIT_CARD, currency = usd, createdAt = 0,
+            statementClosingDay = 20, paymentDueDay = 5,
+        )
+        whenever(accountRepository.observeAll()).thenReturn(flowOf(listOf(cash, card, archived)))
+        val vm = vm(mapOf("id" to -1L, "accountId" to 5L, "installments" to true))
+        backgroundScope.launch { vm.hasUnsavedChanges.collect {} }
+        advanceUntilIdle()
+        assertEquals(5L, vm.formState.value.accountId)
+        assertEquals(usd, vm.formState.value.currency)
+        assertTrue(vm.formState.value.installmentsActive)
+        assertFalse(vm.hasUnsavedChanges.value)
+    }
+
+    @Test
+    fun aNewMovementOnAnArchivedAccountFallsBackToTheDefault() = runTest {
+        val vm = vm(mapOf("accountId" to 9L))
+        advanceUntilIdle()
+        assertEquals(cash.id, vm.formState.value.accountId)
+    }
+
+    @Test
     fun aNewMovementStartsWithTheDefaultCategory() = runTest {
         whenever(userPreferences.defaultCategoryId).thenReturn(flowOf(7L))
         whenever(categoryRepository.getAllCategories()).thenReturn(flowOf(listOf(Category(id = 7, name = "Food"))))

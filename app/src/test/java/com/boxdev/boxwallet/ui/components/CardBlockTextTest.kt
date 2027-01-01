@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.domain.model.CardBalance
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.boxdev.boxwallet.domain.model.Account
@@ -42,23 +43,34 @@ class CardBlockTextTest {
 
     private fun balance(statement: StatementStatus?) = cardBalance(card, Money(-2_500_00, gtq), statement)
 
+    private fun summary(balance: CardBalance) = statementSummary(balance, formatter, resources)
+
     @Test
-    fun statementLineDueAndPaid() {
-        assertEquals("This statement: Q1,980.00 · pay by Dec 5", statementLine(balance(statement(1_980_00)), formatter, resources))
-        assertEquals("Statement paid ✓", statementLine(balance(statement(0, debt = 1_980_00)), formatter, resources))
+    fun aDueStatementShowsWhatIsLeftAndWhenToPayIt() {
+        assertEquals(StatementSummary(Money(1_980_00, gtq), null, "Pay by Dec 5"), summary(balance(statement(1_980_00))))
+    }
+
+    @Test
+    fun aPaidStatementShowsNoAmount() {
+        assertEquals(StatementSummary(null, "Statement paid ✓", null), summary(balance(statement(0, debt = 1_980_00))))
     }
 
     @Test
     @Config(qualifiers = "es")
-    fun statementLineInSpanish() {
-        assertEquals("Este corte: Q1,980.00 · pagar antes del 5 dic", statementLine(balance(statement(1_980_00)), formatter, resources))
-        assertEquals("Corte pagado ✓", statementLine(balance(statement(0, debt = 1_980_00)), formatter, resources))
+    fun statementSummaryInSpanish() {
+        assertEquals(StatementSummary(Money(1_980_00, gtq), null, "Pagar antes del 5 dic"), summary(balance(statement(1_980_00))))
+        assertEquals(StatementSummary(null, "Corte pagado ✓", null), summary(balance(statement(0, debt = 1_980_00))))
     }
 
     @Test
-    fun noStatementYetHasNoLine() {
-        assertNull(statementLine(balance(statement(0, debt = 0, noStatementYet = true)), formatter, resources))
-        assertNull(statementLine(balance(null), formatter, resources))
+    fun aCardWithoutStatementDatesShowsWhatIsUsed() {
+        assertEquals(StatementSummary(Money(2_500_00, gtq), null, "Used"), summary(balance(null)))
+    }
+
+    @Test
+    fun aCreditBalanceIsSaidUnderTheStatus() {
+        val inCredit = cardBalance(card, Money(420_50, gtq), statement(0, debt = 0, noStatementYet = true))
+        assertEquals(StatementSummary(null, "No statement yet", "Credit balance Q420.50"), summary(inCredit))
     }
 
     @Test

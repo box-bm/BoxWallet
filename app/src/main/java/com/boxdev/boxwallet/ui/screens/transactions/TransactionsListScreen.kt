@@ -7,11 +7,11 @@
 
 package com.boxdev.boxwallet.ui.screens.transactions
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.components.SectionHeader
 import com.boxdev.boxwallet.ui.components.SheetHeader
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ModalBottomSheet
-import android.text.format.DateUtils
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -106,8 +106,6 @@ import com.boxdev.boxwallet.ui.components.loanMovementLabel
 import com.boxdev.boxwallet.ui.components.transferTitle
 import com.boxdev.boxwallet.ui.theme.BoxTheme
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun TransactionsListScreen(
@@ -409,8 +407,6 @@ private fun TransactionsByDay(
     val today = remember { LocalDate.now() }
     // What hasn't happened yet gets its own heading, wherever the order puts it.
     val sections = remember(groups, today) { upcomingSections(groups.map { it.first }, today) }
-    val headerFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
-    val context = androidx.compose.ui.platform.LocalContext.current
 
     LazyColumn(
         state = listState,
@@ -449,13 +445,7 @@ private fun TransactionsByDay(
                                     today -> stringResource(R.string.date_today)
                                     today.minusDays(1) -> stringResource(R.string.date_yesterday)
                                     // The year only appears for days outside the current year.
-                                    else -> if (date.year == today.year) {
-                                        DateUtils.formatDateTime(
-                                            context,
-                                            date.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
-                                            DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR,
-                                        ).replaceFirstChar { it.titlecase() }
-                                    } else date.format(headerFormatter).replaceFirstChar { it.titlecase() }
+                                    else -> DateFormats.dayLabel(date, withYear = date.year != today.year)
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,

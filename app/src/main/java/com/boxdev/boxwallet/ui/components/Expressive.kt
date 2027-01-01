@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.ui.theme.chartColor
+import com.boxdev.boxwallet.util.accountIcon
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.ReadOnlyComposable
 import com.boxdev.boxwallet.domain.money.Money
@@ -114,12 +116,30 @@ private fun Category.tokenSeed(): Int =
 
 fun Category.polygon(): RoundedPolygon = categoryPolygons[tokenSeed() % categoryPolygons.size]
 
+/**
+ * The category's color at the strength a chart needs: the hue of its badge, dark or light enough to stand off the
+ * card. One on the automatic color takes the scheme role its badge comes from.
+ */
+@Composable
+fun Category.chartColor(): Color {
+    if (color != AccountColor.DEFAULT) return color.chartColor()
+    val c = MaterialTheme.colorScheme
+    return when (toneIndex()) {
+        0 -> c.primary
+        1 -> c.tertiary
+        2 -> c.secondary
+        else -> c.onSurfaceVariant
+    }
+}
+
+private fun Category.toneIndex(): Int = (tokenSeed() / categoryPolygons.size + tokenSeed()) % 4
+
 /** Container / content pair for a category, taken from scheme roles so dynamic color still works. */
 @Composable
 fun Category.tone(): Pair<Color, Color> {
     if (color != AccountColor.DEFAULT) return color.container() to color.onContainer()
     val c = MaterialTheme.colorScheme
-    return when ((tokenSeed() / categoryPolygons.size + tokenSeed()) % 4) {
+    return when (toneIndex()) {
         0 -> c.primaryContainer to c.onPrimaryContainer
         1 -> c.tertiaryContainer to c.onTertiaryContainer
         2 -> c.secondaryContainer to c.onSecondaryContainer
@@ -439,16 +459,30 @@ fun FilterGroup(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** Filter chip that shows a check mark while selected. */
+/**
+ * Filter chip that shows a check mark while selected. One with an [icon] of its own (a category, an account) always
+ * keeps it beside the label, and the check goes at the end.
+ */
 @Composable
-fun CheckFilterChip(selected: Boolean, onClick: () -> Unit, label: String) {
+fun CheckFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+) {
+    val check: @Composable () -> Unit = { Icon(Icons.Filled.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = if (selected) {
-            { Icon(Icons.Filled.Check, null, Modifier.width(FilterChipDefaults.IconSize)) }
-        } else null,
+        enabled = enabled,
+        label = { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = when {
+            icon != null -> ({ Icon(icon, null, Modifier.size(FilterChipDefaults.IconSize)) })
+            selected -> check
+            else -> null
+        },
+        trailingIcon = check.takeIf { icon != null && selected },
     )
 }
 
@@ -457,9 +491,9 @@ fun CheckFilterChip(selected: Boolean, onClick: () -> Unit, label: String) {
 @Composable
 fun CategoryFilterChips(categories: List<Category>, selectedId: Long?, onSelect: (Long?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.transactions_filter_all))
+        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.filter_all_feminine))
         categories.forEach { cat ->
-            CheckFilterChip(selectedId == cat.id, { onSelect(cat.id) }, cat.name)
+            CheckFilterChip(selectedId == cat.id, { onSelect(cat.id) }, cat.name, categoryIconVector(cat.icon))
         }
     }
 }
@@ -469,9 +503,9 @@ fun CategoryFilterChips(categories: List<Category>, selectedId: Long?, onSelect:
 @Composable
 fun AccountFilterChips(accounts: List<Account>, selectedId: Long?, onSelect: (Long?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.transactions_filter_all))
+        CheckFilterChip(selectedId == null, { onSelect(null) }, stringResource(R.string.filter_all_feminine))
         accounts.forEach { account ->
-            CheckFilterChip(selectedId == account.id, { onSelect(account.id) }, account.name)
+            CheckFilterChip(selectedId == account.id, { onSelect(account.id) }, account.name, accountIcon(account.icon))
         }
     }
 }
@@ -540,3 +574,6 @@ fun segmentShapes(index: Int, count: Int): androidx.compose.material3.ListItemSh
     } else {
         androidx.compose.material3.ListItemDefaults.segmentedShapes(index = index, count = count)
     }
+
+/** How many movements Home and an account's detail preview before "See all". */
+const val RECENT_MOVEMENTS = 3

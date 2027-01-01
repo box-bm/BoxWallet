@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.screens.analytics
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.analytics.AnalyticsHelper
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -43,7 +44,6 @@ import java.text.SimpleDateFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.Locale
@@ -145,7 +145,7 @@ data class AnalyticsUiState(
     val exportError: String? = null
 )
 
-private const val MAX_CATEGORY_SLICES = 5
+private const val MAX_CATEGORY_SLICES = 7
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -321,14 +321,10 @@ class AnalyticsViewModel @Inject constructor(
     }
 
     private fun formatPeriodLabel(frequency: AnalyticsFrequency, start: LocalDate, end: LocalDate): String {
-        val locale = Locale.getDefault()
         return when (frequency) {
-            AnalyticsFrequency.DAILY -> start.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", locale))
-            AnalyticsFrequency.WEEKLY -> {
-                val fmt = DateTimeFormatter.ofPattern("MMM d", locale)
-                "${start.format(fmt)} - ${end.format(fmt)}, ${end.year}"
-            }
-            AnalyticsFrequency.MONTHLY -> start.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
+            AnalyticsFrequency.DAILY -> DateFormats.dayLabel(start, withYear = true)
+            AnalyticsFrequency.WEEKLY -> DateFormats.rangeLabel(start, end)
+            AnalyticsFrequency.MONTHLY -> DateFormats.monthLabel(YearMonth.from(start))
             AnalyticsFrequency.YEARLY -> start.year.toString()
         }
     }
@@ -356,7 +352,7 @@ class AnalyticsViewModel @Inject constructor(
             )
         }.sortedByDescending { it.amount }
 
-        // Keep the chart readable: the top five, then everything else folded into "Other".
+        // Keep the chart readable: the top ones, then everything else folded into "Other".
         if (ranked.size <= MAX_CATEGORY_SLICES + 1) return ranked
         val tail = ranked.drop(MAX_CATEGORY_SLICES)
         val otherAmount = tail.sumOf { it.amount }

@@ -1,5 +1,9 @@
 package com.boxdev.boxwallet.ui.screens.home
 
+import com.boxdev.boxwallet.ui.components.bleed
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.LocalDensity
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,11 +48,11 @@ import java.util.Currency
 /** Home only lists accounts once there is a choice: with a single one it looks as it did before accounts. */
 fun showAccountsRow(accounts: List<AccountWithBalance>): Boolean = accounts.size > 1
 
-private val CardWidth = 168.dp
-private val CardHeight = 132.dp
+private val CardWidth = 180.dp
+private val CardHeight = 96.dp
 
 /** Room for a card's second-currency line; every tile in the row grows together. */
-private val TallCardHeight = 156.dp
+private val TallCardHeight = 124.dp
 
 /**
  * The row uses tall tiles while any card in it has a second currency, owed or not, so it doesn't change
@@ -70,12 +74,16 @@ fun HomeAccountsRow(
     modifier: Modifier = Modifier,
     cards: Map<Long, CardSummary> = emptyMap(),
 ) {
-    val height = if (tallAccountTiles(accounts, cards)) TallCardHeight else CardHeight
+    // Tiles only hold text, so they grow with the font instead of cutting it.
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val height = (if (tallAccountTiles(accounts, cards)) TallCardHeight else CardHeight) * fontScale
+    // Beside another pane the row stops halfway into the gap between them.
+    val margin = if (BoxTheme.layout.twoPane) 12.dp else BoxTheme.layout.margin
     LazyRow(
-        modifier = modifier.fillMaxWidth(),
+        // The tiles scroll over the page margin; at rest the first one lines up with the page.
+        modifier = modifier.fillMaxWidth().bleed(margin),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        // End padding lets the last card ("See accounts") scroll fully into view.
-        contentPadding = PaddingValues(top = 4.dp, end = 16.dp, bottom = 4.dp),
+        contentPadding = PaddingValues(horizontal = margin, vertical = 4.dp),
     ) {
         items(accounts, key = { it.account.id }) { item ->
             AccountCard(item, cards[item.account.id], height, onClick = { onOpenAccount(item.account.id) })
@@ -93,18 +101,20 @@ private fun AccountCard(item: AccountWithBalance, card: CardSummary?, height: Dp
         modifier = Modifier.width(CardWidth).height(height),
     ) {
         Column(
-            Modifier.padding(16.dp).fillMaxHeight(),
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp).fillMaxHeight(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            AccountBadge(item.account)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AccountBadge(item.account, size = 24)
                 Text(
                     item.account.name,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (card == null) {
                     AmountText(amount = item.balance, autoSize = true)
                 } else {
@@ -127,7 +137,7 @@ private fun SeeAccountsCard(height: Dp, onClick: () -> Unit) {
         modifier = Modifier.width(CardWidth).height(height),
     ) {
         Column(
-            Modifier.padding(16.dp).fillMaxHeight(),
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp).fillMaxHeight(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null)

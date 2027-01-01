@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.components.segmentShapes
 
 import androidx.compose.foundation.layout.heightIn
@@ -49,10 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.boxdev.boxwallet.R
-import java.text.SimpleDateFormat
 import java.util.Currency
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,7 +134,6 @@ fun BackupScreen(
         )
     }
 
-    val dateFormat = remember { SimpleDateFormat("MMM d, yyyy · HH:mm", Locale.getDefault()) }
 
     SettingsScaffold(
         title = stringResource(R.string.backup_title),
@@ -209,7 +206,7 @@ fun BackupScreen(
                                 Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.action_delete))
                             }
                         },
-                    ) { Text(dateFormat.format(Date(file.createdTime))) }
+                    ) { Text(DateFormats.moment(file.createdTime)) }
                 }
             }
         }

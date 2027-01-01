@@ -168,7 +168,7 @@ private fun DefaultCategoryCard(category: Category?, onChange: () -> Unit) {
                         category?.name ?: stringResource(R.string.categories_default_none),
                         style = MaterialTheme.typography.titleLarge,
                         color = if (category != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

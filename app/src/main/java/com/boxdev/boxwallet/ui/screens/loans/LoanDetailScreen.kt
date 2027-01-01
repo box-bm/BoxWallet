@@ -2,6 +2,14 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.ui.components.DeleteAction
+import com.boxdev.boxwallet.ui.components.EditAction
+import com.boxdev.boxwallet.ui.components.NextPaymentLabel
+import com.boxdev.boxwallet.ui.components.LoanStatusLabel
+import com.boxdev.boxwallet.ui.theme.progressTrack
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
+import androidx.compose.material3.ExtendedFloatingActionButton
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -29,32 +37,24 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Timelapse
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -85,13 +85,10 @@ import com.boxdev.boxwallet.domain.model.ScheduledInstallment
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.ui.components.AmountKind
 import com.boxdev.boxwallet.ui.components.AmountText
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.CategoryBadge
 import com.boxdev.boxwallet.ui.components.ConfirmDeleteDialog
 import com.boxdev.boxwallet.ui.components.EmptyState
-import com.boxdev.boxwallet.ui.components.InfoChip
 import com.boxdev.boxwallet.ui.components.LoanEquivalentText
-import com.boxdev.boxwallet.ui.components.LoanStatusChip
 import com.boxdev.boxwallet.ui.components.SectionHeader
 import com.boxdev.boxwallet.ui.components.accent
 import com.boxdev.boxwallet.ui.components.directionColors
@@ -118,10 +115,9 @@ fun LoanDetailScreen(
 ) {
     LaunchedEffect(loanId) { loanId?.let(viewModel::bind) }
     val uiState by viewModel.uiState.collectAsState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberPageScroll()
     val fabScroll = rememberHideOnScroll()
     val snackbar = remember { SnackbarHostState() }
-    var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.deleted) { if (uiState.deleted) onNavigateBack?.invoke() }
@@ -146,7 +142,7 @@ fun LoanDetailScreen(
                 enter = scaleIn() + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
-                MediumExtendedFloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = viewModel::openNewPayment,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.loan_record_payment)) },
@@ -154,40 +150,15 @@ fun LoanDetailScreen(
             }
         },
         topBar = {
-            LargeFlexibleTopAppBar(
+            PageTopBar(
+                title = uiState.loan?.name ?: stringResource(R.string.loan_detail_title),
+                subtitle = uiState.loan?.description,
+                onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-                title = {
-                    Text(
-                        uiState.loan?.name ?: stringResource(R.string.loan_detail_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                subtitle = uiState.loan?.description?.takeIf { it.isNotBlank() }?.let { d ->
-                    { Text(d, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                },
-                navigationIcon = { if (onNavigateBack != null) BackButton(onNavigateBack) },
                 actions = {
                     uiState.loan?.let { loan ->
-                        Box {
-                            IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more))
-                            }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.loan_detail_edit)) },
-                                    onClick = { menuOpen = false; onEditLoan(loan.id) },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.loan_delete_button), color = MaterialTheme.colorScheme.error) },
-                                    onClick = { menuOpen = false; confirmDelete = true },
-                                )
-                            }
-                        }
+                        EditAction(stringResource(R.string.loan_detail_edit)) { onEditLoan(loan.id) }
+                        DeleteAction(stringResource(R.string.loan_delete_button)) { confirmDelete = true }
                     }
                 },
             )
@@ -308,14 +279,7 @@ private fun LoanHero(loan: Loan, accountName: String?) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LoanStatusChip(status = status)
-                InfoChip(stringResource(loan.loanType.displayNameRes))
-                if (accountName != null) InfoChip(accountName)
-            }
+            if (status != LoanStatus.ACTIVE) LoanStatusLabel(status)
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(132.dp)) {
@@ -323,7 +287,7 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                         progress = { progress },
                         modifier = Modifier.size(132.dp),
                         color = status.accent(),
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        trackColor = MaterialTheme.colorScheme.progressTrack(BoxTheme.cardColor),
                         stroke = stroke,
                         trackStroke = stroke,
                         amplitude = { p -> if (status == LoanStatus.PAID) 0f else WavyProgressIndicatorDefaults.indicatorAmplitude(p) * 0.6f },
@@ -377,6 +341,15 @@ private fun LoanHero(loan: Loan, accountName: String?) {
                     modifier = Modifier.weight(1f),
                 ) {
                     AmountText(amount = loan.total, style = BoxTheme.moneyType.medium, autoSize = true)
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Stat(label = stringResource(R.string.loan_direction), modifier = Modifier.weight(1f)) {
+                    Text(stringResource(loan.loanType.displayNameRes), style = MaterialTheme.typography.titleMedium)
+                }
+                Stat(label = stringResource(R.string.transaction_account_label), modifier = Modifier.weight(1f)) {
+                    Text(accountName ?: "—", style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
 
@@ -439,7 +412,6 @@ private fun InstallmentRow(
         colors = ListItemDefaults.colors(
             containerColor = when {
                 overdue -> MaterialTheme.colorScheme.errorContainer
-                isNext -> MaterialTheme.colorScheme.tertiaryContainer
                 else -> BoxTheme.cardColor
             },
         ),
@@ -453,12 +425,12 @@ private fun InstallmentRow(
             Icon(icon, contentDescription = null, tint = tint)
         },
         supportingContent = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (isNext && !overdue) NextPaymentLabel(Modifier.padding(top = 4.dp))
                 Text(
                     when {
                         installment.state == InstallmentState.PAID -> stringResource(R.string.loan_installment_paid_label)
                         overdue -> stringResource(R.string.loan_installment_overdue_since, date)
-                        isNext -> stringResource(R.string.loan_next_payment) + " · " + date
                         else -> date
                     },
                     color = if (overdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -518,6 +490,6 @@ private fun PaymentRow(
         },
         modifier = Modifier.padding(bottom = ListItemDefaults.SegmentedGap),
     ) {
-        Text(stringResource(label.title, loan.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(label.title, loan.name), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

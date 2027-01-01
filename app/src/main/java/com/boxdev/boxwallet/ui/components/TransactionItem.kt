@@ -1,9 +1,9 @@
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Repeat
@@ -110,9 +110,10 @@ fun TransactionItem(
             )
         },
         supportingContent = {
-            Row(
+            // The marks move to a second line before they take room from the text.
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 val meta = buildList {
                     if (category != null && transaction.description.isNotBlank()) add(category.name)
@@ -120,9 +121,8 @@ fun TransactionItem(
                 }.joinToString(" · ")
                 Text(
                     text = meta,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (transaction.isRecurrent) {
                     Icon(
@@ -163,6 +163,6 @@ fun TransactionItem(
             }
         },
     ) {
-        Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

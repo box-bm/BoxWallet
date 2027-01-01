@@ -182,4 +182,21 @@ class ReportMathTest {
         // Every other split is off by 250 or more.
         assertEquals(0b10, bestColumnSplit(listOf(100, 100, 200), gap = 50))
     }
+
+    // chartCap
+
+    @Test
+    fun `one or two large days are left out of the scale`() {
+        assertEquals(400L, chartCap(listOf(3_500, 400, 300, 0, 250, 100)))
+        assertEquals(400L, chartCap(listOf(3_500, 2_000, 400, 300, 250, 100)))
+        assertEquals(865L, chartCap(listOf(3_200, 1_890, 865, 800, 430, 350, 120))) // rent and a payday
+    }
+
+    @Test
+    fun `an even month, a busy one or an almost empty one keep the full scale`() {
+        assertNull(chartCap(listOf(500, 400, 300, 250, 100)))
+        assertNull(chartCap(listOf(3_500, 3_400, 3_300, 300, 250, 200, 100)))
+        assertNull(chartCap(listOf(3_500, 400, 300, 0)))
+        assertNull(chartCap(listOf(0, 0)))
+    }
 }

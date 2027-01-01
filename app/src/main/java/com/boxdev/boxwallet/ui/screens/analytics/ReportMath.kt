@@ -77,6 +77,24 @@ fun loanFlows(movements: List<Transaction>, loans: Map<Long, Loan>): LoanFlows {
     return LoanFlows(received, paid, lent, collected, owe = outstanding.toPay, owed = outstanding.toCollect)
 }
 
+/** How many times the next one a value has to be before it is left out of a chart's scale. */
+private const val OUTLIER_FACTOR = 2
+
+/** At most this many bars are cut; with more, they are the pattern and not the exception. */
+private const val MAX_OUTLIERS = 2
+
+/**
+ * The largest of [values] a bar chart should scale to when one or two of them (a month's rent) would flatten the
+ * rest; null when the scale can take them all. Fewer than four other values are too few to call any an outlier.
+ */
+fun chartCap(values: List<Long>): Long? {
+    val ranked = values.filter { it > 0 }.sortedDescending()
+    val outliers = (1..MAX_OUTLIERS).lastOrNull { n ->
+        ranked.size - n >= 4 && ranked[n - 1] >= ranked[n] * OUTLIER_FACTOR
+    } ?: return null
+    return ranked[outliers]
+}
+
 /**
  * Picks how to split stacked sections of [heights] between two columns so they end as level as
  * possible. Order is kept inside each column and the first section always goes left. Returns a
