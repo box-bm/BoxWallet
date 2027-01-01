@@ -5,6 +5,11 @@ import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.boxdev.boxwallet.data.local.entity.AccountEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetEntity
+import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
+import com.boxdev.boxwallet.data.local.entity.CategoryEntity
 import com.boxdev.boxwallet.data.local.entity.InstallmentPlanEntity
 import com.boxdev.boxwallet.data.local.entity.LoanEntity
 import com.boxdev.boxwallet.data.local.entity.TransactionEntity
@@ -94,5 +99,38 @@ class SchemaTest {
         assertThrows(SQLiteConstraintException::class.java) {
             runBlocking { db.accountDao().deleteById(account) }
         }
+    }
+
+    private suspend fun budgetOn(categoryId: Long): Long {
+        db.categoryDao().insert(CategoryEntity(id = categoryId, name = "Super"))
+        val id = db.budgetDao().insert(
+            BudgetEntity(
+                name = "Food", icon = "Category", color = "DEFAULT", isGlobal = false, periodType = "MONTHLY",
+                notificationsEnabled = true, isArchived = false, startMonth = "2027-01",
+            ),
+        )
+        db.budgetDao().insertCategories(listOf(BudgetCategoryEntity(id, categoryId)))
+        db.budgetDao().upsertMonths(listOf(BudgetMonthEntity(id, "2027-01", 100_000)))
+        db.budgetDao().insertAlerts(listOf(BudgetAlertEntity(id, "2027-01", 80)))
+        return id
+    }
+
+    @Test
+    fun `deleting a budget deletes its categories, months and alerts`() = runTest {
+        val id = budgetOn(categoryId = 7)
+
+        db.budgetDao().deleteById(id)
+
+        assertEquals(emptyList<Any>(), db.budgetDao().getCategories() + db.budgetDao().getMonths() + db.budgetDao().getAlerts())
+    }
+
+    @Test
+    fun `deleting a category removes it from its budget`() = runTest {
+        val id = budgetOn(categoryId = 7)
+
+        db.categoryDao().deleteById(7)
+
+        assertEquals(emptyList<BudgetCategoryEntity>(), db.budgetDao().getCategories())
+        assertEquals(listOf(id), db.budgetDao().getBudgets().map { it.id })
     }
 }
