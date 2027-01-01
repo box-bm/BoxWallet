@@ -87,10 +87,8 @@
     <string name="loan_detail_title">Loan detail</string>
     <string name="loan_detail_edit">Edit loan</string>
     <string name="loan_not_found">Loan not found</string>
-    <string name="loan_total_amount">Total amount</string>
     <string name="loan_next_payment">Next payment</string>
     <string name="loan_detail_start_date">Start date</string>
-    <string name="loan_direction">Direction</string>
     <string name="loan_installments_section">Installments</string>
     <string name="loan_installment_number">Installment #%1$d</string>
     <string name="loan_mark_as_paid">Mark as paid</string>
@@ -663,6 +661,7 @@
     <string name="card_installments_title">Installment purchases</string>
     <string name="card_installments_pending">Pending installments %1$s</string>
     <string name="installment_progress">%1$d/%2$d · %3$s per statement · %4$s left</string>
+    <string name="installment_row_progress">%1$d/%2$d · %3$s per statement</string>
     <string name="installment_row_title">%1$s · installment %2$d/%3$d</string>
     <string name="installments_show_finished">Show finished</string>
     <string name="installments_hide_finished">Hide finished</string>
@@ -733,6 +732,7 @@
     <string name="budget_spent_of_limit">%1$s of %2$s</string>
     <string name="budget_remaining">%1$s left</string>
     <string name="budget_over">%1$s over</string>
+    <string name="budget_expected_over">%1$s over with what\'s committed</string>
     <string name="budget_committed_amount">%1$s committed</string>
     <string name="budget_percent">%1$d%%</string>
     <string name="budget_type_categories">By category</string>
@@ -775,6 +775,7 @@
     <string name="budget_action_failed">That didn\'t work. Try again.</string>
     <string name="budget_form_left">You have %1$s left in %2$s</string>
     <string name="budget_form_over">You\'re %1$s over in %2$s</string>
+    <string name="budget_form_expected_over">You\'ll be %1$s over in %2$s with what\'s committed</string>
 
     <!-- What screen readers say for each choice in the icon and color pickers -->
     <string name="icon_category">Shapes</string>

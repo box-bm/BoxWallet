@@ -29,6 +29,10 @@ data class BudgetProgress(
     /** Negative once the limit is passed. */
     val remainingMinor: Long? get() = limitMinor?.let { it - spentMinor }
 
+    /** How far what is committed will take it past the limit; null while it fits, or once the limit is already passed. */
+    val expectedOverMinor: Long?
+        get() = remainingMinor?.takeIf { it >= 0 && committedMinor > it }?.let { committedMinor - it }
+
     /** Rounded down, so 100 always means the limit was reached. */
     val percent: Int? get() = limitMinor?.let { (spentMinor * 100 / it).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() }
 

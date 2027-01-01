@@ -138,13 +138,16 @@ fun BudgetLimitBar(progress: BudgetProgress, modifier: Modifier = Modifier) {
     }
 }
 
-/** "Q800 left" or "Q120 over", with an icon once it needs attention so color is never the only sign. */
+/** "Q800 left", "Q120 over" or what is committed will pass the limit by, with an icon once it needs attention so color is never the only sign. */
 @Composable
 fun BudgetStatusText(progress: BudgetProgress, modifier: Modifier = Modifier) {
     val remaining = progress.remainingMinor ?: return
     val formatter = rememberCurrencyFormatter()
-    val color = if (progress.state == BudgetState.OK) MaterialTheme.colorScheme.onSurfaceVariant else progress.state.accent()
-    val icon = when (progress.state) {
+    val expectedOver = progress.expectedOverMinor
+    // Money already committed isn't left to spend: passing the limit because of it calls for the same attention as being near.
+    val state = if (expectedOver != null && progress.state == BudgetState.OK) BudgetState.NEAR else progress.state
+    val color = if (state == BudgetState.OK) MaterialTheme.colorScheme.onSurfaceVariant else state.accent()
+    val icon = when (state) {
         BudgetState.EXCEEDED -> Icons.Outlined.ErrorOutline
         BudgetState.NEAR -> Icons.Outlined.WarningAmber
         else -> null
@@ -152,11 +155,14 @@ fun BudgetStatusText(progress: BudgetProgress, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (icon != null) Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
         Text(
-            if (remaining >= 0) stringResource(R.string.budget_remaining, formatter.formatMain(remaining))
-            else stringResource(R.string.budget_over, formatter.formatMain(-remaining)),
+            when {
+                expectedOver != null -> stringResource(R.string.budget_expected_over, formatter.formatMain(expectedOver))
+                remaining >= 0 -> stringResource(R.string.budget_remaining, formatter.formatMain(remaining))
+                else -> stringResource(R.string.budget_over, formatter.formatMain(-remaining))
+            },
             style = BoxTheme.moneyType.small,
             color = color,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

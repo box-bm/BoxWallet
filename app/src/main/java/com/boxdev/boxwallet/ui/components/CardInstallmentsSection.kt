@@ -118,9 +118,21 @@ private fun InstallmentPlanRow(
                 interactionSource = interaction,
             )
         },
-        supportingContent = { Text(installmentProgress(plan), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        supportingContent = {
+            val perClosing = rememberCurrencyFormatter().format(plan.perClosing)
+            Text(
+                stringResource(R.string.installment_row_progress, plan.charged, plan.installments, perClosing),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
         trailingContent = {
-            AmountText(amount = plan.original, signed = false, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // What is left, so the rows add up to the header; a finished purchase shows what it cost.
+            AmountText(
+                amount = if (plan.isFinished) plan.original else Money(plan.pendingMinor, plan.accountTotal.currency),
+                signed = false,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         },
     ) {
         Text(

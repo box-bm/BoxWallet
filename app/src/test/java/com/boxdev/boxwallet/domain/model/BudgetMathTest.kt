@@ -53,6 +53,15 @@ class BudgetMathTest {
     }
 
     @Test
+    fun `what is committed says when it won't fit in what is left`() {
+        assertEquals(2_635L, progress(57_635, committed = 45_000).expectedOverMinor)
+        assertNull(progress(55_000, committed = 45_000).expectedOverMinor)
+        assertNull(progress(10_000).expectedOverMinor)
+        // Already over: that is what has to be said.
+        assertNull(progress(112_000, committed = 45_000).expectedOverMinor)
+    }
+
+    @Test
     fun `going over the limit leaves a negative remainder`() {
         assertEquals(-12_000L, progress(112_000).remainingMinor)
     }

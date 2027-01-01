@@ -381,12 +381,20 @@ private fun TransactionFormFields(
 @Composable
 private fun BudgetHint(progress: BudgetProgress) {
     val remaining = progress.remainingMinor ?: return
+    val expectedOver = progress.expectedOverMinor
     val formatter = rememberCurrencyFormatter()
     Text(
-        if (remaining >= 0) stringResource(R.string.budget_form_left, formatter.formatMain(remaining), progress.budget.name)
-        else stringResource(R.string.budget_form_over, formatter.formatMain(-remaining), progress.budget.name),
+        when {
+            expectedOver != null -> stringResource(R.string.budget_form_expected_over, formatter.formatMain(expectedOver), progress.budget.name)
+            remaining >= 0 -> stringResource(R.string.budget_form_left, formatter.formatMain(remaining), progress.budget.name)
+            else -> stringResource(R.string.budget_form_over, formatter.formatMain(-remaining), progress.budget.name)
+        },
         style = MaterialTheme.typography.bodyMedium,
-        color = if (progress.state == BudgetState.OK) MaterialTheme.colorScheme.onSurfaceVariant else progress.state.accent(),
+        color = when {
+            progress.state != BudgetState.OK -> progress.state.accent()
+            expectedOver != null -> BudgetState.NEAR.accent()
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
         modifier = Modifier.padding(horizontal = 4.dp),
     )
 }

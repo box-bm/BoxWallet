@@ -87,10 +87,8 @@
     <string name="loan_detail_title">Detalle del pr\u00e9stamo</string>
     <string name="loan_detail_edit">Editar pr\u00e9stamo</string>
     <string name="loan_not_found">Pr\u00e9stamo no encontrado</string>
-    <string name="loan_total_amount">Monto total</string>
     <string name="loan_next_payment">Pr\u00f3ximo pago</string>
     <string name="loan_detail_start_date">Fecha de inicio</string>
-    <string name="loan_direction">Tipo</string>
     <string name="loan_installments_section">Cuotas</string>
     <string name="loan_installment_number">Cuota #%1$d</string>
     <string name="loan_mark_as_paid">Marcar como pagada</string>
@@ -666,6 +664,7 @@
     <string name="card_installments_title">Compras a cuotas</string>
     <string name="card_installments_pending">Cuotas pendientes %1$s</string>
     <string name="installment_progress">%1$d/%2$d · %3$s por corte · faltan %4$s</string>
+    <string name="installment_row_progress">%1$d/%2$d · %3$s por corte</string>
     <string name="installment_row_title">%1$s · cuota %2$d/%3$d</string>
     <string name="installments_show_finished">Ver terminadas</string>
     <string name="installments_hide_finished">Ocultar terminadas</string>
@@ -736,6 +735,7 @@
     <string name="budget_spent_of_limit">%1$s de %2$s</string>
     <string name="budget_remaining">Quedan %1$s</string>
     <string name="budget_over">Te pasaste %1$s</string>
+    <string name="budget_expected_over">Te pasarás %1$s con lo comprometido</string>
     <string name="budget_committed_amount">%1$s comprometido</string>
     <string name="budget_percent">%1$d%%</string>
     <string name="budget_type_categories">Por categoría</string>
@@ -778,6 +778,7 @@
     <string name="budget_action_failed">No funcionó. Inténtalo de nuevo.</string>
     <string name="budget_form_left">Te quedan %1$s en %2$s</string>
     <string name="budget_form_over">Te pasaste %1$s en %2$s</string>
+    <string name="budget_form_expected_over">Te pasarás %1$s en %2$s con lo comprometido</string>
 
     <!-- What screen readers say for each choice in the icon and color pickers -->
     <string name="icon_category">Figuras</string>

@@ -104,18 +104,19 @@ fun LoanCard(
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(loan.loanType.remainingLabelRes),
+                        // Once settled there is nothing left to say but what it came to.
+                        text = stringResource(if (loan.isSettled) loan.loanType.settledLabelRes else loan.loanType.remainingLabelRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     AmountText(
-                        amount = loan.remaining,
+                        amount = if (loan.isSettled) loan.total else loan.remaining,
                         style = BoxTheme.moneyType.large,
                         autoSize = true,
                     )
                     if (!loan.isSettled) LoanEquivalentText(loan)
                 }
-                Text(
+                if (!loan.isSettled) Text(
                     text = stringResource(R.string.loan_of_total, rememberCurrencyFormatter().format(loan.total)),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -130,17 +131,12 @@ fun LoanCard(
                 amplitude = { p -> if (status == LoanStatus.PAID) 0f else WavyProgressIndicatorDefaults.indicatorAmplitude(p) },
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val due = loan.nextDue()?.due ?: loan.expectedDate
-                Text(
-                    text = if (!loan.isSettled && due != null) {
-                        stringResource(R.string.loan_next_due, due.format(dateFormatter))
-                    } else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (status == LoanStatus.OVERDUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            val due = if (loan.isSettled) null else loan.nextDue()?.due ?: loan.expectedDate
+            if (due != null) Text(
+                text = stringResource(R.string.loan_next_due, due.format(dateFormatter)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (status == LoanStatus.OVERDUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
