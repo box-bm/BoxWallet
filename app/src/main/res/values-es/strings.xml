@@ -22,7 +22,7 @@
     <string name="home_active_loans">Pr\u00e9stamos activos</string>
 
     <!-- Summary Card -->
-    <string name="summary_total_balance">Balance total</string>
+    <string name="summary_total_balance">Saldo total</string>
     <string name="summary_income_icon">Ícono de ingresos</string>
     <string name="summary_income">Ingresos</string>
     <string name="summary_expense_icon">Ícono de gastos</string>
