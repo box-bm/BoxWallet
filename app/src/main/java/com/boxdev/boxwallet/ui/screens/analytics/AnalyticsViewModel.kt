@@ -145,7 +145,7 @@ data class AnalyticsUiState(
     val exportError: String? = null
 )
 
-private const val MAX_CATEGORY_SLICES = 5
+private const val MAX_CATEGORY_SLICES = 7
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -356,7 +356,7 @@ class AnalyticsViewModel @Inject constructor(
             )
         }.sortedByDescending { it.amount }
 
-        // Keep the chart readable: the top five, then everything else folded into "Other".
+        // Keep the chart readable: the top ones, then everything else folded into "Other".
         if (ranked.size <= MAX_CATEGORY_SLICES + 1) return ranked
         val tail = ranked.drop(MAX_CATEGORY_SLICES)
         val otherAmount = tail.sumOf { it.amount }
