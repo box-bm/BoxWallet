@@ -26,6 +26,10 @@ object DateFormats {
     val shortTime: DateTimeFormatter
         get() = cached("shortTime") { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(it) }
 
+    /** "January 2027" / "enero de 2027". */
+    val monthYear: DateTimeFormatter
+        get() = cached("yMMMM") { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, "yMMMM"), it) }
+
     /** Locale-correct short day ("6 nov" / "Nov 6"), with the year when [withYear]. */
     fun shortDay(withYear: Boolean): DateTimeFormatter {
         val skeleton = if (withYear) "yMMMd" else "MMMd"

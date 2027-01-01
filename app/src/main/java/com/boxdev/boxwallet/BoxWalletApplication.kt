@@ -8,6 +8,7 @@ import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.data.rates.MainCurrencyChanger
 import com.boxdev.boxwallet.data.repository.BackupRepository
 import com.boxdev.boxwallet.data.repository.AccountRepository
+import com.boxdev.boxwallet.worker.BudgetNotifier
 import com.boxdev.boxwallet.worker.ReminderAlarmReceiver
 import com.boxdev.boxwallet.worker.ExchangeRateSyncWorker
 import com.boxdev.boxwallet.worker.ReminderWorker
@@ -36,6 +37,9 @@ class BoxWalletApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var backupRepository: BackupRepository
+
+    @Inject
+    lateinit var budgetNotifier: BudgetNotifier
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -70,6 +74,8 @@ class BoxWalletApplication : Application(), Configuration.Provider {
             if (lastSync == null || System.currentTimeMillis() - lastSync > 24 * 60 * 60 * 1000L) {
                 ExchangeRateSyncWorker.syncNow(this@BoxWalletApplication)
             }
+            // Last: it runs for as long as the process does.
+            budgetNotifier.watch()
         }
     }
 }

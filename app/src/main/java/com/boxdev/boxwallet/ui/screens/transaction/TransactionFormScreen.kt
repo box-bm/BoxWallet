@@ -96,6 +96,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import com.boxdev.boxwallet.domain.model.BudgetProgress
+import com.boxdev.boxwallet.domain.model.BudgetState
+import com.boxdev.boxwallet.ui.components.accent
 import com.boxdev.boxwallet.domain.model.Account
 import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.ui.components.AmountText
@@ -173,6 +176,7 @@ private fun TransactionFormFields(
     val categories by viewModel.categories.collectAsState()
     val pickers = rememberDateTimePickerState()
     val recentCurrencies by viewModel.recentCurrencies.collectAsState()
+    val categoryBudget by viewModel.categoryBudget.collectAsState()
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var showAccountPicker by remember { mutableStateOf(false) }
     val locale = remember { Locale.getDefault() }
@@ -242,11 +246,14 @@ private fun TransactionFormFields(
             singleLine = true,
         )
 
-        CategoryPicker(
-            categories = categories,
-            selectedCategoryId = formState.categoryId,
-            onCategorySelected = viewModel::updateCategory,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CategoryPicker(
+                categories = categories,
+                selectedCategoryId = formState.categoryId,
+                onCategorySelected = viewModel::updateCategory,
+            )
+            categoryBudget?.let { BudgetHint(it) }
+        }
 
         OptionGroup(title = stringResource(R.string.form_when)) {
             DateRow(groupShape(0, 2), stringResource(R.string.transaction_date_label), formState.date, pickers)
@@ -374,6 +381,20 @@ private fun TransactionFormFields(
     }
 
     DateTimePickerDialogs(pickers, formState.date, viewModel::updateDate, viewModel::updateTime)
+}
+
+/** "You have Q350 left in Food"; only informs, it never blocks the save. */
+@Composable
+private fun BudgetHint(progress: BudgetProgress) {
+    val remaining = progress.remainingMinor ?: return
+    val formatter = rememberCurrencyFormatter()
+    Text(
+        if (remaining >= 0) stringResource(R.string.budget_form_left, formatter.formatMain(remaining), progress.budget.name)
+        else stringResource(R.string.budget_form_over, formatter.formatMain(-remaining), progress.budget.name),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (progress.state == BudgetState.OK) MaterialTheme.colorScheme.onSurfaceVariant else progress.state.accent(),
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }
 
 /** The movement's account as a quiet button beside the currency: its icon and [accountLabel]. */

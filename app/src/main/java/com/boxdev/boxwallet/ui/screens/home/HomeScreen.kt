@@ -80,6 +80,9 @@ fun HomeScreen(
     onSeeAccounts: () -> Unit = {},
     onOpenTransfer: (Long) -> Unit = {},
     onOpenInstallmentPlan: (Long) -> Unit = {},
+    onOpenBudget: (Long) -> Unit = {},
+    onSeeBudgets: () -> Unit = {},
+    onNewBudget: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var pendingAdjustment by remember { mutableStateOf<Transaction?>(null) }
@@ -134,6 +137,18 @@ fun HomeScreen(
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 }
+            }
+        }
+        val budgets: LazyListScope.() -> Unit = {
+            item(key = "budgets") {
+                HomeBudgets(
+                    budgets = uiState.budgets,
+                    hasAny = uiState.hasBudgets,
+                    onOpenBudget = onOpenBudget,
+                    onSeeAll = onSeeBudgets,
+                    onCreate = onNewBudget,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
             }
         }
         val recent: LazyListScope.() -> Unit = {
@@ -214,13 +229,14 @@ fun HomeScreen(
             modifier = Modifier.padding(padding),
             first = {
                 if (twoPane) {
-                    // Unfolded / tablet: money overview and loans on the left, movements on the right.
+                    // Unfolded / tablet: money overview, budgets and loans on the left, movements on the right.
                     LazyColumn(
                         state = startList,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
                     ) {
                         balance()
+                        budgets()
                         loans()
                     }
                 } else {
@@ -230,6 +246,7 @@ fun HomeScreen(
                         contentPadding = PaddingValues(top = 8.dp),
                     ) {
                         balance()
+                        budgets()
                         recent()
                         loans()
                         item { Spacer(Modifier.height(96.dp)) }

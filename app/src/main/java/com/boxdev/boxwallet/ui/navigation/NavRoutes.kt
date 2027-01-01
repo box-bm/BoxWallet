@@ -59,6 +59,15 @@ sealed class NavRoutes(val route: String) {
     data object AccountForm : NavRoutes("account_form?id={id}") {
         fun createRoute(id: Long? = null) = if (id == null) "account_form" else "account_form?id=$id"
     }
+    data object Budgets : NavRoutes("budgets")
+    /** [month] is `yyyy-MM`; without it the detail opens on the current month. */
+    data object BudgetDetail : NavRoutes("budget_detail/{budgetId}?month={month}") {
+        fun createRoute(budgetId: Long, month: String? = null) =
+            "budget_detail/$budgetId" + (month?.let { "?month=$it" } ?: "")
+    }
+    data object BudgetForm : NavRoutes("budget_form?id={id}") {
+        fun createRoute(id: Long? = null) = if (id == null) "budget_form" else "budget_form?id=$id"
+    }
     data object Categories : NavRoutes("categories")
     data object ThemeCustomization : NavRoutes("theme_customization")
     data object Backup : NavRoutes("backup")

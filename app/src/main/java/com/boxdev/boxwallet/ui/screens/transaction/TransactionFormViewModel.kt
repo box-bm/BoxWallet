@@ -8,12 +8,14 @@ import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.data.local.dao.CurrencyUsage
 import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.data.repository.AccountRepository
+import com.boxdev.boxwallet.data.repository.BudgetRepository
 import com.boxdev.boxwallet.data.repository.CategoryRepository
 import com.boxdev.boxwallet.data.repository.InstallmentPlanRepository
 import com.boxdev.boxwallet.data.repository.NewInstallmentPlan
 import com.boxdev.boxwallet.data.repository.TransactionRepository
 import com.boxdev.boxwallet.domain.model.Account
 import com.boxdev.boxwallet.domain.model.AccountType
+import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.Category
 import com.boxdev.boxwallet.domain.model.RecurrenceFrequency
 import com.boxdev.boxwallet.domain.model.ReminderDuration
@@ -30,6 +32,7 @@ import com.boxdev.boxwallet.domain.money.parseMajor
 import android.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,12 +40,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.YearMonth
 import java.util.Currency
 import javax.inject.Inject
 
@@ -202,6 +210,7 @@ class TransactionFormViewModel @Inject constructor(
     private val transactionAmounts: TransactionAmounts,
     private val analyticsHelper: AnalyticsHelper,
     private val installmentPlanRepository: InstallmentPlanRepository,
+    budgetRepository: BudgetRepository,
 ) : ViewModel() {
 
     /** The movement being edited, so fields the form doesn't show (account, recurrence parent) survive the save. */
@@ -223,6 +232,20 @@ class TransactionFormViewModel @Inject constructor(
 
     val recentCurrencies: StateFlow<List<CurrencyUsage>> = transactionRepository.recentCurrencies()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * How the chosen category's budget stands in the month of the movement's date, from what is already
+     * stored; null for an income, without a category, or when no active budget has it.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val categoryBudget: StateFlow<BudgetProgress?> = _formState
+        .map { s -> s.categoryId?.takeIf { s.type == TransactionType.EXPENSE }?.let { it to YearMonth.from(s.date) } }
+        .distinctUntilChanged()
+        .flatMapLatest { key ->
+            if (key == null) flowOf(null)
+            else budgetRepository.observeMonth(key.second).map { all -> all.firstOrNull { key.first in it.budget.categoryIds } }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Latest non-archived accounts, carried into every fresh state so a reload never hides the chip. */
     private var accounts: List<Account> = emptyList()

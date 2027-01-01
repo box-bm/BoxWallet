@@ -3,15 +3,21 @@ package com.boxdev.boxwallet.data.repository
 import androidx.room.withTransaction
 import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.data.local.database.BoxWalletDatabase
+import com.boxdev.boxwallet.data.local.dao.BudgetMovementRow
+import com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
 import com.boxdev.boxwallet.data.rates.CurrencyChangeLock
 import com.boxdev.boxwallet.domain.model.AccountColor
 import com.boxdev.boxwallet.domain.model.Budget
+import com.boxdev.boxwallet.domain.model.BudgetAlert
+import com.boxdev.boxwallet.domain.model.BudgetMovements
 import com.boxdev.boxwallet.domain.model.BudgetPeriod
 import com.boxdev.boxwallet.domain.model.BudgetProgress
+import com.boxdev.boxwallet.domain.model.LIMIT_PERCENT
 import com.boxdev.boxwallet.domain.model.MonthlyExpense
+import com.boxdev.boxwallet.domain.model.NEAR_PERCENT
 import com.boxdev.boxwallet.domain.model.budgetProgress
 import com.boxdev.boxwallet.domain.model.forList
 import com.boxdev.boxwallet.domain.model.inForce
@@ -22,13 +28,16 @@ import com.boxdev.boxwallet.util.CurrentDay
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
+import java.util.Currency
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.withLock
 
 /** A budget as the form leaves it; [id] is null for a new one. */
@@ -97,6 +106,53 @@ class BudgetRepository @Inject constructor(
         }
     }
 
+    /** [observeMonth] of the current month; it moves on when the month does. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeCurrentMonth(): Flow<List<BudgetProgress>> =
+        currentDay.days.map { YearMonth.from(it) }.distinctUntilChanged().flatMapLatest(::observeMonth)
+
+    /** The expenses of [month] in the budget's current categories; empty once it is deleted. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeMovements(budgetId: Long, month: YearMonth): Flow<BudgetMovements> {
+        val rows = currentDay.days.flatMapLatest { today ->
+            dao.observeExpenses(month.startMillis(), month.plusMonths(1).startMillis(), today.plusDays(1).startMillis())
+        }
+        return combine(observeBudgets(), rows, database.accountDao().observeAll(), prefs.mainCurrency) { budgets, expenses, accounts, main ->
+            val budget = budgets.firstOrNull { it.id == budgetId } ?: return@combine BudgetMovements()
+            val currencies = accounts.associate { it.id to Currency.getInstance(it.currencyCode) }
+            val (counted, committed) = expenses
+                .filter { budget.isGlobal || it.transaction.categoryId in budget.categoryIds }
+                .partition { it.isCounted }
+            fun List<BudgetMovementRow>.toDomain() =
+                map { it.transaction.toDomain(currencies[it.transaction.accountId] ?: main, main) }
+            BudgetMovements(counted.toDomain(), committed.toDomain())
+        }
+    }
+
+    /**
+     * Marks the thresholds reached this month and returns the notices to show: the highest new one of each
+     * budget with notices on. A mark is never removed within the month, so each threshold is returned once.
+     */
+    suspend fun claimAlerts(): List<BudgetAlert> = write { today ->
+        markThresholds(today).filter { it.progress.budget.notificationsEnabled }
+    }
+
+    private suspend fun markThresholds(today: LocalDate, budgetId: Long? = null): List<BudgetAlert> {
+        val month = YearMonth.from(today)
+        val active = budgets().filter { !it.isArchived && it.startMonth <= month && (budgetId == null || it.id == budgetId) }
+        if (active.isEmpty()) return emptyList()
+        val months = dao.getMonths()
+        val expenses = expenses(month, month, today)
+        val marked = dao.getAlerts().filter { it.month == month.toString() }.groupBy({ it.budgetId }, { it.threshold })
+        return active.mapNotNull { budget ->
+            val progress = budgetProgress(budget, months.of(budget), expenses, month)
+            val new = listOf(NEAR_PERCENT, LIMIT_PERCENT)
+                .filter { (progress.percent ?: 0) >= it && it !in marked[budget.id].orEmpty() }
+            dao.insertAlerts(new.map { BudgetAlertEntity(budget.id, month.toString(), it) })
+            new.maxOrNull()?.let { BudgetAlert(progress, it) }
+        }
+    }
+
     /** Creates or edits a budget. The limit applies from the current month on; earlier months keep theirs. */
     suspend fun save(draft: BudgetDraft): BudgetSaveResult = write { today ->
         val name = draft.name.trim()
@@ -144,6 +200,8 @@ class BudgetRepository @Inject constructor(
                     ?: BudgetMonthEntity(id, month.toString(), draft.limit.minor),
             ),
         )
+        // The user is looking at it: a threshold it is already past isn't news.
+        markThresholds(today, id)
         BudgetSaveResult.Saved(id)
     }
 
@@ -163,6 +221,7 @@ class BudgetRepository @Inject constructor(
         if (blocked) return@write false
         replaceCategories(budget, free, today)
         setArchived(id, false)
+        markThresholds(today, id)
         true
     }
 

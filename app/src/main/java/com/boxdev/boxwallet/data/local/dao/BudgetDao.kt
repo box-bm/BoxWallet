@@ -1,6 +1,7 @@
 package com.boxdev.boxwallet.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -10,6 +11,7 @@ import com.boxdev.boxwallet.data.local.entity.BudgetAlertEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
+import com.boxdev.boxwallet.data.local.entity.TransactionEntity
 import com.boxdev.boxwallet.domain.model.MonthlyExpense
 import kotlinx.coroutines.flow.Flow
 
@@ -24,6 +26,9 @@ private const val MONTHLY_EXPENSES =
         "FROM transactions t JOIN accounts a ON a.id = t.accountId " +
         "WHERE t.type = 'EXPENSE' AND t.date >= :start AND t.date < :end " +
         "GROUP BY month, t.categoryId"
+
+/** An expense and whether it is already spent ([COUNTED]) or still committed. */
+data class BudgetMovementRow(@Embedded val transaction: TransactionEntity, val isCounted: Boolean)
 
 @Dao
 interface BudgetDao {
@@ -92,4 +97,12 @@ interface BudgetDao {
 
     @Query(MONTHLY_EXPENSES)
     suspend fun getMonthlyExpenses(start: Long, end: Long, endOfToday: Long): List<MonthlyExpense>
+
+    /** The expenses [MONTHLY_EXPENSES] adds up, newest first. */
+    @Query(
+        "SELECT t.*, CASE WHEN $COUNTED THEN 1 ELSE 0 END AS isCounted " +
+            "FROM transactions t JOIN accounts a ON a.id = t.accountId " +
+            "WHERE t.type = 'EXPENSE' AND t.date >= :start AND t.date < :end ORDER BY t.date DESC, t.id DESC"
+    )
+    fun observeExpenses(start: Long, end: Long, endOfToday: Long): Flow<List<BudgetMovementRow>>
 }

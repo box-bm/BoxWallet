@@ -440,6 +440,116 @@ class BudgetRepositoryTest {
         assertEquals(emptyList<BudgetMonthEntity>(), db.budgetDao().getMonths())
     }
 
+    /** (budget, threshold) of each notice due now. */
+    private suspend fun alerts() = repository.claimAlerts().map { it.progress.budget.id to it.threshold }
+
+    @Test
+    fun `each threshold is announced once, even if the spending drops and comes back`() = runTest {
+        val id = seedBudget(SUPER)
+        movement(79_999)
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+
+        val tx = movement(1)
+        assertEquals(listOf(id to 80), alerts())
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+
+        db.transactionDao().deleteById(tx)
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+        movement(1)
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+
+        movement(20_000)
+        assertEquals(listOf(id to 100), alerts())
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+    }
+
+    @Test
+    fun `crossing both thresholds at once announces only the limit`() = runTest {
+        val id = seedBudget(SUPER)
+        movement(150_000)
+
+        assertEquals(listOf(id to 100), alerts())
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+        assertEquals(setOf(80, 100), db.budgetDao().getAlerts().map { it.threshold }.toSet())
+    }
+
+    @Test
+    fun `a new month announces again`() = runTest {
+        val id = seedBudget(SUPER)
+        movement(90_000)
+        alerts()
+
+        days.value = LocalDate.of(2027, 2, 1)
+        movement(90_000, date = LocalDateTime.of(2027, 2, 1, 9, 0))
+
+        assertEquals(listOf(id to 80), alerts())
+    }
+
+    @Test
+    fun `scheduled expenses, past months and archived budgets announce nothing`() = runTest {
+        seedBudget(SUPER, start = december)
+        seedBudget(FUN, isArchived = true)
+        movement(200_000, cleared = false)
+        movement(200_000, date = LocalDateTime.of(2026, 12, 5, 9, 0))
+        movement(200_000, categoryId = FUN)
+
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+    }
+
+    @Test
+    fun `a budget with notices off is marked without announcing`() = runTest {
+        val id = saved(draft(SUPER).copy(notificationsEnabled = false))
+        movement(90_000)
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+
+        saved(draft(SUPER, id = id))
+
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+    }
+
+    @Test
+    fun `saving or reactivating a budget already past a threshold doesn't announce it`() = runTest {
+        movement(90_000)
+        val id = saved(draft(SUPER))
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+
+        saved(draft(SUPER, id = id, limit = 50_000))
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+
+        val old = seedBudget(FUN, isArchived = true)
+        movement(90_000, categoryId = FUN)
+        repository.reactivate(old)
+        assertEquals(emptyList<Pair<Long, Int>>(), alerts())
+    }
+
+    @Test
+    fun `a budget's movements are split into counted and committed, newest first`() = runTest {
+        val food = seedBudget(SUPER, DINING)
+        val global = seedBudget(name = "All", isGlobal = true)
+        val first = movement(1_000, date = LocalDateTime.of(2027, 1, 1, 0, 0))
+        val second = movement(2_000, categoryId = DINING)
+        val scheduled = movement(3_000, cleared = false)
+        val charge = movement(4_000, date = LocalDateTime.of(2027, 1, 20, 0, 0), accountId = card)
+        val other = movement(5_000, categoryId = null)
+        movement(6_000, date = LocalDateTime.of(2027, 2, 1, 0, 0))
+        movement(7_000, type = TransactionType.INCOME)
+
+        val own = repository.observeMovements(food, january).first()
+        assertEquals(listOf(second, first), own.counted.map { it.id })
+        assertEquals(listOf(charge, scheduled), own.committed.map { it.id })
+        assertTrue(other in repository.observeMovements(global, january).first().counted.map { it.id })
+    }
+
+    @Test
+    fun `the current month follows the day`() = runTest {
+        seedBudget(SUPER)
+        assertEquals(january, repository.observeCurrentMonth().first().single().month)
+
+        days.value = LocalDate.of(2027, 2, 1)
+
+        assertEquals(february, repository.observeCurrentMonth().first().single().month)
+    }
+
     private companion object {
         const val SUPER = 101L
         const val DINING = 102L

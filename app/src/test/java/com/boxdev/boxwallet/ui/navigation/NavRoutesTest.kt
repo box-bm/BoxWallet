@@ -47,4 +47,12 @@ class NavRoutesTest {
     fun transferFormRouteWithReceive() {
         assertEquals("transfer_form?to=3&receive=1980.00", NavRoutes.TransferForm.createRoute(to = 3, receive = "1980.00"))
     }
+
+    @Test
+    fun budgetRoutes() {
+        assertEquals("budget_detail/7", NavRoutes.BudgetDetail.createRoute(7))
+        assertEquals("budget_detail/7?month=2026-12", NavRoutes.BudgetDetail.createRoute(7, "2026-12"))
+        assertEquals("budget_form", NavRoutes.BudgetForm.createRoute())
+        assertEquals("budget_form?id=3", NavRoutes.BudgetForm.createRoute(3))
+    }
 }
