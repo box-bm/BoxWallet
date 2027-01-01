@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.ui.components.NextPaymentChip
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -439,7 +440,6 @@ private fun InstallmentRow(
         colors = ListItemDefaults.colors(
             containerColor = when {
                 overdue -> MaterialTheme.colorScheme.errorContainer
-                isNext -> MaterialTheme.colorScheme.tertiaryContainer
                 else -> BoxTheme.cardColor
             },
         ),
@@ -453,12 +453,12 @@ private fun InstallmentRow(
             Icon(icon, contentDescription = null, tint = tint)
         },
         supportingContent = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (isNext && !overdue) NextPaymentChip(Modifier.padding(top = 4.dp))
                 Text(
                     when {
                         installment.state == InstallmentState.PAID -> stringResource(R.string.loan_installment_paid_label)
                         overdue -> stringResource(R.string.loan_installment_overdue_since, date)
-                        isNext -> stringResource(R.string.loan_next_payment) + " · " + date
                         else -> date
                     },
                     color = if (overdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,

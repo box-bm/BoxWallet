@@ -236,7 +236,7 @@ An añil-indigo shell with a marigold attention color, indigo-tinted neutrals, a
 - **Lilac Mist** (secondary-container): selection backgrounds (selected loan card, active navigation indicator), settings icon circles, empty-state polygons, one category tone.
 
 ### Tertiary
-- **Marigold** (tertiary-container): attention without alarm. The "Active" loan status chip, the next unpaid installment row in loan detail, one category tone. Never a money direction.
+- **Marigold** (tertiary-container): attention without alarm. The "Active" loan status chip, the "Next payment" chip in loan detail, one category tone. Never a money direction.
 
 ### Money roles
 - **Jade** (income / income-container): income amounts, the income share of the balance proportion bar, the "Paid" status chip, paid loan progress, the income line in the monthly trend chart.
@@ -383,8 +383,8 @@ De-emphasised series (unselected months or days) are mixed toward the card surfa
 
 Charts grow in on the slow spatial spring (or appear at once when animations are off), and you tap or drag them to inspect a value; the readout above the plot shows the value being inspected.
 - **Cash flow:** paired round-topped income/expense bars per month in their money roles, on a compact-labelled axis (`$2.5k`) with a solid baseline and dashed outline-variant guides. The inspected month sits on a surface-container-highest column, and the other months drop to 42% strength.
-- **Spending pattern:** expense per day as round-topped cochineal bars with a dashed daily-average line and its value in a pill. Days that have not happened yet show as 3px stubs.
-- **Expenses by category:** a donut ranked in a single primary hue (largest slice darkest, stepping toward the surface; "Other" in outline) with the total in its hole. Below it, a ranked legend where each category keeps its shape badge and name, so hue never carries identity alone. The top five categories show and the rest fold into "Other".
+- **Spending pattern:** expense per day as round-topped cochineal bars with a dashed daily-average line and its value in a pill. Days that have not happened yet show as 3px stubs. One or two days far above the rest (`chartCap`) are cut by a slanted gap with their amount on top, so the other days keep their shape.
+- **Expenses by category:** a donut ranked in a single primary hue (largest slice darkest, stepping toward the surface; "Other" in outline) with the total in its hole. Below it, a ranked legend where each category keeps its shape badge and name, so hue never carries identity alone. The top seven categories show and the rest fold into "Other".
 
 ### Motion
 MaterialExpressiveTheme with the expressive motion scheme. Fast spatial springs for touch feedback (badge morph), slow spatial for data (proportion bar, loan progress, category bars), default effects for color changes, fast effects for exits. Lock and onboarding screens check Remove-animations and drop their decorative motion.
@@ -425,3 +425,10 @@ Every new or changed screen is checked against these before its PR. Each rule co
 - **The Signed Debt Rule.** Money owed carries "−" wherever it sits beside money the user has.
 - **The Likely Choice Rule.** Pickers of the user's own items start with the ones used last, and the current choice is in view when they open.
 - **The Point Of View Rule.** Copy takes the user's side: a card's installments are "pending", never "to collect".
+
+### Visual Hierarchy
+- **The One Main Action Rule.** A screen has one filled button, the thing done most often (pay a card, transfer, save). Edit, adjust, archive and delete go in the top bar's menu. Two equal buttons side by side mean neither was chosen.
+- **The Quiet Attention Rule.** Marigold marks a state on a chip, never on a whole row: a row that shouts hides the amounts next to it.
+- **The Content First Rule.** A summary tile is as tall as its text. On a phone, Home's first screen shows the balance, the accounts and the start of the next section.
+- **The Named Majority Rule.** "Other" must not be the largest slice by design: show enough categories for it to be a remainder.
+- **The Readable Scale Rule.** One outlier never flattens a chart. Cut the bar, mark the cut and write its value.

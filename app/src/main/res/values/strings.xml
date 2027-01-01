@@ -598,6 +598,7 @@
     <string name="account_include_in_total">Add to total balance</string>
     <string name="account_include_in_total_help">Counts toward the total balance on Home</string>
     <string name="account_adjust_balance">Adjust balance</string>
+    <string name="account_adjust_balance_in">Adjust balance in %1$s</string>
     <string name="account_adjust_help">Enter the real balance. An adjustment for the difference is added; it doesn\'t count as income or expense.</string>
     <string name="account_edit">Edit</string>
     <string name="account_action_transfer">Transfer</string>
