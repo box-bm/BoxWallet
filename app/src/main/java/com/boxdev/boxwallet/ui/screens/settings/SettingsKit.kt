@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import androidx.compose.foundation.layout.windowInsetsPadding
 import com.boxdev.boxwallet.ui.components.rememberPageScroll
 import com.boxdev.boxwallet.ui.components.PageTopBar
 import com.boxdev.boxwallet.ui.components.segmentShapes
@@ -86,7 +87,10 @@ fun SettingsScaffold(
             )
         },
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
-        floatingActionButton = floatingActionButton,
+        // The content runs under the system bar, the button doesn't: same height as on every other screen.
+        floatingActionButton = {
+            Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) { floatingActionButton() }
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(

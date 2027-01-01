@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.ui.components.createActions
 import java.time.LocalDate
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
@@ -11,13 +12,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.CreditScore
 import androidx.compose.material.icons.outlined.Balance
 import com.boxdev.boxwallet.ui.navigation.NavRoutes
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
 import com.boxdev.boxwallet.ui.components.FabMenuScrim
-import com.boxdev.boxwallet.ui.components.FabAction
 import com.boxdev.boxwallet.ui.components.ActionFabMenu
 import com.boxdev.boxwallet.ui.components.PageAction
 import com.boxdev.boxwallet.ui.components.DeleteAction
@@ -43,7 +42,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -166,16 +164,19 @@ fun AccountDetailScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             val account = item?.account
-            val actions = if (account == null) emptyList() else accountActions(
+            val open = account != null && !account.isArchived
+            val isCard = uiState.card != null
+            val actions = if (account == null) emptyList() else createActions(
+                onNewMovement = { onNavigate(NavRoutes.TransactionForm.createRoute(accountId = account.id)) }.takeIf { open && !isCard },
                 // Installments are charged at each closing, so the card needs its closing day.
-                onNewInstallments = if (uiState.card != null && !account.isArchived && account.statementClosingDay != null) {
-                    { onNavigate(NavRoutes.TransactionForm.createRoute(accountId = account.id, installments = true)) }
-                } else null,
+                onNewInstallments = { onNavigate(NavRoutes.TransactionForm.createRoute(accountId = account.id, installments = true)) }
+                    .takeIf { open && isCard && account.statementClosingDay != null },
                 onTransfer = transferFrom,
+                onNewLoan = { onNewLoan(account.id) }.takeIf { open && uiState.canHaveLoans },
             )
             if (actions.size > 1) {
                 ActionFabMenu(
-                    label = stringResource(R.string.card_actions),
+                    label = stringResource(R.string.fab_new),
                     actions = actions,
                     expanded = fabExpanded,
                     onExpandedChange = { fabExpanded = it },
@@ -234,9 +235,6 @@ fun AccountDetailScreen(
                 settledLoans = uiState.settledLoans,
                 canHaveLoans = uiState.canHaveLoans,
                 onOpenLoan = onOpenLoan,
-                onNewLoan = if (!item.account.isArchived) {
-                    { onNewLoan(item.account.id) }
-                } else null,
                 onOpenInstallmentPlan = onOpenInstallmentPlan,
                 transferTitleOf = { tx -> tx.transferId?.let { transferTitle(uiState.transferPairs[it], uiState.accountsById) } },
                 internalTransfers = uiState.internalTransfers,
@@ -300,7 +298,6 @@ private fun AccountDetailContent(
     settledLoans: List<com.boxdev.boxwallet.domain.model.Loan>,
     canHaveLoans: Boolean,
     onOpenLoan: (Long) -> Unit,
-    onNewLoan: (() -> Unit)?,
     onOpenInstallmentPlan: (Long) -> Unit,
     onPay: ((CardBalance) -> Unit)?,
     onEdit: () -> Unit,
@@ -374,14 +371,13 @@ private fun AccountDetailContent(
                 )
             }
         }
-        if (canHaveLoans) {
+        if (canHaveLoans && (activeLoans.isNotEmpty() || settledLoans.isNotEmpty())) {
             item(key = "loans") {
                 AccountLoansSection(
                     accountId = account.id,
                     active = activeLoans,
                     settled = settledLoans,
                     onOpenLoan = onOpenLoan,
-                    onNewLoan = onNewLoan,
                     modifier = Modifier.padding(top = 20.dp),
                 )
             }
@@ -440,14 +436,7 @@ internal fun recentMovements(movements: List<Transaction>, today: LocalDate): Li
 
 private enum class ActionRow { Edit, Default, Archive, Delete }
 
-/** What the floating button offers, from the most to the least used; a null action isn't available now. */
-@Composable
-private fun accountActions(onNewInstallments: (() -> Unit)?, onTransfer: (() -> Unit)?): List<FabAction> = listOfNotNull(
-    onNewInstallments?.let { FabAction(stringResource(R.string.card_new_installments), Icons.Outlined.CreditScore, it) },
-    onTransfer?.let { FabAction(stringResource(R.string.account_action_transfer), Icons.Outlined.SwapHoriz, it) },
-)
-
-/** The account's balance. Its everyday action, a transfer, is the screen's floating button. */
+/** The account's balance. */
 @Composable
 private fun BalanceHero(
     item: AccountWithBalance,
@@ -495,7 +484,7 @@ private fun AccountDetailPreviewContent() {
                 installmentCounts = emptyMap(),
                 loanTypes = emptyMap(),
                 activeLoans = emptyList(), settledLoans = emptyList(), canHaveLoans = true,
-                onOpenLoan = {}, onNewLoan = {},
+                onOpenLoan = {},
                 onOpenInstallmentPlan = {},
                 onPay = {}, onEdit = {}, onSetDefault = {}, onArchive = {}, onDelete = {}, onOpenMovement = {}, onSeeInMovements = {},
             )

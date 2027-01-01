@@ -2,6 +2,14 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import android.content.res.Configuration
@@ -127,8 +135,29 @@ fun AccountsScreen(
     }
 
     if (!twoPane) {
-        SettingsScaffold(title = stringResource(R.string.accounts_title), onNavigateBack = onNavigateBack) {
-            AccountsList(uiState, selectedId = null, onOpen = onOpenAccount, onNewAccount = onNewAccount)
+        val fabScroll = rememberHideOnScroll()
+        Box(Modifier.nestedScroll(fabScroll)) {
+            SettingsScaffold(
+                title = stringResource(R.string.accounts_title),
+                onNavigateBack = onNavigateBack,
+                floatingActionButton = {
+                    AnimatedVisibility(
+                        visible = !uiState.isLoading && fabScroll.visible,
+                        enter = scaleIn() + fadeIn(),
+                        exit = scaleOut() + fadeOut(),
+                    ) {
+                        ExtendedFloatingActionButton(
+                            onClick = onNewAccount,
+                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                            text = { Text(stringResource(R.string.accounts_new)) },
+                        )
+                    }
+                },
+            ) {
+                AccountsList(uiState, selectedId = null, onOpen = onOpenAccount, onNewAccount = null)
+                // Clears the FAB.
+                Spacer(Modifier.height(72.dp))
+            }
         }
         return
     }
@@ -190,13 +219,16 @@ fun AccountsScreen(
     }
 }
 
-/** Total, active accounts, the new-account button and the folded archived group. */
+/**
+ * Total, active accounts and the folded archived group. [onNewAccount] adds a button for it under the accounts: only
+ * beside another pane, where the floating button belongs to the open account.
+ */
 @Composable
 private fun ColumnScope.AccountsList(
     uiState: AccountsUiState,
     selectedId: Long?,
     onOpen: (Long) -> Unit,
-    onNewAccount: () -> Unit,
+    onNewAccount: (() -> Unit)?,
 ) {
     if (uiState.isLoading) {
         Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
@@ -213,7 +245,7 @@ private fun ColumnScope.AccountsList(
             }
         }
     }
-    FilledTonalButton(onClick = onNewAccount, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+    if (onNewAccount != null) FilledTonalButton(onClick = onNewAccount, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
         Text(stringResource(R.string.accounts_new))
     }

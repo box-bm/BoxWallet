@@ -8,9 +8,9 @@
     <string name="nav_transactions">Movimientos</string>
 
     <!-- FAB Menu -->
-    <string name="fab_add_transaction">Agregar movimiento</string>
-    <string name="fab_add_loan">Agregar pr\u00e9stamo</string>
-    <string name="fab_add_transfer">Transferencia</string>
+    <string name="fab_add_transaction">Nuevo movimiento</string>
+    <string name="fab_add_loan">Nuevo préstamo</string>
+    <string name="fab_add_transfer">Transferir</string>
     <string name="fab_receipt_icon">Ícono de recibo</string>
     <string name="fab_credit_card_icon">Ícono de tarjeta</string>
 
@@ -602,7 +602,6 @@
     <string name="account_balance_in">Saldo en %1$s</string>
     <string name="account_adjust_help">Escribe el saldo real. Se agrega un ajuste por la diferencia, que no cuenta como ingreso ni gasto.</string>
     <string name="account_edit">Editar</string>
-    <string name="account_action_transfer">Transferir</string>
     <string name="account_set_default">Usar por defecto</string>
     <string name="account_set_default_help">Los movimientos nuevos empiezan en esta cuenta</string>
     <string name="account_archive">Archivar</string>
@@ -652,7 +651,6 @@
     <string name="card_available">Disponible</string>
     <string name="card_pay_amount">Pagar %1$s</string>
     <string name="card_pay">Pagar</string>
-    <string name="card_actions">Acciones de la tarjeta</string>
     <string name="card_new_installments">Nueva compra a cuotas</string>
     <string name="card_credit_amount">Saldo a favor %1$s</string>
     <string name="card_pay_by">Pagar antes del %1$s</string>
@@ -702,7 +700,6 @@
     <string name="loan_installment_paid_label">Pagada</string>
     <string name="loan_of_total">de %1$s</string>
     <string name="account_loans_title">Préstamos</string>
-    <string name="account_loans_new">Nuevo préstamo</string>
     <string name="account_loans_show_settled">Ver liquidados (%1$d)</string>
     <string name="account_loans_hide_settled">Ocultar liquidados</string>
     <string name="analytics_loans_title">Préstamos</string>

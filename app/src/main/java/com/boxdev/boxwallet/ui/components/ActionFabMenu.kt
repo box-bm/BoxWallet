@@ -1,5 +1,13 @@
 package com.boxdev.boxwallet.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.outlined.Handshake
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.CreditScore
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.ui.res.stringResource
+import com.boxdev.boxwallet.R
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
@@ -34,6 +42,23 @@ import androidx.compose.ui.semantics.traversalIndex
 
 /** One thing a floating menu offers. */
 data class FabAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
+
+/**
+ * What a floating menu can create, always in this order and with the same names and icons on every screen: a movement
+ * (on a card, an installment purchase), a transfer, a loan. A null action isn't available there.
+ */
+@Composable
+fun createActions(
+    onNewMovement: (() -> Unit)? = null,
+    onNewInstallments: (() -> Unit)? = null,
+    onTransfer: (() -> Unit)? = null,
+    onNewLoan: (() -> Unit)? = null,
+): List<FabAction> = listOfNotNull(
+    onNewMovement?.let { FabAction(stringResource(R.string.fab_add_transaction), Icons.AutoMirrored.Outlined.ReceiptLong, it) },
+    onNewInstallments?.let { FabAction(stringResource(R.string.card_new_installments), Icons.Outlined.CreditScore, it) },
+    onTransfer?.let { FabAction(stringResource(R.string.fab_add_transfer), Icons.Outlined.SwapHoriz, it) },
+    onNewLoan?.let { FabAction(stringResource(R.string.fab_add_loan), Icons.Outlined.Handshake, it) },
+)
 
 /**
  * The floating button for a screen with several actions. [actions] go from the most to the least used: the
@@ -73,7 +98,8 @@ fun ActionFabMenu(
             }
         } else FloatingActionButtonMenu(
             expanded = expanded,
-            modifier = Modifier.semantics { traversalIndex = -1f },
+            // The menu pads itself by 16dp on top of the Scaffold's: undone, so its button sits where a plain one does.
+            modifier = Modifier.offset(x = 16.dp, y = 16.dp).semantics { traversalIndex = -1f },
             button = {
                 ToggleFloatingActionButton(checked = expanded, onCheckedChange = onExpandedChange) {
                     Icon(

@@ -8,8 +8,8 @@
     <string name="nav_transactions">Movements</string>
 
     <!-- FAB Menu -->
-    <string name="fab_add_transaction">Add movement</string>
-    <string name="fab_add_loan">Add loan</string>
+    <string name="fab_add_transaction">New movement</string>
+    <string name="fab_add_loan">New loan</string>
     <string name="fab_add_transfer">Transfer</string>
     <string name="fab_receipt_icon">Receipt icon</string>
     <string name="fab_credit_card_icon">Credit card icon</string>
@@ -599,7 +599,6 @@
     <string name="account_balance_in">Balance in %1$s</string>
     <string name="account_adjust_help">Enter the real balance. An adjustment for the difference is added; it doesn\'t count as income or expense.</string>
     <string name="account_edit">Edit</string>
-    <string name="account_action_transfer">Transfer</string>
     <string name="account_set_default">Use as default</string>
     <string name="account_set_default_help">New movements start in this account</string>
     <string name="account_archive">Archive</string>
@@ -649,7 +648,6 @@
     <string name="card_available">Available</string>
     <string name="card_pay_amount">Pay %1$s</string>
     <string name="card_pay">Pay</string>
-    <string name="card_actions">Card actions</string>
     <string name="card_new_installments">New installment purchase</string>
     <string name="card_credit_amount">Credit balance %1$s</string>
     <string name="card_pay_by">Pay by %1$s</string>
@@ -699,7 +697,6 @@
     <string name="loan_installment_paid_label">Paid</string>
     <string name="loan_of_total">of %1$s</string>
     <string name="account_loans_title">Loans</string>
-    <string name="account_loans_new">New loan</string>
     <string name="account_loans_show_settled">Show settled (%1$d)</string>
     <string name="account_loans_hide_settled">Hide settled</string>
     <string name="analytics_loans_title">Loans</string>

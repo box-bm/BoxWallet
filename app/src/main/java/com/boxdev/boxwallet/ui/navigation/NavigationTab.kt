@@ -2,8 +2,8 @@
 
 package com.boxdev.boxwallet.ui.navigation
 
+import com.boxdev.boxwallet.ui.components.createActions
 import com.boxdev.boxwallet.ui.components.FabMenuScrim
-import com.boxdev.boxwallet.ui.components.FabAction
 import com.boxdev.boxwallet.ui.components.ActionFabMenu
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -33,9 +33,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Handshake
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -145,10 +142,10 @@ fun NavigationTab(
     // A transfer needs two active accounts; with one, the menu stays as it was.
     val canTransfer by hiltViewModel<TransferAvailabilityViewModel>().canTransfer.collectAsState()
     // From the most to the least used.
-    val fabActions = listOfNotNull(
-        FabAction(stringResource(R.string.fab_add_transaction), Icons.AutoMirrored.Outlined.ReceiptLong, openTransactionForm),
-        FabAction(stringResource(R.string.fab_add_transfer), Icons.Outlined.SwapHoriz, openTransferForm).takeIf { canTransfer },
-        FabAction(stringResource(R.string.fab_add_loan), Icons.Outlined.Handshake, openLoanForm),
+    val fabActions = createActions(
+        onNewMovement = openTransactionForm,
+        onTransfer = openTransferForm.takeIf { canTransfer },
+        onNewLoan = openLoanForm,
     )
     /** The primary action is contextual: Movements adds a movement, Loans a loan, Home asks. */
     val primaryAction: ((Boolean) -> Unit) = { checked ->
