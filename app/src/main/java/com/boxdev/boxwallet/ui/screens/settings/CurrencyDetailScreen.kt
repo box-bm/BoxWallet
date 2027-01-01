@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,8 +30,6 @@ import com.boxdev.boxwallet.R
 import com.boxdev.boxwallet.domain.money.CurrencyCatalog
 import com.boxdev.boxwallet.ui.components.charts.RateLineChart
 import java.math.BigDecimal
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Currency
 import java.util.Locale
 import com.boxdev.boxwallet.ui.theme.BoxTheme
@@ -45,7 +44,7 @@ fun CurrencyDetailScreen(
     val locale = remember { Locale.getDefault() }
     val currency = remember(state.code) { runCatching { Currency.getInstance(state.code) }.getOrNull() }
     val name = currency?.let { CurrencyCatalog.displayName(it, locale) } ?: state.code
-    val dateFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
+    val dateFormat = DateFormats.mediumDate
     var selected by remember(state.series) { mutableIntStateOf(state.series.lastIndex.coerceAtLeast(0)) }
 
     SettingsScaffold(

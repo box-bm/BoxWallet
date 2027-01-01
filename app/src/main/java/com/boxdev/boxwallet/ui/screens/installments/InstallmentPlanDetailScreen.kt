@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.installments
 
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -49,10 +50,8 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -69,7 +68,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -80,7 +78,6 @@ import com.boxdev.boxwallet.domain.model.InstallmentPlan
 import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.ui.components.AmountText
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.CategoryBadge
 import com.boxdev.boxwallet.ui.components.CategoryPicker
 import com.boxdev.boxwallet.ui.components.ConfirmDeleteDialog
@@ -122,7 +119,7 @@ fun InstallmentPlanDetailScreen(
     }
     val currentOnDeleted by rememberUpdatedState(onDeleted)
     var editing by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberPageScroll()
     LaunchedEffect(deleted) { if (deleted) currentOnDeleted() }
 
     val plan = uiState.plan
@@ -132,20 +129,10 @@ fun InstallmentPlanDetailScreen(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            LargeFlexibleTopAppBar(
+            PageTopBar(
+                title = plan?.description?.takeIf { it.isNotBlank() } ?: stringResource(R.string.installment_plan_title),
+                onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-                title = {
-                    Text(
-                        plan?.description?.takeIf { it.isNotBlank() } ?: stringResource(R.string.installment_plan_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = { BackButton(onNavigateBack) },
                 actions = {
                     if (plan != null) {
                         IconButton(onClick = { editing = true }) {

@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.budgets
 
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
 import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.scaleOut
@@ -9,7 +11,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
-import com.boxdev.boxwallet.ui.components.solidTopBarColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,21 +41,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.boxdev.boxwallet.R
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.BudgetBadge
 import com.boxdev.boxwallet.ui.components.BudgetCard
 import com.boxdev.boxwallet.ui.components.EmptyState
@@ -77,16 +74,13 @@ fun BudgetsScreen(
     val fullRow: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
     val fabScroll = rememberHideOnScroll()
+    val pageScroll = rememberPageScroll()
     Scaffold(
-        modifier = Modifier.nestedScroll(fabScroll),
+        modifier = Modifier.nestedScroll(pageScroll.nestedScrollConnection).nestedScroll(fabScroll),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.budgets_title)) },
-                navigationIcon = { BackButton(onNavigateBack) },
-                colors = solidTopBarColors(),
-            )
+            PageTopBar(stringResource(R.string.budgets_title), onNavigateBack, pageScroll)
         },
         floatingActionButton = {
             // The empty state has its own button for it.

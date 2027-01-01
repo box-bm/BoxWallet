@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.components.charts
 
+import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.screens.analytics.chartCap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -39,7 +40,6 @@ import com.boxdev.boxwallet.ui.components.AmountText
 import com.boxdev.boxwallet.ui.screens.analytics.DailySpend
 import com.boxdev.boxwallet.ui.theme.BoxTheme
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -72,9 +72,8 @@ fun SpendingPatternChart(
     val nextLabel = stringResource(R.string.chart_a11y_next)
     val formatter = rememberCurrencyFormatter()
     val reveal = rememberChartReveal(data)
-    val dayFormatter = remember { DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault()) }
     val point = data[selected]
-    val dayLabel = point.date.format(dayFormatter).replaceFirstChar { it.titlecase() }
+    val dayLabel = DateFormats.dayLabel(point.date)
     val avgText = stringResource(R.string.analytics_average_short, formatter.formatMainCompact(average))
     val weekly = data.size <= 7
 

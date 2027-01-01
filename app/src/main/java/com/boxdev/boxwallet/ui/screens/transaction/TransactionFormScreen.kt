@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.transaction
 
+import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,8 +73,6 @@ import com.boxdev.boxwallet.ui.components.groupShape
 import com.boxdev.boxwallet.ui.components.rememberDateTimePickerState
 import com.boxdev.boxwallet.ui.components.trendIcon
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -308,8 +307,7 @@ private fun TransactionFormFields(
                         stringResource(
                             R.string.transaction_installments_preview,
                             currencyFormatter.format(it.perClosing),
-                            remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
-                                .format(it.firstClosing),
+                            it.firstClosing.format(DateFormats.mediumDate),
                         )
                     },
                 )

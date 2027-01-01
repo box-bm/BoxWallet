@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.settings
 
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
 import com.boxdev.boxwallet.ui.components.segmentShapes
 import com.boxdev.boxwallet.ui.theme.BoxTheme
 
@@ -30,7 +32,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,8 +40,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,9 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.readableWidth
 
 /**
@@ -72,36 +69,22 @@ fun SettingsScaffold(
     showBack: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberPageScroll()
     val inPane = onNavigateBack == null
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = if (inPane) Color.Transparent else MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         topBar = {
-            LargeFlexibleTopAppBar(
-                // Long titles ("Respaldo y Restauración") wrap to a second line with a gap before the
-                // screen edge instead of running into it.
-                title = {
-                    Text(
-                        title,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(end = 16.dp),
-                    )
-                },
-                subtitle = subtitle?.let { { Text(it) } },
-                navigationIcon = { if (showBack && onNavigateBack != null) BackButton(onNavigateBack) },
+            // Long titles ("Respaldo y restauración") wrap to a second line instead of running into the edge.
+            PageTopBar(
+                title = title,
+                subtitle = subtitle,
+                titleMaxLines = 2,
+                onNavigateBack = onNavigateBack,
+                showBack = showBack,
                 actions = actions,
                 scrollBehavior = scrollBehavior,
-                colors = if (inPane) {
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent,
-                    )
-                } else {
-                    TopAppBarDefaults.topAppBarColors()
-                },
             )
         },
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },

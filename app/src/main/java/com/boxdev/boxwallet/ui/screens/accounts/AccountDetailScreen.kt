@@ -2,6 +2,8 @@
 
 package com.boxdev.boxwallet.ui.screens.accounts
 
+import com.boxdev.boxwallet.ui.components.rememberPageScroll
+import com.boxdev.boxwallet.ui.components.PageTopBar
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
@@ -33,7 +35,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -41,8 +42,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -76,7 +75,6 @@ import com.boxdev.boxwallet.domain.model.Transaction
 import com.boxdev.boxwallet.ui.components.AdjustmentDeleteDialog
 import com.boxdev.boxwallet.ui.components.transferTitle
 import com.boxdev.boxwallet.ui.components.AmountText
-import com.boxdev.boxwallet.ui.components.BackButton
 import com.boxdev.boxwallet.ui.components.CardBlock
 import com.boxdev.boxwallet.ui.components.AccountLoansSection
 import com.boxdev.boxwallet.ui.components.CardInstallmentsSection
@@ -130,7 +128,7 @@ fun AccountDetailScreen(
     /** The account whose balance is being adjusted: this one, or one currency of a card. */
     var adjusting by remember { mutableStateOf<AccountWithBalance?>(null) }
     var pendingAdjustment by remember { mutableStateOf<Transaction?>(null) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = rememberPageScroll()
 
     LaunchedEffect(message) {
         message?.let {
@@ -149,19 +147,11 @@ fun AccountDetailScreen(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            LargeFlexibleTopAppBar(
+            PageTopBar(
+                title = item?.account?.name ?: stringResource(R.string.accounts_title),
+                subtitle = item?.account?.description,
+                onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
-                title = {
-                    Text(item?.account?.name ?: stringResource(R.string.accounts_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                },
-                subtitle = item?.account?.description?.takeIf { it.isNotBlank() }?.let { d ->
-                    { Text(d, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                },
-                navigationIcon = { if (onNavigateBack != null) BackButton(onNavigateBack) },
                 actions = {
                     if (item != null) {
                         AccountMenu(

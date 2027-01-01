@@ -2,6 +2,9 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,6 +99,9 @@ fun LoanPaymentSheet(
     val locale = remember { Locale.getDefault() }
     val pickers = rememberDateTimePickerState()
     val editing = state.editingId != null
+    // Saving an empty or too large amount marks the field, whose help text says how much is accepted.
+    var tried by remember { mutableStateOf(false) }
+    val submit = { if (state.isValid) onSave() else tried = true }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -110,12 +116,12 @@ fun LoanPaymentSheet(
                 onValueChange = onAmountChange,
                 label = { Text(stringResource(R.string.loan_payment_amount_label)) },
                 prefix = { Text(CurrencyCatalog.symbol(state.max.currency, locale)) },
-                isError = state.amount.isNotEmpty() && !state.isValid,
+                isError = (state.amount.isNotEmpty() || tried) && !state.isValid,
                 supportingText = {
                     Text(stringResource(R.string.loan_payment_max, com.boxdev.boxwallet.util.rememberCurrencyFormatter().format(state.max)))
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (state.isValid) onSave() }),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
                 shape = MaterialTheme.shapes.extraLarge,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -141,7 +147,7 @@ fun LoanPaymentSheet(
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-                    Button(onClick = onSave, enabled = state.isValid, shapes = ButtonDefaults.shapes()) {
+                    Button(onClick = submit, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.action_save))
                     }
                 }

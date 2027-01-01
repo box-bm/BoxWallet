@@ -201,28 +201,3 @@ fun BudgetCard(progress: BudgetProgress, onClick: () -> Unit, modifier: Modifier
         }
     }
 }
-
-/** The shown month between its two arrows; each is off at the end of its side. */
-@Composable
-fun MonthSwitcher(
-    month: YearMonth,
-    onChange: (YearMonth) -> Unit,
-    modifier: Modifier = Modifier,
-    hasPrevious: Boolean = true,
-    hasNext: Boolean = true,
-) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onChange(month.minusMonths(1)) }, enabled = hasPrevious) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.budget_previous_month))
-        }
-        Text(
-            month.format(DateFormats.monthYear).replaceFirstChar { it.titlecase() },
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        IconButton(onClick = { onChange(month.plusMonths(1)) }, enabled = hasNext) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_month))
-        }
-    }
-}

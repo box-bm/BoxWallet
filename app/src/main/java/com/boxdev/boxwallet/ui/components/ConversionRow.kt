@@ -1,5 +1,6 @@
 package com.boxdev.boxwallet.ui.components
 
+import com.boxdev.boxwallet.util.DateFormats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,7 +26,6 @@ import com.boxdev.boxwallet.domain.money.RateSource
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 
@@ -52,7 +52,7 @@ fun ConversionRow(
 ) {
     val locale = remember { Locale.getDefault() }
     val rateText = manualRate ?: rate?.value?.display().orEmpty()
-    val date = remember(day, locale) { day.format(DateTimeFormatter.ofPattern("d MMM", locale)) }
+    val date = day.format(DateFormats.shortDay(withYear = false))
     val approximate = manualRate == null && rate?.source == RateSource.APPROXIMATE
     val missing = needsManualRate && manualRate == null
 

@@ -34,7 +34,6 @@ import com.boxdev.boxwallet.domain.model.Loan
 import com.boxdev.boxwallet.domain.model.LoanType
 import com.boxdev.boxwallet.ui.theme.BoxTheme
 import com.boxdev.boxwallet.util.rememberCurrencyFormatter
-import java.time.format.DateTimeFormatter
 
 /**
  * A loan at a glance: who/what, what is left, a wavy progress line that settles flat when paid off,
@@ -159,8 +158,8 @@ fun LoanRow(
     selected: Boolean = false,
     onClick: () -> Unit = {},
 ) {
-    // Short "Oct 1" dates, as in Reports, so the line fits beside the amount.
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM d", java.util.Locale.getDefault()) }
+    // Short dates so the line fits beside the amount.
+    val dateFormatter = DateFormats.shortDay(withYear = false)
     val status = loan.status(LocalDate.now())
     val isIncome = loan.loanType == LoanType.INCOME
     val (badgeContainer, badgeContent) = directionColors(isIncome)
