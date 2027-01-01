@@ -14,6 +14,7 @@ import com.boxdev.boxwallet.data.local.entity.TransactionEntity
 import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.data.rates.CurrencyChangeLock
 import com.boxdev.boxwallet.data.rates.MovementWriteGuard
+import com.boxdev.boxwallet.domain.model.AccountColor
 import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.money.ExchangeRateResolver
 import com.boxdev.boxwallet.domain.money.Money
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -251,6 +254,148 @@ class BudgetRepositoryTest {
             listOf(Triple(december, "Food", 1_000L), Triple(january, "Food", 0L), Triple(january, "Old", 0L)),
             rows.map { Triple(it.month, it.budget.name, it.spentMinor) },
         )
+    }
+
+    private fun draft(
+        vararg categories: Long,
+        id: Long? = null,
+        name: String = "Food",
+        limit: Long = 100_000,
+        currency: Currency = gtq,
+        isGlobal: Boolean = false,
+    ) = BudgetDraft(
+        id = id, name = name, icon = "Category", color = AccountColor.TEAL, isGlobal = isGlobal,
+        limit = Money(limit, currency), categoryIds = categories.toSet(), notificationsEnabled = true,
+    )
+
+    private suspend fun saved(draft: BudgetDraft): Long = (repository.save(draft) as BudgetSaveResult.Saved).id
+
+    private suspend fun budget(id: Long) = repository.observeBudgets().first().single { it.id == id }
+
+    @Test
+    fun `a new budget starts this month with its limit`() = runTest {
+        val id = saved(draft(SUPER, DINING))
+
+        val budget = budget(id)
+        assertEquals(january, budget.startMonth)
+        assertEquals(setOf(SUPER, DINING), budget.categoryIds)
+        assertEquals(AccountColor.TEAL, budget.color)
+        assertEquals(listOf(BudgetMonthEntity(id, "2027-01", 100_000)), db.budgetDao().getMonths())
+    }
+
+    @Test
+    fun `a limit changed mid-month applies to this month and the next ones`() = runTest {
+        val id = seedBudget(SUPER, start = YearMonth.of(2026, 11))
+
+        saved(draft(SUPER, id = id, limit = 200_000))
+
+        assertEquals(listOf<Long?>(100_000, 200_000, 200_000), listOf(december, january, february).map { progress(id, it).limitMinor })
+    }
+
+    @Test
+    fun `a category of another active budget is refused, one of an archived budget is not`() = runTest {
+        seedBudget(SUPER, name = "Food")
+        seedBudget(FUN, name = "Old", isArchived = true)
+
+        assertEquals(BudgetSaveResult.CategoryTaken(SUPER, "Food"), repository.save(draft(SUPER, DINING, name = "Other")))
+        assertTrue(repository.save(draft(FUN, name = "Fun")) is BudgetSaveResult.Saved)
+    }
+
+    @Test
+    fun `there is at most one active global budget`() = runTest {
+        val first = saved(draft(name = "All", isGlobal = true))
+
+        assertEquals(BudgetSaveResult.GlobalExists, repository.save(draft(name = "Again", isGlobal = true)))
+        assertEquals(BudgetSaveResult.Saved(first), repository.save(draft(name = "Everything", isGlobal = true, id = first)))
+    }
+
+    @Test
+    fun `a limit in a currency that is no longer the main one writes nothing`() = runTest {
+        assertEquals(BudgetSaveResult.CurrencyChanged, repository.save(draft(SUPER, currency = Currency.getInstance("USD"))))
+        assertEquals(emptyList<BudgetEntity>(), db.budgetDao().getBudgets())
+    }
+
+    @Test
+    fun `changing the categories keeps the result of past months`() = runTest {
+        val id = seedBudget(SUPER, DINING, start = december)
+        movement(40_000, date = LocalDateTime.of(2026, 12, 5, 9, 0), categoryId = DINING)
+        movement(5_000, date = LocalDateTime.of(2026, 12, 20, 9, 0), cleared = false)
+        movement(7_000, categoryId = DINING)
+
+        saved(draft(SUPER, id = id, limit = 300_000))
+
+        val past = progress(id, december)
+        assertEquals(40_000L to 5_000L, past.spentMinor to past.committedMinor)
+        assertEquals(100_000L, past.limitMinor)
+        assertTrue(past.isFrozen)
+        assertEquals(0L, progress(id).spentMinor)
+        assertFalse(progress(id).isFrozen)
+    }
+
+    @Test
+    fun `saving the same categories freezes nothing`() = runTest {
+        val id = seedBudget(SUPER, start = december)
+
+        saved(draft(SUPER, id = id, name = "Groceries"))
+
+        assertFalse(progress(id, december).isFrozen)
+    }
+
+    @Test
+    fun `a frozen month is never rewritten`() = runTest {
+        val id = seedBudget(SUPER, DINING, start = december)
+        movement(40_000, date = LocalDateTime.of(2026, 12, 5, 9, 0), categoryId = DINING)
+        saved(draft(SUPER, id = id))
+
+        saved(draft(FUN, id = id))
+
+        assertEquals(40_000L, progress(id, december).spentMinor)
+    }
+
+    @Test
+    fun `reactivating leaves out taken categories and keeps the past`() = runTest {
+        val old = seedBudget(SUPER, FUN, name = "Old", start = december, isArchived = true)
+        movement(9_000, date = LocalDateTime.of(2026, 12, 5, 9, 0))
+        seedBudget(SUPER, name = "Food")
+
+        assertTrue(repository.reactivate(old))
+
+        assertEquals(setOf(FUN), budget(old).categoryIds)
+        assertFalse(budget(old).isArchived)
+        assertEquals(9_000L, progress(old, december).spentMinor)
+    }
+
+    @Test
+    fun `a budget that would end up empty or as a second global stays archived`() = runTest {
+        val taken = seedBudget(SUPER, name = "Old", isArchived = true)
+        seedBudget(SUPER, name = "Food")
+        val oldGlobal = seedBudget(name = "Old all", isGlobal = true, isArchived = true)
+        seedBudget(name = "All", isGlobal = true)
+
+        assertFalse(repository.reactivate(taken))
+        assertFalse(repository.reactivate(oldGlobal))
+        assertTrue(budget(taken).isArchived && budget(oldGlobal).isArchived)
+    }
+
+    @Test
+    fun `archiving hides a budget and keeps its history`() = runTest {
+        val id = seedBudget(SUPER)
+        movement(1_000)
+
+        repository.archive(id)
+
+        assertEquals(emptyList<BudgetProgress>(), repository.observeMonth(january).first())
+        assertEquals(1_000L, progress(id).spentMinor)
+    }
+
+    @Test
+    fun `deleting a budget removes its history`() = runTest {
+        val id = seedBudget(SUPER)
+
+        repository.delete(id)
+
+        assertEquals(emptyList<BudgetEntity>(), db.budgetDao().getBudgets())
+        assertEquals(emptyList<BudgetMonthEntity>(), db.budgetDao().getMonths())
     }
 
     private companion object {

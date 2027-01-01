@@ -13,6 +13,7 @@ import com.boxdev.boxwallet.data.local.entity.TransactionType
 import com.boxdev.boxwallet.data.rates.CurrencyChangeLock
 import com.boxdev.boxwallet.data.rates.MovementWriteGuard
 import com.boxdev.boxwallet.data.repository.AccountRepository
+import com.boxdev.boxwallet.data.repository.BudgetRepository
 import com.boxdev.boxwallet.data.repository.CategoryRepository
 import com.boxdev.boxwallet.data.repository.InstallmentPlanRepository
 import com.boxdev.boxwallet.data.repository.LoanRepository
@@ -121,7 +122,7 @@ class AccountDetailViewModelTest {
         SavedStateHandle(mapOf("accountId" to id)),
         accounts,
         transactions,
-        CategoryRepository(db.categoryDao()),
+        CategoryRepository(db.categoryDao(), BudgetRepository(db, prefs, CurrencyChangeLock(), CurrentDay(flowOf(LocalDate.now())))),
         transfers,
         plans,
         loans,
@@ -215,7 +216,7 @@ class AccountDetailViewModelTest {
         val repo = spy(accounts)
         val ahorro = db.accountDao().insert(AccountEntity(name = "Ahorro", type = "SAVINGS", currencyCode = "GTQ", createdAt = 0L, sortOrder = 2))
         val vm = AccountDetailViewModel(
-            SavedStateHandle(mapOf("accountId" to card)), repo, transactions, CategoryRepository(db.categoryDao()), transfers,
+            SavedStateHandle(mapOf("accountId" to card)), repo, transactions, CategoryRepository(db.categoryDao(), BudgetRepository(db, prefs, CurrencyChangeLock(), CurrentDay(flowOf(LocalDate.now())))), transfers,
             plans, loans, MovementsFilterRequest(),
         )
         val collecting = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }

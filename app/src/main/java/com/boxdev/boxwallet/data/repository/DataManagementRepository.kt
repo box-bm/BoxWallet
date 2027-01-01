@@ -14,20 +14,23 @@ class DataManagementRepository @Inject constructor(
     private val categoryDao: CategoryDao,
     private val loanDao: LoanDao,
     private val database: BoxWalletDatabase,
+    private val budgets: BudgetRepository,
 ) {
 
-    /** One transaction, so observers see a single change instead of three. */
+    /** One transaction, so observers see a single change instead of several. */
     suspend fun clearAll() = database.withTransaction {
         transactionDao.deleteAll()
         loanDao.deleteAll()
+        database.budgetDao().deleteAll()
         categoryDao.deleteAll()
     }
 
-    suspend fun clearTransactions() {
+    /** Budgets stay, and their past months go back to zero with the movements. */
+    suspend fun clearTransactions() = database.withTransaction {
         transactionDao.deleteAll()
+        database.budgetDao().clearFrozenTotals()
     }
 
-    suspend fun clearCategories() {
-        categoryDao.deleteAll()
-    }
+    /** Category budgets are archived with their history. */
+    suspend fun clearCategories() = budgets.deleteCategories(null)
 }

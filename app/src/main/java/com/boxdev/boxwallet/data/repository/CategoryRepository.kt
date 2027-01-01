@@ -11,15 +11,16 @@ import javax.inject.Singleton
 
 @Singleton
 class CategoryRepository @Inject constructor(
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val budgets: BudgetRepository,
 ) {
 
     suspend fun insertCategory(category: Category): Long = categoryDao.insert(category.toEntity())
 
     suspend fun updateCategory(category: Category) = categoryDao.update(category.toEntity())
 
-    suspend fun deleteCategory(id: Long) = categoryDao.deleteById(id)
-
+    /** Also takes the category out of its budgets, which keep their past results. */
+    suspend fun deleteCategory(id: Long) = budgets.deleteCategories(setOf(id))
 
     fun getAllCategories(): Flow<List<Category>> =
         categoryDao.getAllCategories().map { it.map { e -> e.toDomain() } }

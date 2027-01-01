@@ -1,18 +1,22 @@
 package com.boxdev.boxwallet.data.repository
 
+import androidx.room.withTransaction
 import com.boxdev.boxwallet.data.datastore.UserPreferences
 import com.boxdev.boxwallet.data.local.database.BoxWalletDatabase
 import com.boxdev.boxwallet.data.local.entity.BudgetCategoryEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetEntity
 import com.boxdev.boxwallet.data.local.entity.BudgetMonthEntity
 import com.boxdev.boxwallet.data.rates.CurrencyChangeLock
+import com.boxdev.boxwallet.domain.model.AccountColor
 import com.boxdev.boxwallet.domain.model.Budget
+import com.boxdev.boxwallet.domain.model.BudgetPeriod
 import com.boxdev.boxwallet.domain.model.BudgetProgress
 import com.boxdev.boxwallet.domain.model.MonthlyExpense
 import com.boxdev.boxwallet.domain.model.budgetProgress
 import com.boxdev.boxwallet.domain.model.forList
 import com.boxdev.boxwallet.domain.model.monthsBetween
 import com.boxdev.boxwallet.domain.model.toDomain
+import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.util.CurrentDay
 import java.time.LocalDate
 import java.time.YearMonth
@@ -24,6 +28,35 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.sync.withLock
+
+/** A budget as the form leaves it; [id] is null for a new one. */
+data class BudgetDraft(
+    val id: Long? = null,
+    val name: String,
+    val icon: String,
+    val color: AccountColor,
+    /** Only read when creating: a budget never changes between global and by category. */
+    val isGlobal: Boolean,
+    /** In the main currency. */
+    val limit: Money,
+    /** At least one, or none for the global budget. */
+    val categoryIds: Set<Long>,
+    val notificationsEnabled: Boolean,
+)
+
+/** Anything but [Saved] means nothing was written. */
+sealed interface BudgetSaveResult {
+    data class Saved(val id: Long) : BudgetSaveResult
+
+    /** Another active budget, [budgetName], already has this category. */
+    data class CategoryTaken(val categoryId: Long, val budgetName: String) : BudgetSaveResult
+
+    data object GlobalExists : BudgetSaveResult
+
+    /** The main currency changed while the form was open, so the limit is in the old one. */
+    data object CurrencyChanged : BudgetSaveResult
+}
 
 /** Budgets and how much of each is spent, always computed from the movements except for frozen months. */
 @Singleton
@@ -55,12 +88,125 @@ class BudgetRepository @Inject constructor(
 
     /** Every budget (archived included) in each month of the range since it started, month by month. */
     suspend fun progressBetween(from: YearMonth, to: YearMonth): List<BudgetProgress> {
-        val budgets = toBudgets(dao.getBudgets(), dao.getCategories())
+        val budgets = budgets()
         val months = dao.getMonths()
         val expenses = expenses(from, to, currentDay.days.first())
         return monthsBetween(from, to).flatMap { month ->
             budgets.filter { it.startMonth <= month }.map { budgetProgress(it, months.of(it), expenses, month) }
         }
+    }
+
+    /** Creates or edits a budget. The limit applies from the current month on; earlier months keep theirs. */
+    suspend fun save(draft: BudgetDraft): BudgetSaveResult = write { today ->
+        val name = draft.name.trim()
+        require(name.isNotEmpty()) { "A budget needs a name" }
+        require(draft.limit.minor > 0) { "A budget needs a limit" }
+        if (draft.limit.currency != prefs.mainCurrency.first()) return@write BudgetSaveResult.CurrencyChanged
+
+        val budgets = budgets()
+        val previous = draft.id?.let { id -> budgets.first { it.id == id } }
+        val isGlobal = previous?.isGlobal ?: draft.isGlobal
+        val categoryIds = if (isGlobal) emptySet() else draft.categoryIds
+        require(isGlobal || categoryIds.isNotEmpty()) { "A budget needs a category" }
+
+        val others = budgets.filter { !it.isArchived && it.id != draft.id }
+        if (isGlobal && others.any { it.isGlobal }) return@write BudgetSaveResult.GlobalExists
+        categoryIds.forEach { category ->
+            others.firstOrNull { category in it.categoryIds }
+                ?.let { return@write BudgetSaveResult.CategoryTaken(category, it.name) }
+        }
+
+        val month = YearMonth.from(today)
+        val entity = BudgetEntity(
+            id = previous?.id ?: 0,
+            name = name,
+            icon = draft.icon,
+            color = draft.color.key,
+            isGlobal = isGlobal,
+            periodType = (previous?.period ?: BudgetPeriod.MONTHLY).name,
+            notificationsEnabled = draft.notificationsEnabled,
+            isArchived = previous?.isArchived ?: false,
+            startMonth = (previous?.startMonth ?: month).toString(),
+        )
+        val id = if (previous == null) {
+            dao.insert(entity).also { id -> dao.insertCategories(categoryIds.map { BudgetCategoryEntity(id, it) }) }
+        } else {
+            replaceCategories(previous, categoryIds, today)
+            dao.update(entity)
+            previous.id
+        }
+        dao.upsertMonths(listOf(BudgetMonthEntity(id, month.toString(), draft.limit.minor)))
+        BudgetSaveResult.Saved(id)
+    }
+
+    /** Hides the budget and frees its categories for others; its history stays. */
+    suspend fun archive(id: Long) = write { setArchived(id, true) }
+
+    /**
+     * Makes an archived budget active again without the categories another active one took meanwhile.
+     * False, with nothing written, when none is left or there is already an active global budget.
+     */
+    suspend fun reactivate(id: Long): Boolean = write { today ->
+        val budgets = budgets()
+        val budget = budgets.firstOrNull { it.id == id } ?: return@write false
+        val active = budgets.filter { !it.isArchived && it.id != id }
+        val free = budget.categoryIds - active.flatMap { it.categoryIds }.toSet()
+        val blocked = if (budget.isGlobal) active.any { it.isGlobal } else free.isEmpty()
+        if (blocked) return@write false
+        replaceCategories(budget, free, today)
+        setArchived(id, false)
+        true
+    }
+
+    /** Deletes the budget with its history. */
+    suspend fun delete(id: Long) = write { dao.deleteById(id) }
+
+    /**
+     * Deletes the categories [ids] (null: all of them). Their budgets, archived included, keep the
+     * result of past months; an active one left without categories is archived.
+     */
+    suspend fun deleteCategories(ids: Set<Long>?) = write { today ->
+        budgets().filter { !it.isGlobal }.forEach { budget ->
+            val kept = if (ids == null) emptySet() else budget.categoryIds - ids
+            replaceCategories(budget, kept, today)
+            if (kept.isEmpty()) setArchived(budget.id, true)
+        }
+        if (ids == null) database.categoryDao().deleteAll() else ids.forEach { database.categoryDao().deleteById(it) }
+    }
+
+    /** Every write runs under the lock, so a frozen total or a limit never mixes two main currencies. */
+    private suspend fun <T> write(block: suspend (today: LocalDate) -> T): T {
+        val today = currentDay.days.first()
+        return lock.mutex.withLock { database.withTransaction { block(today) } }
+    }
+
+    private suspend fun budgets(): List<Budget> = toBudgets(dao.getBudgets(), dao.getCategories())
+
+    private suspend fun setArchived(id: Long, archived: Boolean) {
+        dao.getById(id)?.let { dao.update(it.copy(isArchived = archived)) }
+    }
+
+    private suspend fun replaceCategories(budget: Budget, categoryIds: Set<Long>, today: LocalDate) {
+        if (categoryIds == budget.categoryIds) return
+        freezePast(budget, today)
+        dao.deleteCategoriesOf(budget.id)
+        dao.insertCategories(categoryIds.map { BudgetCategoryEntity(budget.id, it) })
+    }
+
+    /** Stores the totals of the finished months that still follow the movements, before the categories change. */
+    private suspend fun freezePast(budget: Budget, today: LocalDate) {
+        val last = YearMonth.from(today).minusMonths(1)
+        if (last < budget.startMonth) return
+        val rows = dao.getMonths().of(budget)
+        val expenses = expenses(budget.startMonth, last, today)
+        dao.upsertMonths(
+            monthsBetween(budget.startMonth, last)
+                .map { budgetProgress(budget, rows, expenses, it) }
+                .filterNot { it.isFrozen }
+                .mapNotNull { p ->
+                    p.limitMinor?.let { BudgetMonthEntity(budget.id, p.month.toString(), it, p.spentMinor, p.committedMinor) }
+                },
+        )
     }
 
     /** Follows the day, so a card expense or installment moves from committed to spent when its date comes. */
