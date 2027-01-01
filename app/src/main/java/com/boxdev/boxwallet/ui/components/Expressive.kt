@@ -577,3 +577,6 @@ fun segmentShapes(index: Int, count: Int): androidx.compose.material3.ListItemSh
 
 /** How many movements Home and an account's detail preview before "See all". */
 const val RECENT_MOVEMENTS = 3
+
+/** The same preview when it has a column of its own beside the rest of Home. */
+const val RECENT_MOVEMENTS_WIDE = 8

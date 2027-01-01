@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.home
 
+import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
 import com.boxdev.boxwallet.ui.components.rememberSettle
 import com.boxdev.boxwallet.domain.model.AccountType
 import com.boxdev.boxwallet.domain.model.isPendingSettlement
@@ -163,7 +164,7 @@ fun HomeScreen(
                     )
                 }
             } else {
-                val list = uiState.latestTransactions
+                val list = if (twoPane) uiState.latestTransactions else uiState.latestTransactions.take(RECENT_MOVEMENTS)
                 itemsIndexed(list, key = { _, t -> "t_${t.id}" }) { index, transaction ->
                     TransactionItem(
                         transaction = transaction,

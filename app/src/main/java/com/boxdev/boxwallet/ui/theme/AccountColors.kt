@@ -55,7 +55,8 @@ fun AccountColor.onContainer(): Color =
 
 // The same hues at full strength, for bars and slices: 3:1 against the cards they sit on (ContrastTest).
 internal val lightChartColors: Map<AccountColor, Long> = mapOf(
-    AccountColor.RED to 0xC62828L,
+    // Brighter and warmer than the expense role (0xA93441), which marks a passed limit beside it.
+    AccountColor.RED to 0xDB3A26L,
     AccountColor.ORANGE to 0xC2500AL,
     AccountColor.AMBER to 0x9A6F00L,
     AccountColor.LIME to 0x667A00L,

@@ -2,7 +2,7 @@ package com.boxdev.boxwallet.ui.screens.home
 
 import android.util.Log
 import kotlinx.coroutines.CancellationException
-import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS
+import com.boxdev.boxwallet.ui.components.RECENT_MOVEMENTS_WIDE
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
@@ -36,6 +36,7 @@ import javax.inject.Inject
 
 data class HomeUiState(
     val financialSummary: FinancialSummary = FinancialSummary(),
+    /** Enough for a wide window ([RECENT_MOVEMENTS_WIDE]); a phone shows the first few. */
     val latestTransactions: List<Transaction> = emptyList(),
     val categories: List<Category> = emptyList(),
     /** Total of the accounts counted in the total, in the main currency; replaces the summary's balance. */
@@ -99,7 +100,7 @@ class HomeViewModel @Inject constructor(
 
     private val movements: Flow<HomeUiState> = combine(
         transactionRepository.getFinancialSummary(),
-        transactionRepository.getLatestTransactions(RECENT_MOVEMENTS),
+        transactionRepository.getLatestTransactions(RECENT_MOVEMENTS_WIDE),
         loanRepository.observeAll(),
         categoryRepository.getAllCategories(),
         balances,
