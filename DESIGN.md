@@ -432,7 +432,7 @@ Every new or changed screen is checked against these before its PR. Each rule co
 - **The Quiet Attention Rule.** Marigold marks a state on its label, never on a whole row: a row that shouts hides the amounts next to it.
 - **The Content First Rule.** A summary tile is as tall as its text. On a phone, Home's first screen shows the balance, the accounts and the start of the next section.
 - **The Named Majority Rule.** "Other" must not be the largest slice by design: show enough categories for it to be a remainder.
-- **The Short Preview Rule.** Home and an account's detail show three movements (`RECENT_MOVEMENTS`) and a link to the rest. A detail goes: the number, its latest movements, what hangs from it (loans, installments), its options.
+- **The Short Preview Rule.** Home and an account's detail show three movements (`RECENT_MOVEMENTS`) and a link to the rest. On a wide window Home gives them their own column and shows eight (`RECENT_MOVEMENTS_WIDE`), so it isn't left empty. A detail goes: the number, its latest movements, what hangs from it (loans, installments), its options.
 - **The Edge To Edge Rule.** A row that scrolls sideways runs over the page margin (`Modifier.bleed`), with the margin as its content padding, so nothing is cut in mid-air.
 - **The Readable Scale Rule.** One outlier never flattens a chart. Cut the bar, mark the cut and write its value.
 
