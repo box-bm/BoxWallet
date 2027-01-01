@@ -254,7 +254,7 @@
     <string name="theme_dark">Oscuro</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_dynamic_colors">Colores din\u00e1micos</string>
-    <string name="theme_dynamic_colors_description">Usar colores de tu fondo de pantalla (android 12+)</string>
+    <string name="theme_dynamic_colors_description">Usar colores de tu fondo de pantalla (Android 12+)</string>
 
     <!-- Backup Screen -->
     <string name="backup_title">Respaldo y restauraci\u00f3n</string>

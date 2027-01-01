@@ -259,7 +259,7 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System</string>
     <string name="theme_dynamic_colors">Dynamic colors</string>
-    <string name="theme_dynamic_colors_description">Use colors from your wallpaper (android 12+)</string>
+    <string name="theme_dynamic_colors_description">Use colors from your wallpaper (Android 12+)</string>
 
     <!-- Backup Screen -->
     <string name="backup_title">Backup &amp; restore</string>

@@ -71,7 +71,7 @@ class DesignRulesTest {
     }
 
     private companion object {
-        val PROPER_NAMES = setOf("BoxWallet", "Box", "Google", "Drive", "Git", "GitHub", "Excel")
+        val PROPER_NAMES = setOf("BoxWallet", "Box", "Google", "Drive", "Git", "GitHub", "Excel", "Android")
 
         /** Texts that name another screen or list example names. */
         val NAMES_A_PLACE = setOf(
