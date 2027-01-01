@@ -7,6 +7,10 @@
 
 package com.boxdev.boxwallet.ui.screens.transactions
 
+import com.boxdev.boxwallet.ui.components.SectionHeader
+import com.boxdev.boxwallet.ui.components.SheetHeader
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
 import android.text.format.DateUtils
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -86,7 +90,6 @@ import com.boxdev.boxwallet.domain.model.net
 import com.boxdev.boxwallet.ui.components.AccountFilterChips
 import com.boxdev.boxwallet.ui.components.CategoryFilterChips
 import com.boxdev.boxwallet.ui.components.CheckFilterChip
-import com.boxdev.boxwallet.ui.components.CollapsibleFilterPanel
 import com.boxdev.boxwallet.ui.components.amountKind
 import com.boxdev.boxwallet.domain.model.Category
 import com.boxdev.boxwallet.domain.model.Transaction
@@ -175,8 +178,7 @@ fun TransactionsListScreen(
         if (id != null && !uiState.isLoading && uiState.transactions.none { it.id == id }) selectedId = null
     }
 
-    BackHandler(enabled = showFilters) { showFilters = false }
-    BackHandler(enabled = twoPane && selectedId != null && !showFilters) { selectedId = null }
+    BackHandler(enabled = twoPane && selectedId != null) { selectedId = null }
 
     val filterPanel: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -236,11 +238,8 @@ fun TransactionsListScreen(
 
     val content: @Composable () -> Unit = {
         Column(Modifier.fillMaxSize()) {
-            CollapsibleFilterPanel(visible = showFilters) {
-                filterPanel(Modifier.padding(16.dp))
-            }
-            // An account filter usually comes from the account's detail, with the panel closed: say so.
-            if (filteredAccount != null && !showFilters) {
+            // An account filter usually comes from the account's detail: say so.
+            if (filteredAccount != null) {
                 val remove = stringResource(R.string.transactions_filter_account_remove, filteredAccount.name)
                 InputChip(
                     selected = true,
@@ -343,6 +342,19 @@ fun TransactionsListScreen(
         }
     }
 
+    if (showFilters) {
+        // A sheet scrolls and covers the floating button, so every option is reachable however many there are.
+        ModalBottomSheet(
+            onDismissRequest = { showFilters = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+                SheetHeader(title = stringResource(R.string.transactions_filters_title))
+                filterPanel(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()))
+            }
+        }
+    }
+
     pendingId?.let { next ->
         AlertDialog(
             onDismissRequest = { pendingId = null },
@@ -357,6 +369,20 @@ fun TransactionsListScreen(
             },
         )
     }
+}
+
+/**
+ * The heading above the first day of each part when [days], in list order, mix days after [today] with others;
+ * empty when nothing is upcoming, so a list of past movements has no headings.
+ */
+internal fun upcomingSections(days: List<LocalDate?>, today: LocalDate): Map<LocalDate?, Int> {
+    val dated = days.filterNotNull()
+    val upcoming = dated.firstOrNull { it.isAfter(today) } ?: return emptyMap()
+    val past = dated.firstOrNull { !it.isAfter(today) }
+    return listOfNotNull(
+        upcoming to R.string.transactions_upcoming,
+        past?.let { it to R.string.transactions_until_today },
+    ).toMap()
 }
 
 @Composable
@@ -381,6 +407,8 @@ private fun TransactionsByDay(
         }
     }
     val today = remember { LocalDate.now() }
+    // What hasn't happened yet gets its own heading, wherever the order puts it.
+    val sections = remember(groups, today) { upcomingSections(groups.map { it.first }, today) }
     val headerFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -402,6 +430,11 @@ private fun TransactionsByDay(
             )
         }
         groups.forEach { (date, transactions) ->
+            sections[date]?.let { title ->
+                item(key = "section_$title") {
+                    SectionHeader(stringResource(title), Modifier.padding(top = 8.dp))
+                }
+            }
             if (date != null) {
                 stickyHeader(key = "h_$date") {
                     val net = transactions.net()

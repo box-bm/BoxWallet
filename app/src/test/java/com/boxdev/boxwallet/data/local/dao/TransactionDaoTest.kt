@@ -147,7 +147,8 @@ class TransactionDaoTest {
 
         assertEquals(setOf(today, plainFuture), dao.getAllTransactions(END_OF_TODAY).first().map { it.id }.toSet())
         assertEquals(2, dao.observeByAccount(accountId, END_OF_TODAY).first().size)
-        assertEquals(2, dao.getLatestTransactions(10, END_OF_TODAY).first().size)
+        // Home's list stops at today, planned or not.
+        assertEquals(listOf(today), dao.getLatestTransactions(10, END_OF_TODAY).first().map { it.id })
         assertEquals(2, dao.getTransactionsBetweenDates(0L, END_OF_TODAY * 3, END_OF_TODAY).first().size)
     }
 
@@ -183,5 +184,30 @@ class TransactionDaoTest {
 
         assertEquals(1000L, dao.getTotalIncome(END_OF_TODAY).first())
         assertEquals(300L, dao.getTotalExpense(END_OF_TODAY).first())
+    }
+
+    @Test
+    fun `counted and scheduled split a period without overlap`() = runTest {
+        val card = accountDao.insert(AccountEntity(name = "Visa", type = "CREDIT_CARD", currencyCode = "GTQ", createdAt = 0L))
+        dao.insert(tx(amountMinor = 300, isCleared = false, date = 1_000L).copy(accountId = card)) // card, today
+        dao.insert(tx(amountMinor = 50, isCleared = false, date = END_OF_TODAY).copy(accountId = card)) // card, tomorrow
+        dao.insert(tx(amountMinor = 70, isCleared = false, date = 1_000L)) // pending on a checking account
+        dao.insert(tx(amountMinor = 20, isCleared = true, date = 1_000L))
+        dao.insert(tx(amountMinor = 9, isCleared = true, date = END_OF_TODAY * 2)) // the next period's first instant
+        val end = END_OF_TODAY * 2
+
+        val counted = dao.getCountedBetweenDates(0L, end, END_OF_TODAY).first()
+        assertEquals(setOf(300L, 20L), counted.map { it.amountMinor }.toSet())
+        assertEquals(counted.sumOf { it.amountMinor }, dao.getTotalExpenseBetweenDates(0L, end, END_OF_TODAY).first())
+        assertEquals(120L, dao.getScheduledTotal("EXPENSE", 0L, end, END_OF_TODAY).first())
+        assertEquals(null, dao.getScheduledTotal("INCOME", 0L, end, END_OF_TODAY).first())
+    }
+
+    @Test
+    fun `the latest movements stop at today`() = runTest {
+        val today = dao.insert(tx(date = 1_000L, isCleared = false))
+        dao.insert(tx(date = END_OF_TODAY))
+
+        assertEquals(listOf(today), dao.getLatestTransactions(5, END_OF_TODAY).first().map { it.id })
     }
 }

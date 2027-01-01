@@ -90,7 +90,7 @@ class BudgetDetailViewModel @Inject constructor(
                 history = history,
                 movements = movements,
                 dailyAverageMinor = progress?.let { dailyAverage(it.spentMinor, month, today) },
-                projectedMinor = progress?.let { projectedSpend(it.spentMinor, month, today) },
+                projectedMinor = progress?.let { projectedSpend(it.spentMinor, it.committedMinor, month, today) },
                 categories = categories.associateBy { it.id },
                 installmentCounts = counts,
                 isLoading = false,

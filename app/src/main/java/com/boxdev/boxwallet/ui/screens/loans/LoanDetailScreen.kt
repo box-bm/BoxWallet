@@ -2,6 +2,12 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.ui.components.rememberHideOnScroll
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,6 +119,7 @@ fun LoanDetailScreen(
     LaunchedEffect(loanId) { loanId?.let(viewModel::bind) }
     val uiState by viewModel.uiState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val fabScroll = rememberHideOnScroll()
     val snackbar = remember { SnackbarHostState() }
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -128,13 +135,17 @@ fun LoanDetailScreen(
     }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection).nestedScroll(fabScroll),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             val loan = uiState.loan
-            if (loan != null && !loan.isSettled) {
+            AnimatedVisibility(
+                visible = loan != null && !loan.isSettled && fabScroll.visible,
+                enter = scaleIn() + fadeIn(),
+                exit = scaleOut() + fadeOut(),
+            ) {
                 MediumExtendedFloatingActionButton(
                     onClick = viewModel::openNewPayment,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },

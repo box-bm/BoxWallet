@@ -35,6 +35,10 @@ data class BudgetProgress(
     /** Spent over the limit, 1 at the limit and more past it; 0 without one. */
     val usedShare: Float get() = limitMinor?.let { (spentMinor.toDouble() / it).toFloat() } ?: 0f
 
+    /** Committed over the limit, cut to what is left of it, so that spent and committed never pass a full bar. */
+    val committedShare: Float
+        get() = limitMinor?.let { (committedMinor.toDouble() / it).toFloat().coerceIn(0f, (1f - usedShare).coerceAtLeast(0f)) } ?: 0f
+
     val state: BudgetState?
         get() = limitMinor?.let {
             when {
@@ -83,9 +87,12 @@ fun dailyAverage(spentMinor: Long, month: YearMonth, today: LocalDate): Long? {
     }
 }
 
-/** What the current month ends at if spending keeps its pace; null for any other month. */
-fun projectedSpend(spentMinor: Long, month: YearMonth, today: LocalDate): Long? =
-    if (month == YearMonth.from(today)) spentMinor * month.lengthOfMonth() / today.dayOfMonth else null
+/**
+ * What the current month ends at if spending keeps its pace and what is committed is paid too; null for any
+ * other month.
+ */
+fun projectedSpend(spentMinor: Long, committedMinor: Long, month: YearMonth, today: LocalDate): Long? =
+    if (month == YearMonth.from(today)) spentMinor * month.lengthOfMonth() / today.dayOfMonth + committedMinor else null
 
 /** The [count] budgets that used most of their limit, global or not, most used first. */
 fun List<BudgetProgress>.closestToLimit(count: Int): List<BudgetProgress> =

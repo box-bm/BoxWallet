@@ -142,3 +142,15 @@ private fun PaneRowExpandedPreview() = PanesPreviewContent(900, 360.dp, two = tr
 @Preview(name = "Expanded dark", widthDp = 900, heightDp = 600, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PaneRowExpandedDarkPreview() = PanesPreviewContent(900, null, two = true)
+
+/**
+ * Colors for a top bar whose list scrolls behind it (the list takes the bar's height as content padding): an
+ * opaque one, or the rows would show through the title and the status bar.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun solidTopBarColors(): androidx.compose.material3.TopAppBarColors =
+    androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        scrolledContainerColor = MaterialTheme.colorScheme.surface,
+    )

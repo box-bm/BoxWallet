@@ -227,7 +227,7 @@ class TransactionFormViewModel @Inject constructor(
         base != null && state.differsFrom(base)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    val categories: StateFlow<List<Category>> = categoryRepository.getAllCategories()
+    val categories: StateFlow<List<Category>> = categoryRepository.getCategoriesByRecentUse()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val recentCurrencies: StateFlow<List<CurrencyUsage>> = transactionRepository.recentCurrencies()

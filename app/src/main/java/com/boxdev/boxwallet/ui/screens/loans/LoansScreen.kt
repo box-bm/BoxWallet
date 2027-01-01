@@ -2,6 +2,7 @@
 
 package com.boxdev.boxwallet.ui.screens.loans
 
+import com.boxdev.boxwallet.ui.components.solidTopBarColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,10 +63,7 @@ fun LoansScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_loans)) },
                 navigationIcon = { BackButton(onNavigateBack) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
-                ),
+                colors = solidTopBarColors(),
             )
         },
     ) { padding ->

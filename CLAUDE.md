@@ -21,6 +21,8 @@ unit tests in `app/src/test/java/`. Product and design context: `PRODUCT.md`, `D
 2. Make the change and add/update unit tests next to the code you touch
    (`app/src/test/java/<same package>/<Class>Test.kt`). PR Checks runs tests by matching file names,
    so keeping `FooTest.kt` beside `Foo.kt`'s package lets CI pick it up.
+   For anything on screen, go through the **Review Checklist** in `DESIGN.md` (usability, hierarchy, consistency,
+   accessibility) and update `DESIGN.md` when a pattern changes.
 3. Verify locally before pushing: `./gradlew testDebugUnitTest`
    (or a single test: `./gradlew testDebugUnitTest --tests com.example.FooTest`).
 4. Commit with Conventional Commits, push, and open the PR with `gh pr create --base main`.

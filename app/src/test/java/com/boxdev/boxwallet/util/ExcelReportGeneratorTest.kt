@@ -280,4 +280,19 @@ class ExcelReportGeneratorTest {
     fun `without budgets there is no budgets sheet`() {
         assertEquals(listOf("Movements", "Summary", "By Category"), sheetNames(withBudgets(emptyList())))
     }
+
+    @Test
+    fun `movements not counted yet are listed but never added up`() {
+        val range = LocalDate.of(2026, 1, 1) to LocalDate.of(2026, 2, 28)
+        val scheduled = movement(777_00, LocalDateTime.of(2026, 2, 27, 9, 0), TransactionType.EXPENSE)
+        val plain = ExcelReportGenerator.create(tmp.newFile("a.xlsx"), transactions, emptyMap(), emptyList(), range.first, range.second, gtq)
+        val with = ExcelReportGenerator.create(
+            tmp.newFile("b.xlsx"), transactions + scheduled, emptyMap(), emptyList(), range.first, range.second, gtq, counted = transactions,
+        )
+
+        assertTrue(sheetXml(with, "Movements").contains("<v>777.0</v>"))
+        for (sheet in listOf("Summary", "By Category", "Monthly Overview")) {
+            assertEquals(sheet, sheetXml(plain, sheet), sheetXml(with, sheet))
+        }
+    }
 }

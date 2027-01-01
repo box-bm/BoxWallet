@@ -82,19 +82,19 @@ class CardSummaryTest {
     }
 
     @Test
-    fun secondUsedOnlyWhenInUse() {
+    fun secondOwedOnlyWhenInUse() {
         val card = card()
         fun summary(secondMinor: Long?) = cardSummary(
             card, cardBalance(card, Money(-250000, gtq), null),
             secondMinor?.let { cardBalance(child, Money(it, usd), null) }, null, approximate = false,
         )
 
-        assertEquals(Money(250000, gtq), summary(null).primaryUsed)
-        assertNull(summary(null).secondUsed)
-        assertNull(summary(0).secondUsed)
+        assertEquals(Money(-250000, gtq), summary(null).primaryOwed)
+        assertNull(summary(null).secondOwed)
+        assertNull(summary(0).secondOwed)
         // A credit balance in the second currency is nothing used.
-        assertNull(summary(500).secondUsed)
-        assertEquals(Money(1000, usd), summary(-1000).secondUsed)
+        assertNull(summary(500).secondOwed)
+        assertEquals(Money(-1000, usd), summary(-1000).secondOwed)
     }
 
     @Test

@@ -250,10 +250,16 @@ fun CategoryPicker(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    LaunchedEffect(Unit) {
+    // The category the form opened with starts in view, once it is loaded; after a tap the row stays put.
+    var positioned by remember { mutableStateOf(false) }
+    LaunchedEffect(categories, selectedCategoryId) {
         val i = categories.indexOfFirst { it.id == selectedCategoryId }
-        if (i > 2) listState.scrollToItem(i - 1)
+        if (positioned || i < 0) return@LaunchedEffect
+        // "None" is item 0, so this leaves the one before it showing too.
+        listState.scrollToItem(i)
+        positioned = true
     }
+    val onPick: (Long?) -> Unit = { positioned = true; onCategorySelected(it) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.transaction_category_label),
@@ -267,7 +273,7 @@ fun CategoryPicker(
                     category = null,
                     name = stringResource(R.string.transaction_category_none),
                     selected = selectedCategoryId == null,
-                    onClick = { onCategorySelected(null) },
+                    onClick = { onPick(null) },
                 )
             }
             items(categories, key = { it.id }) { category ->
@@ -275,7 +281,7 @@ fun CategoryPicker(
                     category = category,
                     name = category.name,
                     selected = selectedCategoryId == category.id,
-                    onClick = { onCategorySelected(category.id) },
+                    onClick = { onPick(category.id) },
                 )
             }
         }

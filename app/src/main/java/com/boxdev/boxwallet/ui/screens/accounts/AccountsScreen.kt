@@ -70,8 +70,8 @@ import com.boxdev.boxwallet.domain.model.AccountColor
 import com.boxdev.boxwallet.domain.model.AccountType
 import com.boxdev.boxwallet.domain.model.AccountWithBalance
 import com.boxdev.boxwallet.domain.model.CardSummary
-import com.boxdev.boxwallet.domain.model.primaryUsed
-import com.boxdev.boxwallet.domain.model.secondUsed
+import com.boxdev.boxwallet.domain.model.primaryOwed
+import com.boxdev.boxwallet.domain.model.secondOwed
 import com.boxdev.boxwallet.domain.model.TotalBalance
 import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.ui.components.AmountText
@@ -292,8 +292,8 @@ private fun AccountRow(
             } else {
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Column(horizontalAlignment = Alignment.End) {
-                        AmountText(amount = card.primaryUsed)
-                        card.secondUsed?.let { AmountText(amount = it, style = BoxTheme.moneyType.small) }
+                        AmountText(amount = card.primaryOwed)
+                        card.secondOwed?.let { AmountText(amount = it, style = BoxTheme.moneyType.small) }
                     }
                     usageFraction(card)?.let { CardUsageBar(it, Modifier.width(72.dp)) }
                 }

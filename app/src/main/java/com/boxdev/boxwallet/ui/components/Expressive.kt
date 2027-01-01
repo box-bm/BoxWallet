@@ -476,23 +476,6 @@ fun AccountFilterChips(accounts: List<Account>, selectedId: Long?, onSelect: (Lo
     }
 }
 
-/** Filter panel that folds open under the top bar on compact windows. */
-@Composable
-fun CollapsibleFilterPanel(visible: Boolean, content: @Composable () -> Unit) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(),
-        exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(),
-    ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shape = MaterialTheme.shapes.extraLarge,
-            modifier = Modifier.padding(vertical = 8.dp),
-            content = content,
-        )
-    }
-}
-
 /** Fallback icons for movements without a category. */
 fun trendIcon(isIncome: Boolean): ImageVector =
     if (isIncome) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown

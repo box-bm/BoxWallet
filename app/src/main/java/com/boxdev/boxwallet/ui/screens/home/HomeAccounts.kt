@@ -30,8 +30,8 @@ import com.boxdev.boxwallet.domain.model.AccountColor
 import com.boxdev.boxwallet.domain.model.AccountType
 import com.boxdev.boxwallet.domain.model.AccountWithBalance
 import com.boxdev.boxwallet.domain.model.CardSummary
-import com.boxdev.boxwallet.domain.model.primaryUsed
-import com.boxdev.boxwallet.domain.model.secondUsed
+import com.boxdev.boxwallet.domain.model.primaryOwed
+import com.boxdev.boxwallet.domain.model.secondOwed
 import com.boxdev.boxwallet.domain.money.Money
 import com.boxdev.boxwallet.ui.components.AmountText
 import com.boxdev.boxwallet.ui.components.CardUsageBar
@@ -108,8 +108,8 @@ private fun AccountCard(item: AccountWithBalance, card: CardSummary?, height: Dp
                 if (card == null) {
                     AmountText(amount = item.balance, autoSize = true)
                 } else {
-                    AmountText(amount = card.primaryUsed, autoSize = true)
-                    card.secondUsed?.let { AmountText(amount = it, style = BoxTheme.moneyType.small) }
+                    AmountText(amount = card.primaryOwed, autoSize = true)
+                    card.secondOwed?.let { AmountText(amount = it, style = BoxTheme.moneyType.small) }
                     usageFraction(card)?.let { CardUsageBar(it, Modifier.padding(top = 4.dp)) }
                 }
             }

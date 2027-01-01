@@ -46,6 +46,13 @@ class BudgetMathTest {
     }
 
     @Test
+    fun `the committed segment never takes the bar past full`() {
+        assertEquals(0.3f, progress(10_000, committed = 30_000).committedShare, 0.001f)
+        assertEquals(0.1f, progress(90_000, committed = 30_000).committedShare, 0.001f)
+        assertEquals(0f, progress(120_000, committed = 30_000).committedShare, 0.001f)
+    }
+
+    @Test
     fun `going over the limit leaves a negative remainder`() {
         assertEquals(-12_000L, progress(112_000).remainingMinor)
     }
@@ -112,7 +119,8 @@ class BudgetMathTest {
         val today = LocalDate.of(2027, 1, 10)
 
         assertEquals(3_000L, dailyAverage(30_000, january, today))
-        assertEquals(93_000L, projectedSpend(30_000, january, today))
+        assertEquals(93_000L, projectedSpend(30_000, 0, january, today))
+        assertEquals(143_000L, projectedSpend(30_000, 50_000, january, today))
     }
 
     @Test
@@ -121,7 +129,7 @@ class BudgetMathTest {
         val december = january.minusMonths(1)
 
         assertEquals(1_000L, dailyAverage(31_000, december, today))
-        assertNull(projectedSpend(31_000, december, today))
+        assertNull(projectedSpend(31_000, 500, december, today))
     }
 
     @Test
@@ -129,7 +137,7 @@ class BudgetMathTest {
         val today = LocalDate.of(2027, 1, 10)
 
         assertNull(dailyAverage(0, january.plusMonths(1), today))
-        assertNull(projectedSpend(0, january.plusMonths(1), today))
+        assertNull(projectedSpend(0, 500, january.plusMonths(1), today))
     }
 
     @Test

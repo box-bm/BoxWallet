@@ -106,6 +106,9 @@
     <string name="transactions_no_results">No se encontraron movimientos</string>
     <string name="transactions_filter_title">Filtros</string>
     <string name="transactions_filter_type">Tipo</string>
+    <string name="transactions_filters_title">Filtros</string>
+    <string name="transactions_upcoming">Próximos</string>
+    <string name="transactions_until_today">Hasta hoy</string>
     <string name="transactions_filter_all">Todos</string>
     <string name="transactions_filter_sort">Ordenar</string>
     <string name="transactions_filter_latest">Recientes</string>
@@ -262,7 +265,7 @@
     <string name="backup_available">Respaldos Disponibles</string>
     <string name="backup_no_backups">No se encontraron respaldos</string>
     <string name="backup_drive_title">Respaldo en Google Drive</string>
-    <string name="backup_drive_description">Inicia sesi\u00f3n con tu cuenta de Google para respaldar tus movimientos, categor\u00edas y pr\u00e9stamos en Google Drive.</string>
+    <string name="backup_drive_description">Inicia sesión con tu cuenta de Google para respaldar en Google Drive tus cuentas, tarjetas, movimientos, categorías, préstamos y presupuestos.</string>
     <string name="backup_sign_in">Iniciar sesi\u00f3n con Google</string>
     <string name="backup_sign_out">Cerrar sesi\u00f3n</string>
     <string name="backup_currency_mismatch_title">Moneda principal distinta</string>
@@ -276,32 +279,32 @@
     <string name="data_management_caution_message">Borrar datos es permanente y no se puede deshacer. Aseg\u00farate de tener un respaldo antes de continuar.</string>
     <string name="data_management_device_data">Datos del Dispositivo</string>
     <string name="data_management_clear_all_title">Borrar Todos los Datos</string>
-    <string name="data_management_clear_all_description">Eliminar todos los movimientos, categor\u00edas y configuraciones de este dispositivo</string>
+    <string name="data_management_clear_all_description">Elimina todos los movimientos, préstamos, presupuestos y categorías. Tus cuentas y ajustes se conservan.</string>
     <string name="data_management_clear_all_button">Borrar Todos los Datos</string>
     <string name="data_management_clear_transactions_title">Borrar Movimientos</string>
     <string name="data_management_clear_transactions_description">Eliminar todos los movimientos manteniendo categor\u00edas y configuraciones</string>
     <string name="data_management_clear_transactions_button">Borrar Movimientos</string>
     <string name="data_management_clear_categories_title">Borrar Categor\u00edas</string>
-    <string name="data_management_clear_categories_description">Eliminar todas las categor\u00edas. Los movimientos mantendr\u00e1n sus referencias de categor\u00eda.</string>
+    <string name="data_management_clear_categories_description">Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán.</string>
     <string name="data_management_clear_categories_button">Borrar Categor\u00edas</string>
     <string name="data_management_backup_title">Respaldo y Restauraci\u00f3n</string>
     <string name="data_management_backup_description">Respalda tus datos en Google Drive antes de borrar</string>
     <string name="data_management_go_to_backup">Ir a Respaldo y Restauraci\u00f3n</string>
     <string name="data_management_confirm_all_title">\u00bfBorrar Todos los Datos?</string>
-    <string name="data_management_confirm_all_message">Esto eliminar\u00e1 permanentemente TODOS los movimientos, categor\u00edas y configuraciones de este dispositivo. Esta acci\u00f3n no se puede deshacer.</string>
+    <string name="data_management_confirm_all_message">Se eliminarán para siempre TODOS tus movimientos, préstamos, presupuestos y categorías de este dispositivo. Tus cuentas se conservan, con saldo en cero, igual que tus ajustes. Esta acción no se puede deshacer.</string>
     <string name="data_management_confirm_transactions_title">\u00bfBorrar Todos los Movimientos?</string>
     <string name="data_management_confirm_transactions_message">Esto eliminar\u00e1 permanentemente TODOS los movimientos de este dispositivo. Las categor\u00edas y configuraciones se conservar\u00e1n. Esta acci\u00f3n no se puede deshacer.</string>
     <string name="data_management_confirm_categories_title">\u00bfBorrar Todas las Categor\u00edas?</string>
-    <string name="data_management_confirm_categories_message">Esto eliminar\u00e1 permanentemente TODAS las categor\u00edas de este dispositivo. Los movimientos mantendr\u00e1n sus referencias de categor\u00eda pero no mostrar\u00e1n nombres de categor\u00eda. Esta acci\u00f3n no se puede deshacer.</string>
+    <string name="data_management_confirm_categories_message">Se eliminarán para siempre TODAS tus categorías. Tus movimientos quedarán sin categoría y tus presupuestos por categoría se archivarán. Esta acción no se puede deshacer.</string>
     <string name="data_management_clear_data">Borrar Datos</string>
 
     <!-- Export Screen -->
 
     <!-- Onboarding Screen -->
-    <string name="onboarding_welcome_title">Bienvenido a BoxWallet</string>
-    <string name="onboarding_welcome_description">Tu gestor de finanzas personales</string>
+    <string name="onboarding_welcome_title">Tu dinero, claro y solo en tu teléfono</string>
+    <string name="onboarding_welcome_description">BoxWallet te muestra lo que tienes, lo que debes y lo que gastas</string>
     <string name="onboarding_track_title">Registra y Administra</string>
-    <string name="onboarding_track_description">Registra movimientos, administra pr\u00e9stamos con cuotas y calendarios de pago</string>
+    <string name="onboarding_track_description">Movimientos, presupuestos, tarjetas y préstamos, en las monedas que usas</string>
     <string name="onboarding_get_started_title">Comenzar</string>
     <string name="onboarding_get_started_description">Comienza desde cero o restaura tus datos desde un respaldo anterior</string>
     <string name="onboarding_get_started_button">Comenzar</string>
@@ -415,6 +418,7 @@
     <string name="analytics_total_spent">Gastado</string>
     <string name="analytics_other">Otros</string>
     <string name="analytics_avg_per_day">Prom. diario</string>
+    <string name="analytics_scheduled">Programado, fuera de estos totales</string>
     <string name="analytics_movements">Movimientos</string>
     <string name="analytics_empty_period_title">Nada registrado en este periodo</string>
     <string name="analytics_empty_period_msg">Los movimientos que registres aparecerán aquí como gráficas e ideas.</string>
@@ -657,13 +661,13 @@
     <string name="transaction_installments_preview">%1$s por corte · primera el %2$s</string>
     <string name="transaction_installment_count">Número de cuotas</string>
     <string name="card_installments_title">Compras a cuotas</string>
-    <string name="card_installments_pending">Cuotas por cobrar %1$s</string>
+    <string name="card_installments_pending">Cuotas pendientes %1$s</string>
     <string name="installment_progress">%1$d/%2$d · %3$s por corte · faltan %4$s</string>
     <string name="installment_row_title">%1$s · cuota %2$d/%3$d</string>
     <string name="installments_show_finished">Ver terminadas</string>
     <string name="installments_hide_finished">Ocultar terminadas</string>
     <string name="installment_charged">Cobrada</string>
-    <string name="installment_pending">Por cobrar</string>
+    <string name="installment_pending">Pendiente</string>
     <string name="installment_delete_confirm">¿Eliminar esta compra y sus %1$d cuotas? La deuda de la tarjeta baja %2$s y se liberan %3$s de crédito.</string>
     <string name="installment_plan_title">Compra a cuotas</string>
     <string name="installment_plan_not_found">Esta compra ya no existe</string>

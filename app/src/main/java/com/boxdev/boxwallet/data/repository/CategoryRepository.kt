@@ -24,4 +24,8 @@ class CategoryRepository @Inject constructor(
 
     fun getAllCategories(): Flow<List<Category>> =
         categoryDao.getAllCategories().map { it.map { e -> e.toDomain() } }
+
+    /** For pickers: the categories used last come first. */
+    fun getCategoriesByRecentUse(): Flow<List<Category>> =
+        categoryDao.getCategoriesByRecentUse().map { it.map { e -> e.toDomain() } }
 }

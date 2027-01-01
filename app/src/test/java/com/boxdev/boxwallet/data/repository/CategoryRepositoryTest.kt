@@ -139,4 +139,15 @@ class CategoryRepositoryTest {
 
         assertEquals(40_000L, decemberSpent(id))
     }
+
+    @Test
+    fun `categories used last come first, and the unused ones by name`() = runTest {
+        db.categoryDao().insertAll(
+            listOf("Zoo", "Alpha", "Dining", "Super").mapIndexed { i, name -> CategoryEntity(id = i + 1L, name = name) },
+        )
+        spendInDecember(4)
+        spendInDecember(3)
+
+        assertEquals(listOf("Dining", "Super", "Alpha", "Zoo"), repository.getCategoriesByRecentUse().first().map { it.name })
+    }
 }

@@ -28,6 +28,13 @@ interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY name ASC")
     fun getAllCategories(): Flow<List<CategoryEntity>>
 
+    /** Last entered first (the newest movement row), then the never used ones by name. */
+    @Query(
+        "SELECT c.* FROM categories c LEFT JOIN transactions t ON t.categoryId = c.id " +
+            "GROUP BY c.id ORDER BY MAX(t.id) DESC, c.name ASC"
+    )
+    fun getCategoriesByRecentUse(): Flow<List<CategoryEntity>>
+
     @Query("SELECT * FROM categories")
     suspend fun getAllCategoriesSync(): List<CategoryEntity>
 
