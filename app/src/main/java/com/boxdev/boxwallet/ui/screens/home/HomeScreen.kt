@@ -2,6 +2,9 @@
 
 package com.boxdev.boxwallet.ui.screens.home
 
+import com.boxdev.boxwallet.ui.components.rememberSettle
+import com.boxdev.boxwallet.domain.model.AccountType
+import com.boxdev.boxwallet.domain.model.isPendingSettlement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -83,6 +86,7 @@ fun HomeScreen(
         )
     }
     val categoryMap = remember(uiState.categories) { uiState.categories.associateBy { it.id } }
+    val settle = rememberSettle(viewModel::settle)
     val twoPane = BoxTheme.layout.twoPane
     val startList = rememberLazyListState()
     val endList = rememberLazyListState()
@@ -169,6 +173,8 @@ fun HomeScreen(
                         transferTitle = transaction.transferId?.let { transferTitle(uiState.transferPairs[it], uiState.accountsById) },
                         installmentCount = transaction.installmentPlanId?.let(uiState.installmentCounts::get),
                         loanLabel = loanMovementLabel(transaction, uiState.loanTypes),
+                        pending = transaction.isPendingSettlement(onCard = uiState.accountsById[transaction.accountId]?.type == AccountType.CREDIT_CARD),
+                        onSettle = { settle(transaction.id) },
                         onClick = {
                             when {
                                 transaction.type.isAdjustment -> pendingAdjustment = transaction

@@ -7,6 +7,9 @@
 
 package com.boxdev.boxwallet.ui.screens.transactions
 
+import com.boxdev.boxwallet.ui.components.rememberSettle
+import com.boxdev.boxwallet.domain.model.AccountType
+import com.boxdev.boxwallet.domain.model.isPendingSettlement
 import com.boxdev.boxwallet.util.DateFormats
 import com.boxdev.boxwallet.ui.components.SectionHeader
 import com.boxdev.boxwallet.ui.components.SheetHeader
@@ -136,6 +139,7 @@ fun TransactionsListScreen(
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val twoPane = BoxTheme.layout.twoPane
     val listState = rememberLazyListState()
+    val settle = rememberSettle(viewModel::settle)
     TabReselectEffect(NavRoutes.TransactionsList.route) {
         listState.animateScrollToItem(0)
     }
@@ -279,6 +283,7 @@ fun TransactionsListScreen(
                     listState = listState,
                     categoryMap = categoryMap,
                     selectedId = if (twoPane) selectedId else null,
+                    onSettle = settle,
                     onEditTransaction = { id ->
                         val tapped = uiState.filteredTransactions.firstOrNull { it.id == id }
                         when {
@@ -390,6 +395,7 @@ private fun TransactionsByDay(
     categoryMap: Map<Long, Category>,
     selectedId: Long?,
     onEditTransaction: (Long) -> Unit,
+    onSettle: (Long) -> Unit,
 ) {
     val accountsById = remember(uiState.accounts) { uiState.accounts.associateBy { it.id } }
     // Scoped to one account, a transfer's leg reads as money in or out of it.
@@ -476,6 +482,8 @@ private fun TransactionsByDay(
                     signedTransfer = signedTransfer,
                     installmentCount = transaction.installmentPlanId?.let(uiState.installmentCounts::get),
                     loanLabel = loanMovementLabel(transaction, uiState.loanTypes),
+                    pending = transaction.isPendingSettlement(onCard = accountsById[transaction.accountId]?.type == AccountType.CREDIT_CARD),
+                    onSettle = { onSettle(transaction.id) },
                     containerColor = if (transaction.id == selectedId) {
                         MaterialTheme.colorScheme.secondaryContainer
                     } else BoxTheme.cardColor,

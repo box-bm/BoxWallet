@@ -103,7 +103,10 @@ data class TransactionFormState(
     val categoryId: Long? = null,
     val date: LocalDateTime = LocalDateTime.now(),
     val type: TransactionType = TransactionType.EXPENSE,
+    /** Paid or received: only then does it change the balance (cards count it anyway). Follows [date] until the user sets it. */
     val isCleared: Boolean = false,
+    /** True once the user set [isCleared], or it was stored, so another date no longer moves it. */
+    val clearedTouched: Boolean = false,
     val hasReminder: Boolean = false,
     val reminderDuration: ReminderDuration? = null,
     val isRecurrent: Boolean = false,
@@ -174,6 +177,10 @@ data class TransactionFormState(
         if (target.id == accountId) return this
         return copy(accountId = target.id, accountCurrency = target.currency, manualRate = null, equivalent = null)
     }
+
+    /** [isCleared] as the date suggests: what is dated up to [today] already happened, what comes later didn't. */
+    fun clearedByDate(today: LocalDate): TransactionFormState =
+        if (clearedTouched) this else copy(isCleared = !date.toLocalDate().isAfter(today))
 
     /** Sets the manual rate and recomputes [equivalent] from it. */
     fun withManualRate(value: String): TransactionFormState = copy(
@@ -302,7 +309,7 @@ class TransactionFormViewModel @Inject constructor(
                         pickedAccountId = account.id,
                         inInstallments = prefillInstallments,
                         isLoading = false,
-                    )
+                    ).clearedByDate(LocalDate.now())
                 }
                 initial.value = _formState.value
             }
@@ -333,6 +340,7 @@ class TransactionFormViewModel @Inject constructor(
                     date = t.date,
                     type = t.type,
                     isCleared = t.isCleared,
+                    clearedTouched = true,
                     hasReminder = t.hasReminder,
                     reminderDuration = ReminderDuration.fromSeconds(t.reminderSecondsBefore),
                     isRecurrent = t.isRecurrent,
@@ -440,12 +448,12 @@ class TransactionFormViewModel @Inject constructor(
     fun updateDescription(value: String) = _formState.update { it.copy(description = value) }
     fun updateCategory(id: Long?) = _formState.update { it.copy(categoryId = id) }
     fun updateDate(value: LocalDateTime) {
-        _formState.update { it.copy(date = value, error = null) }
+        _formState.update { it.copy(date = value, error = null).clearedByDate(LocalDate.now()) }
         refreshRate()
     }
     fun updateTime(hour: Int, minute: Int) = _formState.update { it.copy(date = it.date.withHour(hour).withMinute(minute)) }
     fun updateType(value: TransactionType) = _formState.update { it.copy(type = value) }
-    fun updateIsCleared(value: Boolean) = _formState.update { it.copy(isCleared = value) }
+    fun updateIsCleared(value: Boolean) = _formState.update { it.copy(isCleared = value, clearedTouched = true) }
     fun updateHasReminder(value: Boolean) = _formState.update {
         it.copy(
             hasReminder = value,
@@ -551,7 +559,11 @@ class TransactionFormViewModel @Inject constructor(
                         transactionRepository.createNextRecurrence(transaction)
                     }
                 } else {
-                    transactionRepository.insertTransaction(transaction)
+                    val id = transactionRepository.insertTransaction(transaction)
+                    // Already settled: nothing will settle it later, so its next occurrence starts now.
+                    if (transaction.isRecurrent && transaction.isCleared) {
+                        transactionRepository.createNextRecurrence(transaction.copy(id = id))
+                    }
                 }
 
                 analyticsHelper.logEvent(

@@ -71,6 +71,7 @@ class TransactionFormViewModelTest {
         Dispatchers.setMain(StandardTestDispatcher())
         whenever(categoryRepository.getAllCategories()).thenReturn(flowOf(emptyList()))
         whenever(transactionRepository.recentCurrencies()).thenReturn(flowOf(emptyList()))
+        whenever(transactionRepository.insertTransaction(any())).thenReturn(1L)
         whenever(accountRepository.defaultAccount()).thenReturn(cash)
         whenever(accountRepository.observeAll()).thenReturn(flowOf(listOf(cash, bank, archived)))
         whenever(userPreferences.mainCurrency).thenReturn(flowOf(gtq))
@@ -588,5 +589,60 @@ class TransactionFormViewModelTest {
         advanceUntilIdle()
         verify(transactionRepository).insertTransaction(any())
         verify(installmentPlans, never()).create(any())
+    }
+
+    @Test
+    fun aNewMovementCountsFromTodayAndNotAheadOfTime() = runTest {
+        val vm = vm(emptyMap())
+        advanceUntilIdle()
+        assertTrue(vm.formState.value.isCleared)
+        vm.updateDate(LocalDateTime.now().plusDays(3))
+        assertFalse(vm.formState.value.isCleared)
+        vm.updateDate(LocalDateTime.now().minusDays(3))
+        assertTrue(vm.formState.value.isCleared)
+    }
+
+    @Test
+    fun anotherDateKeepsWhatTheUserSaidAboutPaying() = runTest {
+        val vm = vm(emptyMap())
+        advanceUntilIdle()
+        vm.updateIsCleared(false)
+        vm.updateDate(LocalDateTime.now().minusDays(1))
+        assertFalse(vm.formState.value.isCleared)
+
+        // A stored movement (unpaid here) never changes on its own.
+        val stored = vm(mapOf("id" to 3L))
+        advanceUntilIdle()
+        stored.updateDate(LocalDateTime.now().minusDays(1))
+        assertFalse(stored.formState.value.isCleared)
+    }
+
+    @Test
+    fun aNewRecurrentMovementAlreadyPaidStartsItsNextOccurrence() = runTest {
+        whenever(transactionRepository.insertTransaction(any())).thenReturn(77L)
+        val vm = vm(emptyMap())
+        advanceUntilIdle()
+        vm.updateAmount("12")
+        vm.updateIsRecurrent(true)
+        advanceUntilIdle()
+        vm.save()
+        advanceUntilIdle()
+        val next = argumentCaptor<Transaction>()
+        verify(transactionRepository).createNextRecurrence(next.capture())
+        assertEquals(77L, next.firstValue.id)
+    }
+
+    @Test
+    fun aNewRecurrentMovementStillToPayWaitsForIt() = runTest {
+        val vm = vm(emptyMap())
+        advanceUntilIdle()
+        vm.updateAmount("12")
+        vm.updateIsRecurrent(true)
+        vm.updateDate(LocalDateTime.now().plusDays(3))
+        advanceUntilIdle()
+        vm.save()
+        advanceUntilIdle()
+        verify(transactionRepository).insertTransaction(any())
+        verify(transactionRepository, never()).createNextRecurrence(any())
     }
 }

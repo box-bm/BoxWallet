@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.screens.transactions
 
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boxdev.boxwallet.data.local.entity.TransactionType
@@ -142,6 +144,20 @@ class TransactionsListViewModel @Inject constructor(
             SortBy.DATE_DESC -> filtered.sortedByDescending { it.date }
             SortBy.AMOUNT_ASC -> filtered.sortedBy { it.amount.minor }
             SortBy.AMOUNT_DESC -> filtered.sortedByDescending { it.amount.minor }
+        }
+    }
+
+    /** Marks a movement as paid or received from its row; [onFailed] runs when it couldn't be saved. */
+    fun settle(id: Long, onFailed: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                repository.settle(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("TransactionsListViewModel", "Marking the movement failed", e)
+                onFailed()
+            }
         }
     }
 

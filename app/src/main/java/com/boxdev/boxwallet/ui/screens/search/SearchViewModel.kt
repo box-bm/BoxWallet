@@ -1,5 +1,7 @@
 package com.boxdev.boxwallet.ui.screens.search
 
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
@@ -173,6 +175,20 @@ class SearchViewModel @Inject constructor(
     private companion object {
         val DIACRITICS = Regex("\\p{Mn}+")
         val WHITESPACE = Regex("\\s+")
+    }
+
+    /** Marks a movement as paid or received from its row; [onFailed] runs when it couldn't be saved. */
+    fun settle(id: Long, onFailed: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                transactionRepository.settle(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("SearchViewModel", "Marking the movement failed", e)
+                onFailed()
+            }
+        }
     }
 
     fun deleteTransaction(id: Long) {

@@ -337,4 +337,14 @@ class TransactionRepositoryTest {
 
         assertEquals(before, db.transactionDao().getById(movement.id))
     }
+
+    @Test
+    fun `settling counts the movement and creates one next occurrence however often it is tapped`() = runTest {
+        val pending = saved(template(ExchangeRate(BigDecimal("1.2"), RateSource.MANUAL), 2400).copy(isCleared = false))
+        repository.settle(pending.id)
+        repository.settle(pending.id)
+        assertEquals(true, db.transactionDao().getById(pending.id)!!.isCleared)
+        val next = db.transactionDao().getAllTransactions(Long.MAX_VALUE).first().filter { it.parentRecurrenceId == pending.id }
+        assertEquals(listOf(false), next.map { it.isCleared })
+    }
 }
